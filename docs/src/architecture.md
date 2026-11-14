@@ -39,6 +39,7 @@ designed or scoped but not shipped.
 | Capability | Status | Notes |
 |---|---|---|
 | Steady FV Newton solver (2D) | Tested on CPU in CI, CUDA tests outside CI | colocated FV residual with its exact Jacobian, solved by Newton through the linear-solve service; Newtonian, generalised-Newtonian and network viscosity laws; walls, periodic, inlet/outlet, immersed curved walls |
+| Steady FV Newton solver (3D) | Tested on CPU in CI | 3D residual, Jacobian and discrete adjoint (#141), optional energy equation, plane-PIV objective, GMRES + ILU(0) branch; no CUDA parity test file yet |
 | FV energy equation | Tested on CPU in CI | temperature as a fourth Newton unknown with viscous heating and temperature-dependent viscosity; see [Thermal coupling](users/fv-thermal.md) |
 | Steady adjoints | Tested on CPU in CI, CUDA tests outside CI | FV: discrete adjoint on the Newton factors (`fv_steady_gradient`) for viscosity, law parameters and immersed-wall shape; LBM 2D and 3D: steady fixed-point adjoint for law parameters (`gnf_steady_law_gradient`, `gnf3d_steady_law_gradient`) |
 | Network laws | Tested on CPU in CI | `DenseNet` in the law slot of the FV and LBM solvers; ONNX import (`load_onnx_law`, test outside CI); see [Networks as laws](users/networks-as-laws.md) |
@@ -58,7 +59,6 @@ designed or scoped but not shipped.
 | Capability | Status | Notes |
 |---|---|---|
 | Ice-sheet (shallow-shelf) solver | Planned | not yet released, target v0.7 |
-| FV 3D Newton solver | Planned | not yet released, target v0.7 |
 | Curvilinear / multi-block grids | Planned | — |
 | Multiphase | Planned | VOF / phase-field / Shan-Chen / species |
 | Additional GPU backends | Planned | ROCm / oneAPI |
