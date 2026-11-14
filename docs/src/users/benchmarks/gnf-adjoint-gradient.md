@@ -200,7 +200,8 @@ difference check was made; only the bordered-GMRES solver (`gnf_adjoint_solve`, 
 
 The same law slot as the FV solver (`FVLawViscosity`) drives this LBM step:
 `LBMLawViscosity(law, theta; eps, nu_scale, gamma_scale)` wraps any one-input
-`AbstractScalarLaw` (`ClassicalLaw`, `DenseNet`, an ONNX-loaded `DenseNet`) and is
+`AbstractScalarLaw` (`ClassicalLaw`, `DenseNet`; an ONNX-loaded `DenseNet` has the
+same type, but no test runs one in this step) and is
 passed as `closure` to `run_gnf_periodic_steady`. The law is written in its own units:
 `nu_scale = dt/dx²` and `gamma_scale = 1/dt` convert to lattice units, and `eps` is the
 regularisation of `FVLawViscosity`, so both solvers evaluate the same function of the
@@ -208,7 +209,8 @@ shear rate with the same `theta`. `gnf_steady_law_gradient` returns the gradient
 respect to every law parameter (all network weights): the steady adjoint above, then
 `Σ_c s_c ∂ν_c/∂θ` by the law's own pullback (`law_pullback!`, a handwritten reverse
 pass for `DenseNet`). Only the shear-rate input is supported in the LBM (no
-temperature or prescribed fields), and only in 2D.
+temperature or prescribed fields). The same gradient exists for the 3D step
+(section *3D D3Q19 step* below).
 
 Validated on the CPU (`test/analytical/lbm_law_test.jl`, 2026-11-09):
 
@@ -226,8 +228,11 @@ Validated on the CPU (`test/analytical/lbm_law_test.jl`, 2026-11-09):
 
 The per-cell blocks and the pullback stay on the host. Measured on one CPU thread
 (256×128 nodes): `gnf_linearise` 0.05 s with Carreau–Yasuda, 0.12–0.13 s with a
-`DenseNet` of 97 or 2209 parameters; the pullback 0.005 s and 0.07 s. GPU run pending
-(`test/analytical/nn_law_lbm_gpu.jl`).
+`DenseNet` of 97 or 2209 parameters; the pullback 0.005 s and 0.07 s. CUDA parity test:
+`test/analytical/nn_law_lbm_gpu.jl` (skipped without a GPU; CI has no GPU runner). A
+recorded H100 run of it gives CPU/GPU gradient agreement to 1.2e-14 on the 4×16
+channel and 441 MLUPS for the fused forward step at 1024×512; the adjoint was not run
+on the GPU at that size.
 
 ## 3D D3Q19 step
 
@@ -255,7 +260,13 @@ channel (6000-step perturbed runs); LBM vs FV gradient gap 6.7e-3 (N = 16, 53 GM
 iterations) and 1.7e-3 (N = 32, 121 iterations), ratio 3.97 (second order).
 GPU parity: `test/analytical/gnf3d_adjoint_gpu.jl` (forward, products, GMRES and
 K-step gradients, Float64); cost: `benchmarks/lbm3d_law/cost_gnf3d_adjoint.jl`
-(32³ and 64³). Both pending.
+(32³ and 64³). Recorded runs, on commits of the feature branch before its squash
+merge (#138): the GPU parity test passed 20/20 on an H100 MIG slice (4×6×3 and
+12×10×8 channel with a voxel sphere; CPU/GPU gradient gaps at most 5.8e-15), and the
+cost script at 64³ on a full H100 (`DenseNet` 1-8-8-1, channel with a sphere) gave a
+forward run of 20.7 s, a K-step adjoint of 17 iterations in 18.9 s, a GMRES adjoint of
+14,703 iterations in 323 s, 11.2 GB of device memory, and a gap of 1.1e-10 between the
+K-step and GMRES gradients (logs in `benchmarks/lbm3d_law/results/`).
 
 ## Calibration and cost scripts
 

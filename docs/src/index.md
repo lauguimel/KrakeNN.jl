@@ -4,8 +4,8 @@ layout: home
 
 hero:
   name: "KrakeNN"
-  text: "GPU-native, method-agnostic multiphysics in Julia"
-  tagline: "A method-agnostic PDE framework whose mature core method is Lattice Boltzmann. Write a reproducible .krk case or a direct Julia driver, then run it on CUDA, Metal, or CPU backends."
+  text: "Fluid-mechanics framework, on GPU, ready for networks"
+  tagline: "Lattice Boltzmann 2D and 3D and a steady finite-volume Newton solver, on shared GPU kernels, one law slot for a formula or a network, and steady adjoints for the gradient."
   image:
     src: /logo.png
     alt: KrakeNN
@@ -14,6 +14,9 @@ hero:
       text: Get started
       link: /getting_started
     - theme: alt
+      text: Networks as laws
+      link: /users/networks-as-laws
+    - theme: alt
       text: KRK reference
       link: /users/krk-reference
     - theme: alt
@@ -21,7 +24,7 @@ hero:
       link: /users/benchmarks/validation-matrix
     - theme: alt
       text: Cite
-      link: /#citing-kraken
+      link: /#citing-krakenn
 
 features:
   - title: Reproducible cases
@@ -74,6 +77,38 @@ Run        30000 steps
 krk cavity.krk
 ```
 
+## How the pieces fit
+
+Solvers:
+
+- lattice Boltzmann (LBM), 2D (D2Q9) and 3D (D3Q19): transient, Newtonian, thermal,
+  generalised-Newtonian and viscoelastic flows;
+- steady finite-volume (FV) Newton solver, 2D, with an optional energy equation
+  (temperature as a fourth unknown, viscous heating).
+
+Shared pieces:
+
+- GPU kernels written once with KernelAbstractions (CPU, CUDA, Metal; the FV solver
+  uses cuDSS on CUDA);
+- the `.krk` case file (today it drives the LBM cases; the FV solver is set up from
+  Julia);
+- one law slot: any `AbstractScalarLaw`, a formula or a network, defined by `law_value`
+  and `law_pullback!`, enters the FV solver through `FVLawViscosity` and the LBM
+  solvers through `LBMLawViscosity`;
+- steady adjoints, one entry point per solver, that give the gradient of an objective
+  with respect to law parameters (and, in FV, viscosity fields and immersed-wall shape).
+
+"Ready for networks" means three things:
+
+1. a network (`DenseNet`) sits in place of a formula inside the solver kernels;
+2. the adjoint returns the exact gradient with respect to all its weights, to train it;
+3. a network trained elsewhere is imported from an ONNX file (`load_onnx_law`).
+
+See [Networks as laws](users/networks-as-laws.md) for code, and the
+[capability matrix](capabilities.md) for what each solver does, with links to the
+tests. The FV Newton solver, the network laws and the ONNX reader are on `dev/platform`,
+after v0.6.0.
+
 ## What KrakeNN can do
 
 ```@raw html
@@ -116,9 +151,8 @@ krk cavity.krk
 </div>
 ```
 
-These are the capabilities of KrakeNN's mature LBM core. For how LBM fits into the
-broader method-agnostic platform — and what is shipped versus on the roadmap — see
-the [architecture overview](architecture.md). See the
+The cards above show the LBM core. For what is shipped and what is on the roadmap
+across solvers, see the [architecture overview](architecture.md). See the
 [full capabilities matrix](capabilities.md) for the complete module breakdown, and
 the [validation matrix](users/benchmarks/validation-matrix.md) for every literature
 reference.

@@ -4,13 +4,21 @@
 [![Documentation](https://img.shields.io/badge/docs-stable-blue.svg)](https://lauguimel.github.io/KrakeNN.jl/stable)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-A GPU-portable Lattice Boltzmann (LBM) framework written in Julia, targeting
-single-phase incompressible, thermal, and viscoelastic flows on CPU, CUDA, and
-Apple Metal backends. KrakeNN provides a compact kernel core (D2Q9, D3Q19), a
-declarative `.krk` configuration DSL and
-spatial boundary conditions — all behind a small, hackable API.
+A fluid-mechanics framework in Julia, on GPU, ready for networks. KrakeNN has
+several solvers on shared pieces: lattice Boltzmann in 2D and 3D, and a steady
+finite-volume Newton solver in 2D with an optional energy equation. They share
+GPU kernels written once with KernelAbstractions (CPU, CUDA, Apple Metal), the
+`.krk` case file (for the lattice Boltzmann cases), one law slot that takes a
+formula or a network, and steady adjoints. Ready for networks means: a network
+can replace a formula inside the solver; the adjoint gives the exact gradient
+with respect to its weights, to train it; and a network trained elsewhere can be
+imported from an ONNX file. The finite-volume Newton solver, the network laws and
+the ONNX reader are on `dev/platform`, after v0.6.0; see
+[Networks as laws](docs/src/users/networks-as-laws.md).
 
 ## Scope
+
+Lattice Boltzmann core:
 
 - Single-phase LBM in 2D and 3D (BGK; MRT in 2D; TRT, see the capabilities matrix for where)
 - Thermal flows via double-distribution (DDF) coupling

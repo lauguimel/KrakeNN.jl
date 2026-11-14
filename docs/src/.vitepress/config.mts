@@ -46,6 +46,7 @@ const sectionedSidebar: Record<string, any[]> = {
   '/users/krk-reference': section('Guide'),
   '/users/incompressible-navier-stokes': section('Guide'),
   '/users/simulation-state-checkpoints': section('Guide'),
+  '/users/networks-as-laws': section('Guide'),
   // Examples (grouped by physics; two pages re-homed from users/tutorials/)
   '/users/tutorials/': section('Examples'),
   '/examples/': section('Examples'),
