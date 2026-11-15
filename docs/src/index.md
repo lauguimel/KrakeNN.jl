@@ -41,8 +41,8 @@ features:
 
 ```@raw html
 <div align="center">
-  <img src="./assets/showcases/vonkarman_re200.gif" alt="Von Kármán vortex street past a cylinder, simulated with KrakeNN" width="100%"/>
-  <br/><em>Von Kármán vortex street (Re = 200) — D2Q9 LBM on GPU.</em>
+  <img src="./assets/showcases/piv_fit_3d.gif" alt="A neural-network viscosity law fitted to PIV of a 3D duct flow with KrakeNN" width="100%"/>
+  <br/><em>A neural-network viscosity law learned from PIV: steady 3D finite-volume Newton solve and discrete-adjoint gradient at every iteration, on GPU.</em>
 </div>
 ```
 

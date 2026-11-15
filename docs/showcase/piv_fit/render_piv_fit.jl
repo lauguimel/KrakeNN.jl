@@ -246,7 +246,7 @@ function render_piv_fit(out; frames = nothing, png = nothing)
     jlo = min(minimum(mis), 1.0) * 0.6; jhi = max(maximum(mis), 1.0) * 1.6
     limits!(axJ, -0.5, max(kmax, 1) + 0.5, jlo, jhi)
     hlines!(axJ, [1.0]; color = (RD_DIM, 0.8), linestyle = :dash, linewidth = 1.5)
-    text!(axJ, max(kmax, 1), 1.0; text = "noise level", color = RD_DIM, fontsize = 17, align = (:right, :bottom))
+    text!(axJ, 0.0, 1.0; text = "noise level", color = RD_DIM, fontsize = 17, align = (:left, :bottom))
     lines!(axJ, ks, mis; color = (RD_DIM, 0.35), linewidth = 1.5)
     jpath = Observable(Point2f[Point2f(ks[1], mis[1])])
     lines!(axJ, jpath; color = RD_ACCENT, linewidth = 3)
