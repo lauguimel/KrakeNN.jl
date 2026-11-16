@@ -33,9 +33,72 @@ so the same object serves every parameter value. Concrete laws:
   inside the GPU kernels without heap allocation. `max_hidden_layers` and `max_width`
   are guards against kernel compile-time blow-up and can be raised explicitly. Its
   pullback is a handwritten reverse pass.
-- `TinyMLP` and `LearnedViscosity` (a smaller network type and a viscosity wrapper
-  around it), and `ClassicalLaw(PowerLaw(...))` / `ClassicalLaw(CarreauYasuda(...))`,
-  which put the existing formulas in the same slot.
+- `TinyMLP` and `LearnedViscosity` (a smaller network type with tanh hidden layers, and
+  a viscosity law built around it, explained in the next subsection), and
+  `ClassicalLaw(PowerLaw(...))` / `ClassicalLaw(CarreauYasuda(...))`, which put the
+  existing formulas in the same slot.
+
+### How `LearnedViscosity` is built
+
+`LearnedViscosity(mlp::TinyMLP; nu_ref=1.0, monotone=true, epsilon=1e-3)` turns a
+`TinyMLP` into a viscosity law with inputs `(γ̇, fields...)`, where the fields are
+other cell quantities such as temperature. Three choices shape it.
+
+**The shear rate enters through its logarithm.** In one flow the shear rate commonly
+spans several decades, for example from 0.01 s⁻¹ near a channel centreline to
+1000 s⁻¹ at the wall. Fed γ̇ itself, a network sees inputs that differ by a factor
+10⁵ and spends its resolution on the largest values. Fed log γ̇, it sees values about
+11 apart, spread evenly over the decades. The first input is then normalised as
+`(log γ̇ - mlp.shift[1]) / mlp.scale[1]`; the other inputs are normalised but not
+logged. The law needs γ̇ > 0.
+
+**The output is an exponential.** The viscosity is
+
+```math
+\nu = \nu_{\mathrm{ref}}\, e^{F},
+```
+
+so it is positive for any value of the weights; `nu_ref` sets its unit. With
+`monotone=false`, `F` is the network output and nothing else is imposed.
+
+**In monotone mode (the default), the stress increases with the shear rate.** The law
+is then written for the shear stress τ = ν γ̇ rather than for ν:
+
+```math
+\log\frac{\tau}{\nu_{\mathrm{ref}}} = (\varepsilon + \mathrm{softplus}(a))\,u_1 + g(z) + h(u_1, z),
+\qquad \nu = \frac{\tau}{\dot\gamma},
+```
+
+where `u₁` is the normalised log γ̇, `z` the other normalised inputs, and
+softplus(a) = log(1 + eᵃ) ≥ 0. The three terms:
+
+- a straight line in `u₁` whose slope is at least ε (`epsilon`, fixed) and whose excess
+  over ε is trained through the scalar `a`;
+- `g(z)`, a network of the other inputs only, which shifts the level of the stress
+  (absent when the shear rate is the only input);
+- `h(u₁, z)`, the `mlp` network with every weight on the path from `u₁` to the output
+  kept positive (each is stored raw and passed through softplus). With increasing
+  activations (tanh), `h` cannot decrease when `u₁` grows.
+
+The sum therefore increases strictly with `u₁`, hence with γ̇ (the constructor requires
+`mlp.scale[1] > 0`). In other words, the local power-law index
+n = d log τ / d log γ̇ stays positive at every shear rate and every value of the
+weights.
+
+Why impose it: a law whose stress decreases when the shear rate increases (n < 0) is
+not a stable fluid. The steady problem can then have several solutions or none, and
+the Newton solver can fail to converge. The viscosity itself may still decrease with
+γ̇: shear-thinning means 0 < n < 1, which the construction allows.
+
+The flat parameter vector is `[h, g, a]` in that order, of length
+`law_nparams(law)`. `law_init` starts the law close to ν = ν_ref·exp(u₁ − log γ̇): with
+`shift = 0` and `scale = 1`, that is a Newtonian fluid of viscosity `nu_ref`.
+
+**Files.** A trained `LearnedViscosity` is a constructor call plus the vector
+`theta`; keeping both is enough to rebuild it. It cannot go through an ONNX file: the
+ONNX reader (section 3) builds a `DenseNet`, and has neither a logarithm operator nor
+a way to state the positive-weight constraint. This is a deliberate limit for now; a
+KrakeNN-specific file format for constrained laws may be added if a use needs it.
 
 Two adapters connect a law to a solver:
 
