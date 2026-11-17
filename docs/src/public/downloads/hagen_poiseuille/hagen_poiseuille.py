@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-r"""Reproduce the Kraken.jl example-09 Hagen-Poiseuille velocity-profile figure.
+r"""Reproduce the KrakeNN.jl example-09 Hagen-Poiseuille velocity-profile figure.
 
 Reads ``hagen_poiseuille.csv`` (columns: r, u_analytic, u_kraken) sitting next
 to this script and plots the analytical parabolic profile (line) against the
-Kraken axisymmetric LBM solution (markers), on the dark #1b1b1f Vitepress page
+KrakeNN axisymmetric LBM solution (markers), on the dark #1b1b1f Vitepress page
 background.
 
     python hagen_poiseuille.py               # -> hagen_poiseuille_repro.png
@@ -14,7 +14,7 @@ Styling: uses the shared ``krakendark`` layer if it can be found (via
 otherwise falls back to a clean self-contained dark matplotlib style, so the
 script is portable for anyone who downloads it.
 
-Env (Kraken docs): conda run -n kraken-v0-3-figures python hagen_poiseuille.py
+Env (KrakeNN docs): conda run -n kraken-v0-3-figures python hagen_poiseuille.py
 """
 from __future__ import annotations
 
@@ -109,7 +109,7 @@ def main():
 
     ax.plot(u_ana, r, "-", color=line_c, lw=2.0, label="Analytical", zorder=1)
     ax.plot(u_num, r, "o", color=mark_c, mec="0.92", mew=1.0, ms=7,
-            ls="none", label="Kraken (axisymmetric)", zorder=2)
+            ls="none", label="KrakeNN (axisymmetric)", zorder=2)
 
     ax.set_xlabel(r"$u_z$ (lattice units)")
     ax.set_ylabel(r"$r$ (lattice units)")
