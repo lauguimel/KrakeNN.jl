@@ -23,13 +23,43 @@
    in the page body, just below the hero, not behind the title)
    ========================================================================== */
 
-/* The logo occupies the native hero image slot. Drop the default blurred
-   gradient backplate so the logo reads cleanly on the dark page. */
+/* The logo is painted on a navy square while the page is near-black: its
+   edges are faded out with a radial mask, and a blurred blue glow behind the
+   whole hero carries the navy of the logo into the black of the page. */
 .VPHome .VPHero.VPHomeHero .image-bg {
   display: none;
 }
-.VPHome .VPHero.VPHomeHero .VPImage.logo {
-  filter: drop-shadow(0 6px 24px rgba(0, 0, 0, 0.45));
+.VPHome .VPHero.VPHomeHero .VPImage.image-src {
+  max-width: 360px;
+  max-height: 360px;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 48%, rgba(0, 0, 0, 0.6) 58%, transparent 70%);
+  mask-image: radial-gradient(circle at 50% 50%, #000 48%, rgba(0, 0, 0, 0.6) 58%, transparent 70%);
+}
+.VPHome {
+  position: relative;
+  overflow-x: clip;
+}
+.VPHome::before {
+  content: "";
+  position: absolute;
+  inset: -64px 0 auto 0;   /* reach under the nav bar */
+  height: 760px;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 42% 60% at 74% 42%, rgba(18, 52, 92, 0.85), rgba(14, 30, 52, 0.45) 45%, transparent 75%),
+    radial-gradient(ellipse 70% 55% at 30% 30%, rgba(30, 80, 130, 0.22), transparent 70%);
+  filter: blur(24px);
+}
+.VPHome > * {
+  position: relative;
+  z-index: 1;
+}
+@media (min-width: 960px) {
+  .VPHome .VPHero.VPHomeHero .VPImage.image-src {
+    max-width: 420px;
+    max-height: 420px;
+  }
 }
 
 /* ==========================================================================
@@ -136,106 +166,102 @@
 }
 
 /* ==========================================================================
-   Home page (layout: home, no frontmatter hero): full-width animation, one-line
-   tagline with three buttons, a strip of capability images. Markup lives in the
-   ```@raw html``` blocks of docs/src/index.md.
+   4. Home page body: the PIV-fit animation, then large illustrated cards.
+   Markup lives in the ```@raw html``` blocks of docs/src/index.md; the card
+   media are made by docs/src/assets/cards/make_cards.sh.
    ========================================================================== */
-.kraken-hero {
-  margin: 0 0 1.5rem;
+.kraken-showcase {
+  margin: 2.5rem 0 3.5rem;
 }
-.kraken-hero-video,
-.kraken-hero-video img {
+.kraken-showcase img {
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 12px;
-  background: var(--vp-c-bg-alt);
+  margin: 0;
+  border-radius: 14px;
 }
-.vp-doc .kraken-hero-caption {
-  margin: 0.6rem 0 0;
+.vp-doc .kraken-showcase-caption {
+  margin: 0.7rem auto 0;
+  max-width: 760px;
   text-align: center;
   font-size: 0.95rem;
+  line-height: 1.5;
   color: var(--vp-c-text-2);
 }
-.kraken-intro {
-  text-align: center;
-  margin: 2rem 0 2.2rem;
+.kraken-cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  margin: 0 0 3.5rem;
 }
-.vp-doc .kraken-tagline {
-  font-size: 1.5rem;
-  line-height: 1.4;
-  font-weight: 600;
-  margin: 0 0 1.1rem;
+@media (min-width: 768px) {
+  .kraken-cards { grid-template-columns: repeat(2, 1fr); }
 }
-.kraken-name {
+.vp-doc a.kraken-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 16px;
+  background: var(--vp-c-bg-soft);
+  color: var(--vp-c-text-1);
+  text-decoration: none;
+  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.vp-doc a.kraken-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--vp-c-brand-1);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+}
+.kraken-card-media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #121216;
+}
+.kraken-card-media img,
+.kraken-card-media video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+.kraken-card-media.contain img,
+.kraken-card-media.contain video {
+  object-fit: contain;
+}
+.vp-doc a.kraken-card:hover .kraken-card-media img,
+.vp-doc a.kraken-card:hover .kraken-card-media video {
+  transform: scale(1.04);
+}
+.kraken-card-media::after {   /* soft fade from the image into the card body */
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 35%;
+  background: linear-gradient(to bottom, transparent, var(--vp-c-bg-soft));
+  pointer-events: none;
+}
+.kraken-card-body {
+  padding: 0.9rem 1.25rem 1.3rem;
+}
+.vp-doc .kraken-card-body h3 {
+  margin: 0 0 0.45rem;
+  padding: 0;
+  border: none;
+  font-size: 1.2rem;
+  line-height: 1.35;
   background: var(--kraken-title-gradient);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
   color: transparent;
 }
-.kraken-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.75rem;
-}
-.vp-doc a.kraken-btn {
-  display: inline-block;
-  padding: 0 20px;
-  line-height: 40px;
-  border-radius: 20px;
-  font-weight: 600;
-  font-size: 14px;
-  text-decoration: none;
-  border: 1px solid var(--vp-button-alt-border);
-  color: var(--vp-button-alt-text);
-  background: var(--vp-button-alt-bg);
-  transition: border-color 0.25s, background-color 0.25s;
-}
-.vp-doc a.kraken-btn:hover {
-  border-color: var(--vp-button-alt-hover-border);
-  background: var(--vp-button-alt-hover-bg);
-}
-.vp-doc a.kraken-btn-brand {
-  border-color: var(--vp-button-brand-border);
-  color: var(--vp-button-brand-text);
-  background: var(--vp-button-brand-bg);
-}
-.vp-doc a.kraken-btn-brand:hover {
-  border-color: var(--vp-button-brand-hover-border);
-  color: var(--vp-button-brand-hover-text);
-  background: var(--vp-button-brand-hover-bg);
-}
-.kraken-strip {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-  gap: 0.75rem;
-  margin: 0 0 2.5rem;
-}
-.vp-doc a.kraken-tile {
-  display: flex;
-  flex-direction: column;
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 10px;
-  overflow: hidden;
-  text-decoration: none;
-  color: var(--vp-c-text-1);
-  background: var(--vp-c-bg-soft);
-  transition: border-color 0.25s;
-}
-.vp-doc a.kraken-tile:hover {
-  border-color: var(--vp-c-brand-1);
-}
-.kraken-tile img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
+.vp-doc .kraken-card-body p {
   margin: 0;
-}
-.kraken-tile span {
-  padding: 0.45rem 0.6rem;
-  font-size: 0.9rem;
-  font-weight: 600;
+  font-size: 0.93rem;
+  line-height: 1.55;
+  color: var(--vp-c-text-2);
 }

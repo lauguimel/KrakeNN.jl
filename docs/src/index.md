@@ -1,51 +1,89 @@
 ```@raw html
 ---
 layout: home
+
+hero:
+  name: "KrakeNN"
+  text: "Flow parameters, learned from the flow"
+  tagline: "A GPU fluid-mechanics framework that returns the exact gradient of a steady flow with respect to its parameters (the constitutive law, the driving force, the wall or inlet speed, the wall slip, the shape of an immersed body), so that they can be learned from the flow itself. Where a law is unknown, a network can stand in for it."
+  image:
+    src: /logo.png
+    alt: KrakeNN
+  actions:
+    - theme: brand
+      text: Get started
+      link: /getting_started
+    - theme: alt
+      text: What can be learned
+      link: /users/learn-from-a-flow
+    - theme: alt
+      text: Networks as laws
+      link: /users/networks-as-laws
+    - theme: alt
+      text: Cite
+      link: /#Citing-KrakeNN
+
+features:
+  - title: Gradients of steady flows
+    details: One adjoint solve on the converged flow gives the derivative of a misfit with respect to every free parameter. Each gradient is checked against finite differences in the tests.
+    link: /users/learn-from-a-flow
+  - title: A network where the law is unknown
+    details: A small network takes the place of the viscosity formula inside the solvers, and its weights get the same gradient. A network trained elsewhere can be read from an ONNX file.
+    link: /users/networks-as-laws
+  - title: Solvers on CPU and GPU
+    details: Steady finite volumes (Newton) in 2D and 3D, lattice Boltzmann in 2D and 3D, from one kernel source for CPU, CUDA and Apple Metal.
+    link: /capabilities
 ---
 ```
 
 ```@raw html
-<div class="kraken-hero">
-  <video class="kraken-hero-video" autoplay loop muted playsinline poster="./assets/showcases/hidden_obstacles.gif">
-    <source src="./assets/showcases/hidden_obstacles.mp4" type="video/mp4"/>
-    <img src="./assets/showcases/hidden_obstacles.gif" alt="Three hidden cylinders found from the flow they leave behind"/>
-  </video>
-  <p class="kraken-hero-caption">Three hidden cylinders are found from the flow they leave behind: their centres and radii are fitted with the discrete adjoint of the steady finite-volume solver.</p>
+<div class="kraken-showcase">
+  <img src="./assets/showcases/piv_fit_3d.gif" alt="A neural-network viscosity law fitted to PIV of a 3D duct flow with KrakeNN"/>
+  <p class="kraken-showcase-caption">A network viscosity law recovered from synthetic particle-image velocimetry of a 3D duct flow: a steady finite-volume solve and an adjoint gradient at every iteration, on GPU.</p>
 </div>
 
-<div class="kraken-intro">
-  <p class="kraken-tagline"><span class="kraken-name">KrakeNN</span> — a differentiable flow framework in Julia</p>
-  <div class="kraken-actions">
-    <a class="kraken-btn kraken-btn-brand" href="./getting_started">Get started</a>
-    <a class="kraken-btn" href="./users/learn-from-a-flow">Learn from a flow</a>
-    <a class="kraken-btn" href="./capabilities">Capabilities</a>
-  </div>
-</div>
-
-<div class="kraken-strip">
-  <a class="kraken-tile" href="./examples/04_cavity_2d">
-    <img src="./assets/figures/cavity_3d_umag.png" alt="Velocity magnitude in a 3D lid-driven cavity" loading="lazy"/>
-    <span>3D flows</span>
+<div class="kraken-cards">
+  <a class="kraken-card" href="./users/learn-from-a-flow">
+    <div class="kraken-card-media"><img src="./assets/cards/hidden_obstacles.webp" alt="Three cylinders whose positions and sizes were fitted from the flow" loading="lazy"/></div>
+    <div class="kraken-card-body">
+      <h3>Shapes found from the flow</h3>
+      <p>The centres and radii of three hidden cylinders are fitted to the velocity field they leave behind, with the adjoint gradient of the steady solver.</p>
+    </div>
   </a>
-  <a class="kraken-tile" href="./users/benchmarks/thermal-natural-convection">
-    <img src="./users/benchmarks/thermal-natural-convection-field.png" alt="Temperature and streamlines in a differentially heated cavity" loading="lazy"/>
-    <span>Thermal convection</span>
+  <a class="kraken-card" href="./examples/06_cylinder_2d">
+    <div class="kraken-card-media contain"><video autoplay loop muted playsinline preload="metadata" poster="./assets/cards/vortex_street_poster.jpg"><source src="./assets/cards/vortex_street.mp4" type="video/mp4"/></video></div>
+    <div class="kraken-card-body">
+      <h3>Unsteady flows</h3>
+      <p>Lattice Boltzmann for time-dependent flows: the vortex street behind a cylinder at Reynolds number 200.</p>
+    </div>
   </a>
-  <a class="kraken-tile" href="./users/benchmarks/ve-constitutive-models">
-    <img src="./users/benchmarks/ve-constitutive-models-crossslot.png" alt="Polymer stretch in a cross-slot for four viscoelastic models" loading="lazy"/>
-    <span>Viscoelastic</span>
+  <a class="kraken-card" href="./examples/08_rayleigh_benard">
+    <div class="kraken-card-media"><video autoplay loop muted playsinline preload="metadata" poster="./assets/cards/rayleigh_benard_poster.jpg"><source src="./assets/cards/rayleigh_benard.mp4" type="video/mp4"/></video></div>
+    <div class="kraken-card-body">
+      <h3>Heat and buoyancy</h3>
+      <p>Temperature carried by the flow and driving it: Rayleigh–Bénard convection rolls forming from a fluid heated from below.</p>
+    </div>
   </a>
-  <a class="kraken-tile" href="./users/benchmarks/electroconvection">
-    <img src="./users/benchmarks/electroconvection-growth-rate.png" alt="Growth rate of electroconvection against the electric Rayleigh number" loading="lazy"/>
-    <span>Electrohydrodynamics</span>
+  <a class="kraken-card" href="./users/benchmarks/thermal-natural-convection">
+    <div class="kraken-card-media"><img src="./assets/cards/heated_cavity.webp" alt="Temperature and streamlines in a differentially heated cavity" loading="lazy"/></div>
+    <div class="kraken-card-body">
+      <h3>Checked against references</h3>
+      <p>A cavity heated on one side: the heat flux matches the de Vahl Davis benchmark within 1 % and agrees with OpenFOAM.</p>
+    </div>
   </a>
-  <a class="kraken-tile" href="./examples/06_cylinder_2d">
-    <img src="./assets/showcases/vonkarman_re200_clean_frame.png" alt="Vortex street behind a cylinder" loading="lazy"/>
-    <span>Obstacles and geometry</span>
+  <a class="kraken-card" href="./examples/04_cavity_2d">
+    <div class="kraken-card-media"><video autoplay loop muted playsinline preload="metadata" poster="./assets/cards/lid_cavity_poster.jpg"><source src="./assets/cards/lid_cavity.mp4" type="video/mp4"/></video></div>
+    <div class="kraken-card-body">
+      <h3>Lid-driven cavity</h3>
+      <p>The classic test of incompressible solvers, here at Reynolds number 1000 on a 256 × 256 grid.</p>
+    </div>
   </a>
-  <a class="kraken-tile" href="./users/networks-as-laws">
-    <img src="./assets/showcases/piv_fit_3d.gif" alt="A network viscosity law fitted to velocity data of a 3D duct flow" loading="lazy"/>
-    <span>Network laws</span>
+  <a class="kraken-card" href="./users/benchmarks/gpu-certification">
+    <div class="kraken-card-media"><video autoplay loop muted playsinline preload="metadata" poster="./assets/cards/taylor_green_poster.jpg"><source src="./assets/cards/taylor_green.mp4" type="video/mp4"/></video></div>
+    <div class="kraken-card-body">
+      <h3>One code, CPU and GPU</h3>
+      <p>The same kernels run on a laptop processor or an NVIDIA GPU; the decaying Taylor–Green vortices are the throughput test.</p>
+    </div>
   </a>
 </div>
 ```
