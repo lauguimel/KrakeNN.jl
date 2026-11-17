@@ -20,6 +20,7 @@
 #   CYFIT_ATOL_REL Newton tolerance ||R||inf <= atol_rel G h^2 (1e-10)
 #   CYFIT_STEPS    continuation steps easy law -> truth -> start (8)
 #   CYFIT_FTARGET  stop when the loss is below this value (1e-14)
+#   CYFIT_GTOL_REL gradient stop relative to the start gradient (0 = off)
 const CYFIT_BACKEND = lowercase(get(ENV, "CYFIT_BACKEND", "cpu"))
 CYFIT_BACKEND in ("cpu", "cuda") || error("CYFIT_BACKEND must be cpu or cuda, got $CYFIT_BACKEND")
 if CYFIT_BACKEND == "cuda"
@@ -57,6 +58,10 @@ function cyfit_main()
     atol_rel = parse(Float64, cyfit_env("CYFIT_ATOL_REL", "1e-10"))
     steps = parse(Int, cyfit_env("CYFIT_STEPS", "8"))
     ftarget = parse(Float64, cyfit_env("CYFIT_FTARGET", "1e-14"))
+    # gradient stop is relative to |g(x0)|: a start near the truth has a small g0
+    # and stopped at loss 2e-10 with eta_inf 8 % off; the twin default leaves the
+    # stop to ftarget / ftol / maxiter
+    gtol_rel = parse(Float64, cyfit_env("CYFIT_GTOL_REL", "0"))
     convname = lowercase(cyfit_env("CYFIT_CONV", "upwind"))
     convname in ("upwind", "central", "stokes") || error("CYFIT_CONV must be upwind, central or stokes")
     conv = convname != "stokes"
@@ -102,7 +107,7 @@ function cyfit_main()
         flush(stdout)
     end
     res = try
-        fit_cy(F, x_start; maxiter, ftarget, callback = cb)
+        fit_cy(F, x_start; maxiter, ftarget, gtol_rel, callback = cb)
     finally
         close(io)
     end

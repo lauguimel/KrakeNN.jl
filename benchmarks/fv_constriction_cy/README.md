@@ -92,7 +92,7 @@ Environment of `run_twin_fit.jl`: `CYFIT_H` (`1/32`), `CYFIT_BACKEND`
 `0.2,1.0,0.95,2.0`), `CYFIT_P` (4), `CYFIT_NQ` (256), `CYFIT_CONV`
 (`upwind` | `central` | `stokes`), `CYFIT_G` (5), `CYFIT_ATOL_REL` (Newton
 `||R||inf <= atol_rel G h^2`, 1e-10), `CYFIT_STEPS` (continuation steps, 8),
-`CYFIT_FTARGET` (1e-14). Packages used besides KrakeNN: standard libraries
+`CYFIT_FTARGET` (1e-14), `CYFIT_GTOL_REL` (0: no gradient stop, since it is relative to the start gradient and a start near the truth stops early). Packages used besides KrakeNN: standard libraries
 (LinearAlgebra, Printf, Statistics, TOML, Test), and CUDA.jl + CUDSS.jl for
 the GPU.
 
