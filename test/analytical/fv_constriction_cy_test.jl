@@ -99,17 +99,21 @@ isdefined(@__MODULE__, :constriction_problem) ||
         @test abs(ref.J - J0) <= 1e-12 * J0
         @test norm(ref.grad[2:5] - g[2:5]) <= 1e-10 * norm(g[2:5])
         for k in 2:5
-            step = 1e-4 * theta[k]
-            vals = Float64[]
-            for sgn in (-1, 1)
-                th = copy(theta); th[k] += sgn * step
-                fv_set_params!(F.s, F.map, th)
-                V = copy(Ustar)
-                ok, _, _ = cy_newton!(F.s, V, nothing, F.atol; warm = true)
-                @test ok
-                push!(vals, first(cy_loss(F.m, V)))
+            # central differences at two steps, Richardson-extrapolated (O(step^4))
+            function central(step)
+                vals = Float64[]
+                for sgn in (-1, 1)
+                    th = copy(theta); th[k] += sgn * step
+                    fv_set_params!(F.s, F.map, th)
+                    V = copy(Ustar)
+                    ok, _, _ = cy_newton!(F.s, V, nothing, F.atol; warm = true)
+                    @test ok
+                    push!(vals, first(cy_loss(F.m, V)))
+                end
+                return (vals[2] - vals[1]) / (2step)
             end
-            fd = (vals[2] - vals[1]) / (2step)
+            step = 1e-4 * theta[k]
+            fd = (4 * central(step / 2) - central(step)) / 3
             rel = abs(fd - g[k]) / max(abs(g[k]), eps())
             @info "law gradient vs FD" parameter = ("eta0", "eta_inf", "lambda", "a", "n")[k] adjoint = g[k] fd rel
             @test rel <= 1e-5
