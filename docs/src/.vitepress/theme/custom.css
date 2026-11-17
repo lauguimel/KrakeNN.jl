@@ -188,30 +188,31 @@
   line-height: 1.5;
   color: var(--vp-c-text-2);
 }
-.kraken-cards {
+.kraken-cards {   /* same grid and card look as the three feature cards */
   display: grid;
   grid-template-columns: 1fr;
-  gap: 2rem;
+  gap: 16px;
   margin: 0 0 3.5rem;
 }
-@media (min-width: 768px) {
+@media (min-width: 640px) {
   .kraken-cards { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 960px) {
+  .kraken-cards { grid-template-columns: repeat(3, 1fr); }
 }
 .vp-doc a.kraken-card {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 16px;
+  border: 1px solid var(--vp-c-bg-soft);
+  border-radius: 12px;
   background: var(--vp-c-bg-soft);
   color: var(--vp-c-text-1);
   text-decoration: none;
-  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  transition: border-color 0.25s, transform 0.25s;
 }
 .vp-doc a.kraken-card:hover {
-  transform: translateY(-4px);
   border-color: var(--vp-c-brand-1);
-  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
 }
 .kraken-card-media {
   position: relative;
@@ -234,7 +235,7 @@
 }
 .vp-doc a.kraken-card:hover .kraken-card-media img,
 .vp-doc a.kraken-card:hover .kraken-card-media video {
-  transform: scale(1.04);
+  transform: scale(1.03);
 }
 .kraken-card-media::after {   /* soft fade from the image into the card body */
   content: "";
@@ -245,14 +246,15 @@
   pointer-events: none;
 }
 .kraken-card-body {
-  padding: 0.9rem 1.25rem 1.3rem;
+  padding: 12px 24px 24px;
 }
 .vp-doc .kraken-card-body h3 {
-  margin: 0 0 0.45rem;
+  margin: 0;
   padding: 0;
   border: none;
-  font-size: 1.2rem;
-  line-height: 1.35;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
   background: var(--kraken-title-gradient);
   -webkit-background-clip: text;
   background-clip: text;
@@ -260,8 +262,9 @@
   color: transparent;
 }
 .vp-doc .kraken-card-body p {
-  margin: 0;
-  font-size: 0.93rem;
-  line-height: 1.55;
+  margin: 8px 0 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 24px;
   color: var(--vp-c-text-2);
 }

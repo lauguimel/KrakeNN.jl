@@ -27,9 +27,9 @@ features:
   - title: Gradients of steady flows
     details: One adjoint solve on the converged flow gives the derivative of a misfit with respect to every free parameter. Each gradient is checked against finite differences in the tests.
     link: /users/learn-from-a-flow
-  - title: A network where the law is unknown
-    details: A small network takes the place of the viscosity formula inside the solvers, and its weights get the same gradient. A network trained elsewhere can be read from an ONNX file.
-    link: /users/networks-as-laws
+  - title: Every flow parameter, not only the law
+    details: The same gradient reaches the constitutive law, the driving force, a wall or inlet speed, the wall slip and the shape of an immersed body. A law whose form is unknown, such as the viscosity of a fluid or the sliding of ice on its bed, can be a small network.
+    link: /users/learn-from-a-flow
   - title: Solvers on CPU and GPU
     details: Steady finite volumes (Newton) in 2D and 3D, lattice Boltzmann in 2D and 3D, from one kernel source for CPU, CUDA and Apple Metal.
     link: /capabilities
