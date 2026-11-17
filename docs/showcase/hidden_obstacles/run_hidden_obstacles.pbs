@@ -1,0 +1,55 @@
+#!/bin/bash -l
+#PBS -N krk_hobs
+#PBS -P UXJFSK0637
+#PBS -l select=1:ncpus=8:ngpus=1:mem=64GB:gpu_id=H100
+#PBS -l walltime=01:00:00
+#PBS -j oe
+#PBS -m n
+# Hidden-obstacles hero animation of the docs home page (docs/showcase/hidden_obstacles).
+# Job folder W (default $HOME/kraken_showcase_hobs) holds src/ = the repository
+# tree of branch docs/framework-concept including this folder. Private depot in
+# $W/depot (optional read-only seed depot SEED_DEPOT appended), Pkg instantiate
+# inside the job (never on the login node).
+#   smoke: qsub -v HO_SMOKE=1,HO_GRAD_CHECK=1 run_hidden_obstacles.pbs
+#   full : qsub -l walltime=02:00:00 run_hidden_obstacles.pbs
+# Other knobs passed with -v: HO_N, HO_ITERS, HO_RE, HO_GRAD, HO_GRAD_CHECK, HO_FD_STEP,
+# HO_MAX_MOVE, HO_MAX_DR, HO_RENDER, W, SEED_DEPOT, JULIA_CPU_FLAGS.
+# JULIA_CPU_FLAGS defaults to "-C x86-64-v3": on Aqua CPUs the native AVX-512
+# target of Julia 1.12 has crashed or returned wrong adjoint gradients
+# (host-side code: geometry, colouring, duals). Pass JULIA_CPU_FLAGS= (empty) to drop it.
+W=${W:-$HOME/kraken_showcase_hobs}
+cd "$W" || exit 2
+TAG=${PBS_JOBID%%.*}; TAG=${TAG:-manual}
+LOG=$W/logs/hobs_$TAG; mkdir -p "$LOG"
+echo "krk_hobs job ${PBS_JOBID:-none} on $(hostname -s), start $(date -Is), smoke=${HO_SMOKE:-0} grad=${HO_GRAD:-adjoint}" | tee "$LOG/status.txt"
+case "$(hostname -s)" in gpu0n001*) echo "refusing gpu0n001"; exit 4 ;; esac
+nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader > "$LOG/gpu.txt" 2>&1 || exit 1
+cat "$LOG/gpu.txt"
+JB=$(ls -d "$HOME"/.julia/juliaup/julia-1.12*/bin/julia 2>/dev/null | sort -V | tail -n 1)
+[ -x "$JB" ] || { echo "no julia 1.12 binary"; exit 6; }
+export JULIA_DEPOT_PATH=$W/depot${SEED_DEPOT:+:$SEED_DEPOT}
+export JULIA_CUDA_USE_COMPAT=false
+export JULIA_NUM_THREADS=${NCPUS:-8}
+CPUF=${JULIA_CPU_FLAGS--C x86-64-v3}
+ENVD=$W/src/docs/showcase/hidden_obstacles
+[ -f "$ENVD/hidden_obstacles.jl" ] || { echo "missing $ENVD/hidden_obstacles.jl"; exit 3; }
+# shellcheck disable=SC2086
+J="$JB --startup-file=no $CPUF --project=$ENVD"
+echo "julia $JB flags '$CPUF'" | tee -a "$LOG/status.txt"
+$J -e 'using Pkg; isempty(Pkg.Registry.reachable_registries()) && Pkg.Registry.add("General"); Pkg.resolve(); Pkg.instantiate(); Pkg.precompile(); using CUDA; CUDA.precompile_runtime()' > "$LOG/setup.txt" 2>&1
+st=$?; echo "setup status=$st $(date -Is)" | tee -a "$LOG/status.txt"
+[ "$st" -eq 0 ] || { tail -40 "$LOG/setup.txt"; exit 5; }
+export JULIA_PKG_OFFLINE=true
+export HO_BACKEND=cuda
+if [ "${HO_SMOKE:-0}" = "1" ]; then
+    export HO_OUT=${HO_OUT:-$W/out_smoke}
+else
+    export HO_OUT=${HO_OUT:-$W/out_full}
+fi
+$J "$ENVD/hidden_obstacles.jl" > "$LOG/run.txt" 2>&1
+st=$?
+echo "run status=$st $(date -Is)" | tee -a "$LOG/status.txt"
+grep -E "^(hidden_obstacles|   truth|   start|GRADCHECK|ITER|SUMMARY|TIMINGS|   gif|written|PASS|ERROR|   \[)" "$LOG/run.txt" | tail -90
+ls -la "$HO_OUT" | tee -a "$LOG/status.txt"
+echo "HOBS DONE status=$st $(date -Is)" | tee -a "$LOG/status.txt"
+exit "$st"
