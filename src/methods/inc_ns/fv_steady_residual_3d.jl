@@ -28,7 +28,8 @@
 # Unknown ordering: cell c = i + (j-1) Nx + (k-1) Nx Ny,
 # index = nfields (c-1) + {1:u, 2:v, 3:w, 4:p, 5:scalar1, ...}.
 # Direction d: 1 = E (+x), 2 = W (-x), 3 = N (+y), 4 = S (-y), 5 = T (+z), 6 = B (-z).
-# Not available: immersed boundaries (voxel solids only). The adjoint (I2) is
+# Immersed walls: extruded polygon sections only, in fv_immersed_section_3d.jl
+# (a separate kernel; this one is unchanged). The adjoint (I2) is
 # in fv_adjoint_3d.jl, the opt-in energy equation (I3, slot 5) in fv_energy_3d.jl.
 
 """
@@ -120,7 +121,8 @@ cell `(i, j, k)`: `nfields (i - 1 + (j - 1) Nx + (k - 1) Nx Ny) + comp`.
   subtract `h³ s`.
 - `visc`: [`FVNewtonianViscosity`](@ref), [`FVGNFViscosity`](@ref) or
   [`FVLawViscosity`](@ref) (prescribed fields as `Nx × Ny × Nz` arrays).
-- `immersed`: `nothing` (not available in 3D).
+- `immersed`: `nothing`, or a lowered [`FVImmersedSection3D`](@ref) (extruded
+  polygon duct; see fv_immersed_section_3d.jl).
 - `energy`: `nothing`, or the lowered [`FVEnergy3D`](@ref) model (temperature
   in slot 5; see fv_energy_3d.jl).
 - `flowrate`: `nothing`, or the lowered mean-x-velocity target with the
@@ -585,7 +587,11 @@ and periodic sides only); `energy = nothing` keeps the isothermal problem.
 `conformation = FVConformation3D(...)` adds the six steady conformation
 unknowns and the polymer stress (wall and periodic sides, Newtonian solvent
 `nu`, no energy); `conformation = nothing` keeps the problem unchanged.
-Immersed boundaries are not available in 3D.
+`immersed`: an [`FVImmersedSection3D`](@ref) (or an [`FVPolygonSection2D`](@ref),
+extruded with the defaults of [`fv_immersed_section_3d`](@ref)) makes a duct of
+that cross-section `(y, z)` along periodic x; it defines the solid cells and
+excludes `solid`, `energy`, `conformation` and `u_mean_target` (drive the flow
+by a fixed x source, see [`fv_force_secant`](@ref)).
 """
 function fv_steady_problem(Nx::Integer, Ny::Integer, Nz::Integer; h::Real = 1 / Ny, nu = 1.0,
                            bc = (W = :wall, E = :wall, S = :wall, N = :wall, B = :wall, T = :wall),
@@ -594,7 +600,10 @@ function fv_steady_problem(Nx::Integer, Ny::Integer, Nz::Integer; h::Real = 1 / 
                            T::Type{<:Real} = Float64, rheology = nothing, gnf_eps::Real = 0.0,
                            viscosity = nothing, u_mean_target = nothing,
                            immersed = nothing, energy = nothing, conformation = nothing)
-    immersed === nothing || throw(ArgumentError("immersed boundaries are not available in the 3D FV residual"))
+    immersed === nothing ||
+        return _fv3_immersed_steady_problem(Int(Nx), Int(Ny), Int(Nz), immersed; h, nu, bc,
+                                            boundary_velocity, solid, source, conv, T, rheology,
+                                            gnf_eps, viscosity, u_mean_target, energy, conformation)
     Nx = Int(Nx); Ny = Int(Ny); Nz = Int(Nz)
     for (a, b) in ((:W, :E), (:S, :N), (:B, :T))
         (_fv_bc_code(getproperty(bc, a)) == FV_BC_PERIODIC) ==

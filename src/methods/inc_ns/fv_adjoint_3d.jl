@@ -129,6 +129,14 @@ _fv_nu_gather!(backend, ws, prob::FVSteadyProblem3D, off, ::Val{N}) where {N} =
     _fv3_nu_gather_kernel!(backend, 64)(ws.s, ws.λ, ws.Rd, prob.tag, ws.nucolors, prob.grid, off,
                                         Val(N); ndrange = (prob.grid.Nx, prob.grid.Ny, prob.grid.Nz))
 
+# Immersed sections (fv_immersed_section_3d.jl): the adjoint, tangent and PIV
+# gradient paths do not differentiate the immersed wall branch; refuse them.
+# The second method keeps law problems unambiguous against _FVLawProblem3D.
+_fv3_immersed_adjoint_error() = throw(ArgumentError(
+    "the 3D adjoint is not available with an immersed section (FVImmersedSection3D)"))
+_fv_require_adjoint_map(prob::_FVImmersedProblem3D, map) = _fv3_immersed_adjoint_error()
+_fv_require_adjoint_map(prob::_FVImmersedLawProblem3D, ::FVLawParameters) = _fv3_immersed_adjoint_error()
+
 # ------------------------------------------------------------------ law parameters
 const _FVLawProblem3D = FVSteadyProblem3D{<:FVGrid3D,<:Any,<:Any,<:Any,<:Any,<:FVLawViscosity}
 

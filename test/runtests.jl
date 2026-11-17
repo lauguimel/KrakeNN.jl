@@ -203,6 +203,11 @@ function run_incns_testset()
         # epsilon cases; hexagon M3 identity, colored Jacobian, rank, pins, small q
         include("analytical/incns_fv_immersed_polygon.jl")
         include("analytical/incns_fv_immersed_polygon_mixing.jl")
+        # Extruded polygon section in the 3D residual (triangle-duct plan 2a/2b):
+        # M3 identity, colored Jacobian, rank, pins, small q, 2D guard;
+        # triangle Poiseuille orders, flow rate, fixed-force secant
+        include("analytical/incns_fv3d_immersed_section.jl")
+        include("analytical/incns_fv3d_immersed_poiseuille.jl")
         # Wall slip laws: Navier/nonlinear/HB channel, inclined immersed channel,
         # dual Jacobian and slip-parameter adjoint
         include("analytical/incns_fv_slip_channel.jl")

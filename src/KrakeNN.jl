@@ -178,6 +178,7 @@ export FVImmersedClosure, FVImmersedBoundary2D, FVImmersedMass, fv_immersed_boun
        fv_immersed_circle, fv_immersed_annulus,
        FVImmersedWall, FVProfileWall, FVCircleWall, fv_immersed_walls, fv_immersed_wall_heat
 export FVConvexPolygonWall, FVPolygonSection2D, fv_immersed_polygon, fv_polygon_report
+export FVImmersedSection3D, fv_immersed_section_3d, fv_immersed_mean_velocity, fv_force_secant
 export FVSlipLaw, FVNavierSlip, FVSlipWalls, fv_slip_velocity, fv_slip_parameters, fv_slip_law,
        fv_with_slip_parameters
 # Coloured dual Jacobian + Newton on the steady FV residual (C2)
@@ -296,6 +297,7 @@ include("methods/inc_ns/fv_thermal_adjoint.jl") # Thermal objectives and law-par
 include("methods/inc_ns/fv_thermal_continuation.jl") # Heating continuation and fold diagnostics
 include("methods/inc_ns/fv_steady_residual_3d.jl") # 3D steady FV residual (KA kernel, generic eltype)
 include("methods/inc_ns/fv_newton_3d.jl") # 3D Jacobian pattern; Newton/assembly shared with 2D
+include("methods/inc_ns/fv_immersed_section_3d.jl") # extruded polygon duct wall (3D immersed branch)
 include("methods/inc_ns/fv_adjoint_3d.jl") # 3D steady adjoint: maps, law capture, wall force
 include("methods/inc_ns/fv_energy_3d.jl") # 3D energy equation (I3): slot 5, Newton, adjoint
 include("methods/inc_ns/fv_conformation_law.jl") # relaxation laws + pointwise conformation algebra (CONF-1)
