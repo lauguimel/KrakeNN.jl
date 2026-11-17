@@ -3,7 +3,7 @@ r"""Dark docs figure — IN-FLOW (coupled Poiseuille) trace(C) for the 4 models.
 
 Reads ``ve_poiseuille_profiles.csv`` next to this script (the coupled
 planar-Poiseuille y-profiles produced by ``make_poiseuille_csv.jl`` with the
-REAL Kraken FVFD log-conformation drivers) and renders
+REAL KrakeNN FVFD log-conformation drivers) and renders
 ``ve-constitutive-models-poiseuille.png`` on the live Vitepress dark page
 colour (#1b1b1f) via the ``krakendark`` layer.
 
@@ -126,7 +126,7 @@ def main():
     kd.dark_legend(axL, handles=handles, loc="upper right", title="Model")
 
     fig.suptitle(
-        kd.tex("Kraken viscoelastic models in a coupled Poiseuille channel "
+        kd.tex("KrakeNN viscoelastic models in a coupled Poiseuille channel "
                "(Wi_wall ~ 1, beta = 0.5) — near-wall stretch separation"),
         fontsize=14.5, fontweight="bold")
 
