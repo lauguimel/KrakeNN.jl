@@ -38,10 +38,19 @@ the repository tree including this folder (it is not committed yet: copy it).
     qsub -v HO_SMOKE=1,HO_GRAD_CHECK=1 run_hidden_obstacles.pbs   # smoke: h=1/12, 3 iterations
     qsub -l walltime=02:00:00 run_hidden_obstacles.pbs             # full
 
-Variant with three clearly different sizes (0.25, 0.65, 0.40), started from three
-equal radii, so the cylinders move and resize:
+The default case (`HO_CASE=sizes`) has three clearly different true radii (0.25,
+0.65, 0.40) and starts from three equal radii (0.45), each start circle
+overlapping its true circle. The radii are frozen for the first 15 iterations
+(`HO_STAGE1`), so the cylinders first move, then resize. On one H100 (2026-11-17)
+it reached misfit 2.9e-9 in 34 iterations, centres and radii within 1e-4. Two
+set-ups that stalled, kept for the record: a start one diameter off (a cylinder
+that does not overlap its target shrinks to the minimum radius instead of
+moving), and moving and resizing together from the first iteration (centres
+stopped about 0.35 off). `HO_CASE=default` is the older case with close radii.
 
-    qsub -l walltime=02:00:00 -v HO_CASE=sizes,HO_ITERS=100,HO_OUT=$W/out_sizes run_hidden_obstacles.pbs
+Re-render only (on Aqua, no refit):
+
+    qsub -l walltime=00:30:00 -v RENDER_ONLY=1,HO_OUT=$W/out_full run_hidden_obstacles.pbs
 
 Render only, from saved snapshots:
 

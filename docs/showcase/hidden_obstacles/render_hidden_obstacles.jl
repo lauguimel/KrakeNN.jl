@@ -17,9 +17,9 @@
 # (FFMPEG_jll) palette generation, trying fewer frames per second and fewer
 # colours until it is under HO_GIF_MB (then a narrower width as a last resort).
 #
-# Environment: HO_FPS (24, MP4), HO_SPEED (0.035 length units per frame),
-# HO_TMIN (0.4 frame per iteration at least), HO_HOLD_START (0.8 s),
-# HO_HOLD_END (1.5 s), HO_LAST (last iteration shown, default all),
+# Environment: HO_FPS (24, MP4), HO_SPEED (0.012 length units per frame: about
+# 10 s for the sizes case), HO_TMIN (1 frame per iteration at least),
+# HO_HOLD_START (1 s), HO_HOLD_END (1 s, pause before the loop restarts), HO_LAST (last iteration shown, default all),
 # HO_SEEDS (2600 streak seeds), HO_GIF_MB (5), HO_TITLE (title line; "" = none).
 using CairoMakie, TOML, Printf, Random
 import FFMPEG_jll
@@ -100,9 +100,9 @@ hr_move(a, b) = maximum(hypot(b[3k - 2] - a[3k - 2], b[3k - 1] - a[3k - 1]) + ab
 
 """Frame list of (snapshot index, interpolation fraction)."""
 function hr_schedule(snaps, fps)
-    speed = hr_env("HO_SPEED", 0.035); tmin = hr_env("HO_TMIN", 0.4)
+    speed = hr_env("HO_SPEED", 0.012); tmin = hr_env("HO_TMIN", 1.0)
     K = length(snaps)
-    frames = fill((1, 0.0), round(Int, hr_env("HO_HOLD_START", 0.8) * fps))
+    frames = fill((1, 0.0), round(Int, hr_env("HO_HOLD_START", 1.0) * fps))
     if K > 1
         durs = [max(hr_move(snaps[k].θ, snaps[k + 1].θ) / speed, tmin) for k in 1:(K - 1)]
         T = vcat(0.0, cumsum(durs))
@@ -111,7 +111,7 @@ function hr_schedule(snaps, fps)
             push!(frames, (k, (f - T[k]) / durs[k]))
         end
     end
-    append!(frames, fill((K, 0.0), max(1, round(Int, hr_env("HO_HOLD_END", 1.5) * fps))))
+    append!(frames, fill((K, 0.0), max(1, round(Int, hr_env("HO_HOLD_END", 1.0) * fps))))
     return frames
 end
 

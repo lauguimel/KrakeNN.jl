@@ -13,7 +13,8 @@
 #   smoke: qsub -v HO_SMOKE=1,HO_GRAD_CHECK=1 run_hidden_obstacles.pbs
 #   full : qsub -l walltime=02:00:00 run_hidden_obstacles.pbs
 # Other knobs passed with -v: HO_N, HO_ITERS, HO_RE, HO_GRAD, HO_GRAD_CHECK, HO_FD_STEP,
-# HO_MAX_MOVE, HO_MAX_DR, HO_RENDER, W, SEED_DEPOT, JULIA_CPU_FLAGS.
+# HO_MAX_MOVE, HO_MAX_DR, HO_RENDER, HO_CASE, HO_STAGE1, W, SEED_DEPOT, JULIA_CPU_FLAGS;
+# RENDER_ONLY=1 re-renders the snapshots in HO_OUT without refitting.
 # JULIA_CPU_FLAGS defaults to "-C x86-64-v3": on Aqua CPUs the native AVX-512
 # target of Julia 1.12 has crashed or returned wrong adjoint gradients
 # (host-side code: geometry, colouring, duals). Pass JULIA_CPU_FLAGS= (empty) to drop it.
@@ -46,7 +47,11 @@ if [ "${HO_SMOKE:-0}" = "1" ]; then
 else
     export HO_OUT=${HO_OUT:-$W/out_full}
 fi
-$J "$ENVD/hidden_obstacles.jl" > "$LOG/run.txt" 2>&1
+if [ "${RENDER_ONLY:-0}" = "1" ]; then
+    $J "$ENVD/render_hidden_obstacles.jl" "$HO_OUT" > "$LOG/run.txt" 2>&1
+else
+    $J "$ENVD/hidden_obstacles.jl" > "$LOG/run.txt" 2>&1
+fi
 st=$?
 echo "run status=$st $(date -Is)" | tee -a "$LOG/status.txt"
 grep -E "^(hidden_obstacles|   truth|   start|GRADCHECK|ITER|SUMMARY|TIMINGS|   gif|written|PASS|ERROR|   \[)" "$LOG/run.txt" | tail -90

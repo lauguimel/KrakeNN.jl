@@ -61,8 +61,8 @@
 #   hidden_obstacles.mp4 / .gif / _frame.png  (render_hidden_obstacles.jl)
 #
 # Environment:
-#   HO_CASE (default) default | sizes   (true and start geometries, see HO_CASES)
-#   HO_STAGE1 (0)     iterations with the radii frozen (centres only) before the full fit
+#   HO_CASE (sizes)   sizes | default   (true and start geometries, see HO_CASES)
+#   HO_STAGE1 (15 for sizes, else 0) iterations with the radii frozen (centres only) before the full fit
 #   HO_SMOKE=1        coarse grid (HO_N = 12), 3 iterations, fast first run
 #   HO_BACKEND        cuda (default) | cpu
 #   HO_N (32)         cells per unit length (Nx = 10 HO_N, Ny = 4 HO_N)
@@ -112,7 +112,7 @@ const HO_CASES = Dict(
     # minimum radius instead of moving (false minimum of the misfit).
     "sizes" => ([2.0, 2.6, 0.25, 4.4, 1.5, 0.65, 6.7, 2.5, 0.40],
                 [1.65, 2.25, 0.45, 4.85, 1.85, 0.45, 7.05, 2.1, 0.45]))
-const HO_CASE = get(ENV, "HO_CASE", "default")
+const HO_CASE = get(ENV, "HO_CASE", "sizes")
 haskey(HO_CASES, HO_CASE) || error("HO_CASE must be one of $(keys(HO_CASES)), got $HO_CASE")
 const HO_THETA_TRUE, HO_THETA_START = HO_CASES[HO_CASE]
 const HO_NAMES = ("cx1", "cy1", "R1", "cx2", "cy2", "R2", "cx3", "cy3", "R3")
@@ -493,7 +493,7 @@ function ho_main()
     bfgs_kw = (; ftarget = ho_float("HO_FTARGET", 1e-8), gtol_rel = 0.0, xtol = 1e-7, ftol = 1e-12)
     # Stage 1 (optional): centres only, radii frozen at the start values. A
     # misplaced cylinder then has to move instead of shrinking.
-    n1 = min(ho_int("HO_STAGE1", 0), niter)
+    n1 = min(ho_int("HO_STAGE1", HO_CASE == "sizes" ? 15 : 0), niter)
     θs = copy(θ0); off = 0
     if n1 > 0
         ip = [1, 2, 4, 5, 7, 8]
