@@ -164,7 +164,8 @@ makedocs(;
             "Networks as laws" => "users/networks-as-laws.md",
         ],
         "Examples" => [
-            "Newtonian" => [
+            # Two groups only: the top menu renders one level of grouping.
+            "Classical flows" => [
                 "Poiseuille (2D)" => "examples/01_poiseuille_2d.md",
                 "Couette (2D)" => "examples/02_couette_2d.md",
                 "Taylor–Green (2D)" => "examples/03_taylor_green_2d.md",
@@ -172,20 +173,15 @@ makedocs(;
                 "Lid-driven cavity from a .krk file" => "users/tutorials/cartesian-cavity.md",
                 "Cylinder (2D)" => "examples/06_cylinder_2d.md",
                 "Hagen–Poiseuille" => "examples/09_hagen_poiseuille.md",
-            ],
-            "Thermal" => [
                 "Heat conduction" => "examples/07_heat_conduction.md",
                 "Rayleigh–Bénard" => "examples/08_rayleigh_benard.md",
                 "Natural convection in a cavity" => "users/tutorials/thermal-natural-convection.md",
-            ],
-            "Non-Newtonian" => [
                 "Viscoelastic cylinder" => "users/tutorials/viscoelastic-cylinder.md",
+                "Sphere drag 3D (STL)" => "users/tutorials/sphere-drag-3d.md",
+                "Configuration (.krk)" => "examples/10_krk_config.md",
             ],
-            "Geometry / STL" => [
-                "Sphere drag 3D" => "users/tutorials/sphere-drag-3d.md",
-            ],
-            "Configuration (.krk)" => [
-                "KRK config" => "examples/10_krk_config.md",
+            "Neural-network-enhanced flows" => [
+                "Viscosity law from PIV (3D duct)" => "examples/nn_piv_viscosity_3d.md",
             ],
         ],
         "Methods" => [
