@@ -59,7 +59,7 @@
 # (_fv_param_cotangent!, fv_adjoint.jl:1024-1056: one residual evaluation with
 # a dual source, then -lambda' dR/dtheta) turns it into dJ/dG.
 
-using KrakeNN, LinearAlgebra, Printf, Statistics
+using KrakeNN, LinearAlgebra, Printf, Random, Statistics
 isdefined(@__MODULE__, :gc_bfgs) ||
     include(joinpath(@__DIR__, "..", "validation", "gnf_calibration", "bfgs.jl"))
 
@@ -277,6 +277,118 @@ cy_stateobs(m::CYWindowMisfit) =
     FVStateObs(reshape(copy(m.index), 1, :), ones(1, length(m.index)), m.data ./ sqrt(m.norm2),
                1 / sqrt(m.norm2))
 
+# ------------------------------------------------------------------ data on a finer grid, noise
+# Optional, less idealised data (run_twin_fit.jl, CYFIT_DATA_H, CYFIT_NOISE):
+# the velocity data are computed on a finer grid of spacing h_data = h/r
+# (r integer), restricted to the fit-grid window cells, then perturbed by
+# additive Gaussian noise. Still a numerical twin, now with a grid gap and noise.
+#
+# Index <-> coordinate convention (constriction_problem, cy_xy): cell (i, j)
+# has its centre at ((i - 0.5) h, (j - 0.5) h) and its faces at (i - 1) h, i h;
+# rows 1..P and Ny-P+1..Ny are solid padding, the channel bottom is y0 = P h.
+# The padding P is a number of CELLS, so the fine case uses P_f = r P: then
+# y0_f = r P (h/r) = P h = y0, and both grids describe the same physical walls
+# (same polylines, same y0) in the same absolute coordinates. With P_f = P the
+# fine walls would sit (r - 1) P h_f lower in absolute y and the index map
+# below would be shifted.
+#
+# Restriction. With x and y measured from the same origin, the fine cells
+# (a, b), a in (i-1) r + 1 : i r, b in (j-1) r + 1 : j r, tile the coarse cell
+# (i, j) exactly: their faces (a - 1) h/r include the coarse faces (i - 1) h
+# and i h (Nx_f = r Nx, Ny_f = r Ny). The mean of their centres is
+# ((i - 1) r + (r + 1)/2 - 1/2) h/r = (i - 0.5) h, the coarse centre (for r = 2
+# the coarse centre is the common corner of the 2 x 2 fine cells). The coarse
+# value is the average of the r x r fine values: a finite-volume value is a
+# cell average, and the average of the fine cell averages is the average over
+# the coarse cell, so the restriction compares like with like; at a coarse
+# centre it differs from the point value by (r^2 - 1) h_f^2 / 24 * Laplacian(u)
+# (second-order, the symmetric offsets cancel the first-order term). A coarse
+# window cell is kept only if it is fluid on the coarse grid AND all its r x r
+# fine cells are fluid on the fine grid; near the curved walls a coarse fluid
+# cell can contain fine solid cells, whose values are not velocities of the
+# fluid, and these cells are dropped from the misfit.
+
+"""
+    cy_ratio(h, h_data) -> Int
+
+Integer ratio r = h / h_data >= 1; throws otherwise.
+"""
+function cy_ratio(h::Real, h_data::Real)
+    r = round(Int, h / h_data)
+    (r >= 1 && isapprox(r * h_data, h; rtol = 1e-12)) ||
+        throw(ArgumentError("the data spacing must be h/r with r an integer >= 1: h = $h, h_data = $h_data"))
+    return r
+end
+
+"""
+    cy_data_case(case, h_data; law = case.theta) -> case_f
+
+Same physical case at the data spacing h_data = case.h / r: same polyline (nq),
+body force, convection, eps and backend, padding P_f = r P so that the channel
+bottom y0 is at the same physical place (see the comment block above).
+"""
+function cy_data_case(case, h_data::Real; law = case.theta)
+    r = cy_ratio(case.h, h_data)
+    cf = constriction_problem(; h = h_data, P = r * case.P, law, bump = case.bump, G = case.G,
+                              eps = case.eps, conv = case.conv, convection = case.convection,
+                              nq = case.nq, backend = case.backend)
+    isapprox(cf.y0, case.y0; rtol = 1e-14) || error("data grid y0 $(cf.y0) differs from the fit grid y0 $(case.y0)")
+    (cf.Nx == r * case.Nx && cf.Ny == r * case.Ny) || error("data grid is not an r-refinement of the fit grid")
+    return cf
+end
+
+"""
+    cy_restrict(case, case_f, Uf; halfwidth = CY_R) -> NamedTuple
+
+Restrict the fine state Uf (host or device) of case_f to the fit-grid window
+cells of case (|x - 4| <= halfwidth, same order as cy_window: u then v per
+cell). Returns (; index, data, kept, dropped, ratio): fit-grid state indices,
+restricted u and v (average of the r x r fine cells), number of kept cells and
+of coarse fluid window cells dropped because a covering fine cell is solid.
+"""
+function cy_restrict(case, case_f, Uf; halfwidth = CY_R)
+    r = cy_ratio(case.h, case_f.h)
+    isapprox(case_f.y0, case.y0; rtol = 1e-14) || throw(ArgumentError("fine and coarse y0 differ"))
+    (case_f.Nx == r * case.Nx && case_f.Ny == r * case.Ny) ||
+        throw(ArgumentError("case_f is not an r-refinement of case"))
+    g, gf = case.prob.grid, case_f.prob.grid
+    Uh = Array(Uf)
+    idx = Int[]; data = Float64[]; dropped = 0
+    for j in 1:case.Ny, i in 1:case.Nx
+        case.solid[i, j] && continue
+        x, _ = cy_xy(case, i, j)
+        abs(x - CY_XC) <= halfwidth || continue
+        I = (i - 1) * r + 1:i * r
+        J = (j - 1) * r + 1:j * r
+        if any(case_f.solid[a, b] for a in I, b in J)
+            dropped += 1
+            continue
+        end
+        u = sum(Uh[fv_index(gf, a, b, 1)] for a in I, b in J) / r^2
+        v = sum(Uh[fv_index(gf, a, b, 2)] for a in I, b in J) / r^2
+        push!(idx, fv_index(g, i, j, 1), fv_index(g, i, j, 2))
+        push!(data, u, v)
+    end
+    return (; index = idx, data, kept = length(idx) ÷ 2, dropped, ratio = r)
+end
+
+"""
+    cy_noisy(data, rel_sd; seed = 1) -> (noisy, sigma)
+
+Additive Gaussian noise, one independent draw per entry (u and v entries
+alike), standard deviation sigma = rel_sd * max |data|, from
+Random.MersenneTwister(seed) (the stream is reproducible for a given seed and
+Julia version; record both). rel_sd = 0 returns an unchanged copy, sigma = 0.
+"""
+function cy_noisy(data::AbstractVector, rel_sd::Real; seed::Integer = 1)
+    (isfinite(rel_sd) && rel_sd >= 0) || throw(ArgumentError("rel_sd must be >= 0, got $rel_sd"))
+    d = Vector{Float64}(data)
+    rel_sd == 0 && return d, 0.0
+    sigma = Float64(rel_sd) * maximum(abs, d)
+    rng = MersenneTwister(seed)
+    return d .+ sigma .* randn(rng, length(d)), sigma
+end
+
 # ------------------------------------------------------------------ fit state
 mutable struct CYFit
     case::Any
@@ -379,6 +491,22 @@ function cy_continue!(F::CYFit, x_from, x_to; steps::Integer = 8)
 end
 
 """
+    cy_true_state!(F, x_true; x_easy = CY_X_EASY, steps = 8) -> Ustar
+
+Solve the near-Newtonian law x_easy from rest and continue to x_true; returns
+a copy of the converged state (F.U is left there). With fit_G, a 4-entry
+x_easy is solved at the true G (ln G = x_true[5]).
+"""
+function cy_true_state!(F::CYFit, x_true; x_easy = CY_X_EASY, steps::Integer = 8)
+    F.fitG && length(x_easy) == 4 && (x_easy = vcat(x_easy, x_true[5]))
+    ok, its = cy_solve_at!(F, x_easy)
+    ok || error("Newton from rest failed at the near-Newtonian law x = $x_easy")
+    @printf("   solved x_easy from rest: newton it %d\n", its)
+    cy_continue!(F, x_easy, x_true; steps) || error("continuation to the true law failed")
+    return copy(F.U)
+end
+
+"""
     cy_twin_data!(F, x_true, x_start; x_easy = CY_X_EASY, steps = 8) -> (Ustar, Ustart)
 
 Twin data at x_true and the converged start state at x_start: solve the
@@ -388,12 +516,7 @@ With fit_G, a 4-entry x_easy is solved at the true G (ln G = x_true[5]) and
 the continuation to x_start moves the law and ln G together.
 """
 function cy_twin_data!(F::CYFit, x_true, x_start; x_easy = CY_X_EASY, steps::Integer = 8)
-    F.fitG && length(x_easy) == 4 && (x_easy = vcat(x_easy, x_true[5]))
-    ok, its = cy_solve_at!(F, x_easy)
-    ok || error("Newton from rest failed at the near-Newtonian law x = $x_easy")
-    @printf("   solved x_easy from rest: newton it %d\n", its)
-    cy_continue!(F, x_easy, x_true; steps) || error("continuation to the true law failed")
-    Ustar = copy(F.U)
+    Ustar = cy_true_state!(F, x_true; x_easy, steps)
     cy_continue!(F, x_true, x_start; steps) || error("continuation to the start law failed")
     Ustart = copy(F.U)
     copyto!(F.Ubest, Ustart)

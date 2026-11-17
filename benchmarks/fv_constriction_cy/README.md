@@ -81,6 +81,45 @@ twin data stay at the true force `CYFIT_G` (5); the fit starts from
 - The continuation from the twin data to the start moves the law and ln G
   together; the near-Newtonian law is solved at the true G.
 
+### Optional data mode: finer grid and noise
+
+By default the data are a same-grid, noise-free twin, so the loss can go to
+round-off. `CYFIT_DATA_H` and `CYFIT_NOISE` make the data less idealised. It
+is still a numerical twin (the data come from the same solver and the same
+law), now with a grid gap and noise.
+
+- `CYFIT_DATA_H = h/r`, r an integer (intended: h/2): the case is built and
+  solved a second time at the data spacing (true law, true G, same polyline,
+  its own Newton solver and the same easy-law -> truth continuation), with
+  `r P` padding cells so that the channel bottom `y0 = P h` (and therefore the
+  walls) is at the same physical place on both grids. Its velocity is then
+  restricted to the fit-grid window cells: each coarse value is the average of
+  the r x r fine cells that tile the coarse cell (for r = 2 the coarse centre
+  is their common corner). A coarse window cell is kept only if it is fluid on
+  the fit grid and all its fine cells are fluid on the data grid; the others
+  (near the curved walls) are dropped from the misfit, and their number is
+  printed and written to `result.toml`. Why this is consistent:
+  `common.jl`, comment block above `cy_ratio`.
+- `CYFIT_NOISE` (0): additive Gaussian noise on every kept u and v entry,
+  independently, standard deviation `CYFIT_NOISE * max |u, v|` over the kept
+  entries, from `Random.MersenneTwister(CYFIT_SEED)` (seed 1 by default). The
+  stream is reproducible for a given seed and Julia version: both are written
+  to `result.toml`.
+- The misfit keeps its form; its normalisation `sum (u*)^2` is taken on the
+  noisy target.
+- Two reference losses are reported: the loss floor due to the noise (misfit
+  of the noise-free restricted data against the noisy data) and the loss of
+  the true parameters on the fit grid (the fit grid is solved at the true law
+  anyway, on the continuation to the start), with noisy and noise-free data.
+  The second one measures the discretisation gap between the two grids: the
+  fit cannot be expected to go below it, and the parameters it finds are the
+  best ones for the fit grid, not exactly the true ones.
+- Stops: the loss cannot reach `CYFIT_FTARGET` (1e-14, unchanged) in this
+  mode; the fit ends on the relative-decrease stop `CYFIT_FTOL` (1e-12), the
+  step stop (1e-10 in x), a failed line search, or `CYFIT_MAXITER`.
+- `CYFIT_DATA_H` unset (= `CYFIT_H`) and `CYFIT_NOISE=0` run the original
+  code path: same history, same numbers, no `data` table.
+
 ## Files
 
 - `common.jl`: case builder `constriction_problem`, window misfit, Newton
@@ -93,7 +132,8 @@ twin data stay at the true force `CYFIT_G` (5); the fit starts from
 - `test/analytical/fv_constriction_cy_test.jl` (repository test folder):
   builder symmetry and area, plane Poiseuille and seam on the padded flat
   channel, adjoint gradient vs central differences (law parameters and G),
-  twin recovery smoke (4 and 5 unknowns).
+  twin recovery smoke (4 and 5 unknowns), finer-grid restriction of a plane
+  Poiseuille solution (h = 1/8 fit grid, 1/16 data) and the noise generator.
 
 ## Running
 
@@ -115,8 +155,13 @@ Environment of `run_twin_fit.jl`: `CYFIT_H` (`1/32`), `CYFIT_BACKEND`
 `CYFIT_FIT_G` (0 | 1: fit ln G as a fifth unknown, default 0), `CYFIT_G_START`
 (start body force when `CYFIT_FIT_G=1`, default 4.0), `CYFIT_ATOL_REL` (Newton
 `||R||inf <= atol_rel G h^2`, 1e-10), `CYFIT_STEPS` (continuation steps, 8),
-`CYFIT_FTARGET` (1e-14), `CYFIT_GTOL_REL` (0: no gradient stop, since it is relative to the start gradient and a start near the truth stops early). Packages used besides KrakeNN: standard libraries
-(LinearAlgebra, Printf, Statistics, TOML, Test), and CUDA.jl + CUDSS.jl for
+`CYFIT_FTARGET` (1e-14), `CYFIT_GTOL_REL` (0: no gradient stop, since it is relative to the start gradient and a start near the truth stops early),
+`CYFIT_FTOL` (relative loss-decrease stop, 1e-12), `CYFIT_DATA_H` (data grid
+spacing, default `CYFIT_H`; `h/r`, r integer), `CYFIT_NOISE` (relative noise
+standard deviation, 0), `CYFIT_SEED` (noise seed, 1). Without `CYFIT_TAG`,
+the data mode appends `_d<1/h_data>` and `_noise<sd>_seed<seed>` to the tag.
+Packages used besides KrakeNN: standard libraries
+(LinearAlgebra, Printf, Random, Statistics, TOML, Test), and CUDA.jl + CUDSS.jl for
 the GPU.
 
 ## Outputs (`out/<tag>/`)
@@ -133,8 +178,13 @@ the GPU.
   iterations, evaluations, final x and gradient); `grid` (h, Nx, Ny, P, nq,
   fluid cells, unknowns, observations); `physics` (G, convection, eps, Newton
   tolerance); `backend`; `timing`; with `CYFIT_FIT_G=1` also `rel_err.G` and
-  `body_force` (true, start, final G and its relative error).
+  `body_force` (true, start, final G and its relative error); in the data
+  mode also `data` (h_data, ratio, P_data, kept and dropped cells, noise
+  relative sd and sigma, seed, RNG, Julia version, `loss_floor_noise`,
+  `loss_true_params`, `loss_true_params_noise_free`, ftarget, ftol).
 
 The script prints one `ITER` line per accepted point and `CYFIT` summary
-lines (`CYFIT final` includes G and its relative error when it is fitted).
+lines (`CYFIT final` includes G and its relative error when it is fitted; in
+the data mode `CYFIT data`, `CYFIT loss floor` and a last `CYFIT final loss`
+line compare the final loss with the noise floor and the true-parameter loss).
 Exit status 1 only when no descent step was accepted.

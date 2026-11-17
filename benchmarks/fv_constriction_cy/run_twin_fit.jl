@@ -2,7 +2,8 @@
 # FV Newton solver and its discrete adjoint (case and units: common.jl,
 # README.md). Data: FV velocity (u and v) at every fluid cell of the throat
 # window |x - 4| <= 1.5, computed at the true law on the same grid (noise-free
-# twin). Fit variables (ln eta_inf, ln lambda, n, a), eta0 = 1 fixed; with
+# twin) by default; optionally on a finer grid restricted to the fit grid
+# (CYFIT_DATA_H) and with additive Gaussian noise (CYFIT_NOISE). Fit variables (ln eta_inf, ln lambda, n, a), eta0 = 1 fixed; with
 # CYFIT_FIT_G=1 the body force is a fifth unknown, ln G (data still at the true
 # G = CYFIT_G, the fit starts from CYFIT_G_START).
 #
@@ -25,6 +26,17 @@
 #   CYFIT_STEPS    continuation steps easy law -> truth -> start (8)
 #   CYFIT_FTARGET  stop when the loss is below this value (1e-14)
 #   CYFIT_GTOL_REL gradient stop relative to the start gradient (0 = off)
+#   CYFIT_FTOL     relative loss-decrease stop of BFGS (1e-12)
+#   CYFIT_DATA_H   spacing of the data grid (default CYFIT_H: same-grid twin);
+#                  h/r with r an integer, e.g. 1/64 for CYFIT_H=1/32: the data
+#                  are solved on that grid (padding r P) and restricted to the
+#                  fit-grid window cells (common.jl, cy_restrict)
+#   CYFIT_NOISE    additive Gaussian noise, standard deviation relative to
+#                  max |u, v| of the kept data entries (0)
+#   CYFIT_SEED     seed of Random.MersenneTwister for the noise (1)
+# With a finer data grid or noise the loss cannot reach CYFIT_FTARGET; the fit
+# then ends on the ftol / step / line-search / maxiter stops, and the summary
+# reports the loss floor due to the noise and the loss of the true parameters.
 const CYFIT_BACKEND = lowercase(get(ENV, "CYFIT_BACKEND", "cpu"))
 CYFIT_BACKEND in ("cpu", "cuda") || error("CYFIT_BACKEND must be cpu or cuda, got $CYFIT_BACKEND")
 if CYFIT_BACKEND == "cuda"
@@ -66,6 +78,14 @@ function cyfit_main()
     # and stopped at loss 2e-10 with eta_inf 8 % off; the twin default leaves the
     # stop to ftarget / ftol / maxiter
     gtol_rel = parse(Float64, cyfit_env("CYFIT_GTOL_REL", "0"))
+    ftol = parse(Float64, cyfit_env("CYFIT_FTOL", "1e-12"))
+    data_h = cyfit_h(cyfit_env("CYFIT_DATA_H", cyfit_env("CYFIT_H", "1/32")))
+    ratio = cy_ratio(h, data_h)
+    noise = parse(Float64, cyfit_env("CYFIT_NOISE", "0"))
+    (isfinite(noise) && noise >= 0) || error("CYFIT_NOISE must be >= 0, got $noise")
+    seed = parse(Int, cyfit_env("CYFIT_SEED", "1"))
+    # same-grid noise-free twin: the original path, untouched
+    twin_only = ratio == 1 && noise == 0
     convname = lowercase(cyfit_env("CYFIT_CONV", "upwind"))
     convname in ("upwind", "central", "stokes") || error("CYFIT_CONV must be upwind, central or stokes")
     conv = convname != "stokes"
@@ -84,7 +104,9 @@ function cyfit_main()
         push!(x_true, log(G))
     end
     backend = cyfit_backend()
-    tag = cyfit_env("CYFIT_TAG", "h$(round(Int, 1 / h))_$(backend.name)")
+    tag0 = "h$(round(Int, 1 / h))_$(backend.name)"
+    twin_only || (tag0 *= "_d$(round(Int, 1 / data_h))" * (noise > 0 ? "_noise$(noise)_seed$(seed)" : ""))
+    tag = cyfit_env("CYFIT_TAG", tag0)
     out = joinpath(cyfit_env("CYFIT_OUT", "out"), tag)
     mkpath(out)
 
@@ -100,8 +122,52 @@ function cyfit_main()
     @printf("CYFIT build %.1f s, solver %.1f s, Newton atol %.3e\n", t_build, t_solver, F.atol)
     flush(stdout)
 
+    # finer data grid: solved first (its own case and solver, true law and G,
+    # same easy-law -> truth continuation), restricted to the fit-grid window
+    # on the host, then released before the fit-grid solves
+    rd = nothing; t_fine = 0.0; P_data = P; nunk_data = 0
+    if ratio > 1
+        t0f = time()
+        case_f = cy_data_case(case, data_h; law = cy_theta(x_true[1:4]))
+        Ff = cy_fit_setup(case_f; atol = cy_atol(case_f; atol_rel))
+        P_data = case_f.P; nunk_data = fv_nunknowns(case_f.prob)
+        @printf("CYFIT data grid %d x %d (h = 1/%d, P = %d, ratio %d), unknowns %d, Newton atol %.3e\n",
+                case_f.Nx, case_f.Ny, round(Int, 1 / case_f.h), case_f.P, ratio, nunk_data, Ff.atol)
+        flush(stdout)
+        Uf = cy_true_state!(Ff, x_true[1:4]; steps)
+        rd = cy_restrict(case, case_f, Uf)
+        Ff = nothing; Uf = nothing; case_f = nothing
+        GC.gc()
+        t_fine = time() - t0f
+        @printf("CYFIT data grid solved and restricted in %.1f s: kept %d window cells, dropped %d (a covering fine cell is solid)\n",
+                t_fine, rd.kept, rd.dropped)
+        flush(stdout)
+    end
+
+    # fit grid: true law (same-grid twin, and the "true parameters" state), then the start
     t_data = @elapsed Ustar, _ = cy_twin_data!(F, x_true, x_start; steps)
-    F.m = cy_misfit(case, Ustar)
+    dinfo = nothing
+    if twin_only
+        F.m = cy_misfit(case, Ustar)
+    else
+        if ratio > 1
+            idx, clean, kept, dropped = rd.index, rd.data, rd.kept, rd.dropped
+        else
+            idx = cy_window(case); clean = Array(Ustar)[idx]; kept = length(idx) ÷ 2; dropped = 0
+        end
+        noisy, sigma = cy_noisy(clean, noise; seed)
+        # same misfit form: J = 1/2 sum (u - d)^2 / sum d^2, normalised by the noisy target d
+        F.m = CYWindowMisfit(idx, noisy)
+        J_floor = sum(abs2, noisy .- clean) / (2F.m.norm2)       # misfit of the noise-free data
+        J_true = first(cy_loss(F.m, Ustar))                        # fit grid at the true parameters
+        J_true_clean = first(cy_loss(CYWindowMisfit(idx, clean), Ustar))   # same, noise-free data
+        dinfo = (; kept, dropped, sigma, J_floor, J_true, J_true_clean)
+        @printf("CYFIT data: %s, ratio %d, kept %d window cells, dropped %d; noise rel sd %.3g (sigma %.3e), seed %d (MersenneTwister, Julia %s)\n",
+                ratio > 1 ? "restricted from h = 1/$(round(Int, 1 / data_h))" : "same grid", ratio, kept,
+                dropped, noise, sigma, seed, VERSION)
+        @printf("CYFIT loss floor (noise only) %.6e, loss at the true parameters on the fit grid %.6e (noise-free data %.6e)\n",
+                J_floor, J_true, J_true_clean)
+    end
     J0 = first(cy_loss(F.m, F.U))
     @printf("CYFIT twin data in %.1f s: %d observations, loss at start %.6e\n", t_data, length(F.m.index), J0)
     flush(stdout)
@@ -132,7 +198,7 @@ function cyfit_main()
         flush(stdout)
     end
     res = try
-        fit_cy(F, x_start; maxiter, ftarget, gtol_rel, callback = cb)
+        fit_cy(F, x_start; maxiter, ftarget, gtol_rel, ftol, callback = cb)
     finally
         close(io)
     end
@@ -172,6 +238,21 @@ function cyfit_main()
             "failed_evaluations" => F.n_fail))
     fit_G && (result["body_force"] = Dict{String,Any}("fitted" => true, "true" => G, "start" => G_start,
                                                       "final" => G_f, "rel_err" => rel["G"]))
+    if !twin_only
+        result["data"] = Dict{String,Any}(
+            "mode" => ratio > 1 ? "finer grid restricted to the fit grid" : "same grid",
+            "h_data" => data_h, "ratio" => ratio, "P_data" => P_data, "unknowns_data" => nunk_data,
+            "restriction" => "average of the ratio x ratio fine cells covering each fit-grid cell; " *
+                             "a window cell is kept if fluid on the fit grid and all its fine cells are fluid",
+            "kept_cells" => dinfo.kept, "dropped_cells" => dinfo.dropped,
+            "noise_rel_sd" => noise, "noise_sigma" => dinfo.sigma,
+            "noise_definition" => "additive Gaussian, independent per u and v entry, sd = noise_rel_sd * max |data|",
+            "seed" => seed, "rng" => "Random.MersenneTwister", "julia_version" => string(VERSION),
+            "normalisation" => "sum of squares of the noisy target",
+            "loss_floor_noise" => dinfo.J_floor, "loss_true_params" => dinfo.J_true,
+            "loss_true_params_noise_free" => dinfo.J_true_clean, "seconds_data_grid" => t_fine,
+            "ftarget" => ftarget, "ftol" => ftol)
+    end
     open(joinpath(out, "result.toml"), "w") do f
         TOML.print(f, result; sorted = true)
     end
@@ -186,6 +267,8 @@ function cyfit_main()
     end
     @printf("CYFIT viscosity curve on gamma in [0.1, 10]: max rel err %.3e, median %.3e (start %.3e / %.3e)\n",
             le_f.max, le_f.median, le_s.max, le_s.median)
+    twin_only || @printf("CYFIT final loss %.3e vs loss floor (noise) %.3e and loss at the true parameters %.3e (noise-free data %.3e); dropped cells %d\n",
+                         res.f, dinfo.J_floor, dinfo.J_true, dinfo.J_true_clean, dinfo.dropped)
     @printf("CYFIT outputs %s, %s; wall %.0f s\n", hist, joinpath(out, "result.toml"), time() - t_wall)
     flush(stdout)
     return res.stop === :linesearch && res.iterations == 0 ? 1 : 0

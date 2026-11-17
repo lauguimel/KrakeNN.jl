@@ -22,7 +22,22 @@
 #     relative error <= 1e-5).
 # (d) twin recovery smoke: start 10 % off the truth, 15 BFGS iterations reduce
 #     the loss by >= 1e3; the same with G as fifth unknown started at 0.9 G.
-using KrakeNN, Test, LinearAlgebra, Printf
+# (e) finer-grid data (run_twin_fit.jl CYFIT_DATA_H, CYFIT_NOISE), fit grid
+#     h = 1/8, data grid 1/16 (padding 2P, same y0):
+#     (i) flat padded channel, Newtonian (setup of (b)) solved on the fine grid
+#     only, restricted to the coarse window cells (average of the 2 x 2 fine
+#     cells): no cell dropped, same indices as cy_window, and
+#     |u_restricted - u_exact(coarse centre)| <= e_fine + c + 1e-12 umax, where
+#     e_fine = max |u_fine - u_exact| at the fine centres (the measured fine-grid
+#     discretisation error) and c = G h_f^2 (r^2 - 1)/24 is the exact averaging
+#     offset of a parabola u'' = -G/eta0 over r symmetric fine centres (triangle
+#     inequality: the bound is rigorous, and an index shift by one fine row
+#     would give an error of order u' h_f ~ 0.6, far above it); v <= 1e-9 umax.
+#     (ii) cy_noisy: std(noisy - clean) / max|clean| within 10 % of the requested
+#     0.05 on the kept entries (about 1600 entries: sampling error of the std
+#     about 1.8 %, so 10 % is above 5 standard errors), same output for the
+#     same seed, different for another seed, unchanged copy for rel_sd = 0.
+using KrakeNN, Test, LinearAlgebra, Printf, Random, Statistics
 isdefined(@__MODULE__, :constriction_problem) ||
     include(joinpath(@__DIR__, "..", "..", "benchmarks", "fv_constriction_cy", "common.jl"))
 
@@ -184,5 +199,58 @@ isdefined(@__MODULE__, :constriction_problem) ||
         @info "twin recovery smoke with G" J0 = J0G J = resG.f reduction = J0G / max(resG.f, floatmin()) stop = resG.stop iterations = resG.iterations theta = cy_theta(resG.x) G = cy_G(resG.x)
         @test J0G > 0
         @test resG.f <= J0G / 1e3
+    end
+
+    @testset "(e) finer-grid data: restriction and noise" begin
+        case = constriction_problem(; h = 1 / 8, law = nothing, bump = false)
+        @test_throws ArgumentError cy_ratio(1 / 8, 3 / 32)
+        @test_throws ArgumentError cy_ratio(1 / 16, 1 / 8)
+        casef = cy_data_case(case, 1 / 16)
+        r = cy_ratio(case.h, casef.h)
+        @test r == 2 && casef.P == 2case.P && casef.y0 == case.y0
+        @test casef.Nx == 2case.Nx && casef.Ny == 2case.Ny
+        _, Uf, ok, its = cy_solve_rest(casef; atol = cy_atol(casef; atol_rel = 1e-12))
+        @test ok
+        # (i) restriction of the fine Poiseuille solution
+        uf, _, _ = fv_fields(casef.prob, Uf)
+        flf = .!casef.solid
+        uex(y) = (yy = y - case.y0; case.G / (2CY_ETA0) * yy * (CY_HEIGHT - yy))
+        uef = [uex((j - 0.5) * casef.h) for i in 1:casef.Nx, j in 1:casef.Ny]
+        e_fine = maximum(abs.(uf[flf] .- uef[flf]))
+        rd = cy_restrict(case, casef, Uf)
+        @test rd.ratio == 2 && rd.dropped == 0
+        @test rd.index == cy_window(case)
+        g = case.prob.grid
+        umax = case.G / (2CY_ETA0) * (CY_HEIGHT / 2)^2
+        err_u = 0.0; err_v = 0.0
+        cell_of_u = Dict(fv_index(g, i, j, 1) => (i, j) for i in 1:case.Nx, j in 1:case.Ny)
+        for k in 1:rd.kept
+            iu, iv = rd.index[2k - 1], rd.index[2k]
+            i, j = cell_of_u[iu]          # coarse cell of this observation
+            @test fv_index(g, i, j, 2) == iv
+            err_u = max(err_u, abs(rd.data[2k - 1] - uex((j - 0.5) * case.h)))
+            err_v = max(err_v, abs(rd.data[2k]))
+        end
+        c_avg = case.G / CY_ETA0 * casef.h^2 * (r^2 - 1) / 24
+        tol = e_fine + c_avg + 1e-12 * umax
+        @info "restriction fine -> coarse, flat channel" kept = rd.kept e_fine c_avg err_u tol err_v newton_iterations = its
+        @test err_u <= tol
+        @test err_v <= 1e-9 * umax
+
+        # (ii) noise generator on the kept entries
+        clean = rd.data
+        rel = 0.05
+        n1, s1 = cy_noisy(clean, rel; seed = 1)
+        n1b, _ = cy_noisy(clean, rel; seed = 1)
+        n2, _ = cy_noisy(clean, rel; seed = 2)
+        @test s1 == rel * maximum(abs, clean)
+        meas = std(n1 .- clean) / maximum(abs, clean)
+        @info "noise relative standard deviation" requested = rel measured = meas entries = length(clean)
+        @test abs(meas / rel - 1) <= 0.10
+        @test n1 == n1b
+        @test n1 != n2
+        n0, s0 = cy_noisy(clean, 0.0; seed = 1)
+        @test n0 == clean && s0 == 0.0
+        @test_throws ArgumentError cy_noisy(clean, -0.1)
     end
 end
