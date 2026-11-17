@@ -120,6 +120,93 @@ law), now with a grid gap and noise.
 - `CYFIT_DATA_H` unset (= `CYFIT_H`) and `CYFIT_NOISE=0` run the original
   code path: same history, same numbers, no `data` table.
 
+### Optional joint fit on several flows of one fluid
+
+One flow visits a narrow band of shear rates, where several Carreau-Yasuda
+constant sets give almost the same curve (single flow at G = 5, h = 1/16 fit,
+1/32 data, 1 % noise: G within 1-2 %, curve within 6-9 %, but n at its 0.05
+bound, lambda 0.45, eta_inf 0.18, a 0.7). `CYFIT_FORCES` fits the law jointly
+on several steady flows of the same fluid driven by different body forces,
+which visit different shear-rate bands.
+
+- `CYFIT_FORCES="1.25,5,20"`: one flow per true force G_k, same grid,
+  geometry, law start (`CYFIT_START`), Newton settings; each flow has its own
+  Newton solver, state, adjoint workspaces and warm starts (`CYMultiFit` in
+  `common.jl`, one `CYFit` per flow). Unset or empty: the single-flow run,
+  unchanged (same code path, same output lines). `CYFIT_G` and
+  `CYFIT_G_START` are ignored in this mode.
+- With `CYFIT_FIT_G=1` the unknowns are
+  `(ln eta_inf, ln lambda, n, a, ln G_1, ..., ln G_K)`: every force is its own
+  unknown, started at `CYFIT_G_START_FACTOR * G_k` (0.8), BFGS step cap 0.3 on
+  each ln G_k. With `CYFIT_FIT_G=0` the forces are known and only the law is
+  fitted.
+- Data per flow: same rules as the data mode above (finer grid restricted to
+  the fit grid, then noise), noise seed `1000 CYFIT_SEED + k` for flow k
+  (k = 1..K in the order of the list), sd relative to max |u, v| of that flow.
+  Each flow's misfit is normalised by the sum of squares of its own noisy
+  target, so each flow weighs about equally whatever its velocity scale.
+- Loss = sum of the per-flow losses. Gradient: law part = sum of the per-flow
+  law gradients, ln G_k part from flow k only; one adjoint solve per flow per
+  gradient, so an evaluation costs about K times the single-flow one.
+- Twin data: flows are solved one after the other, each from rest at the
+  near-Newtonian law and its own G_k, then continued to the true law; if that
+  route fails, the flow is continued in (law, ln G) from the converged true
+  state of the previous flow in the list (same grid, so the states are
+  compatible). List the forces in increasing order so that this fallback
+  steps up in force.
+- Default list `1.25, 5, 20`: a factor 4 between neighbours, centred on the
+  validated G = 5 run. Assumption, not measured: the Newton solve at G = 20
+  converges. Its first solve is the near-Newtonian law, whose velocities are
+  about 4 times those at G = 5; at the true shear-thinning law the velocity
+  grows faster than G (about G^(1/n) = G^1.43 in a power-law band, so about 7
+  times the G = 5 velocities), i.e. a Reynolds number several times larger.
+  The Newton attempts include pseudo-transient continuation from rest, and
+  the fallback above continues from the G = 5 state; if the G = 20 flow still
+  fails, lower the top force (e.g. `1.25,5,15`).
+- Shear-rate range: for each flow, the shear rate `gamma = sqrt(2 S:S)` of
+  the fit-grid true flow (true law, true G_k) at the kept window cells, from
+  the solver's own cell velocity gradient (`KrakeNN._fv_cell_grad`, face
+  values over h with the immersed quadratic ghost; the gradient of the FV
+  energy heating term), with a cell-centre finite-difference fallback if that
+  internal call fails (the method used is printed and stored). The face
+  viscosity of the residual uses face gradients, so this is a close proxy of
+  the shear rates the law is evaluated at, not their exact set. The curve
+  error is reported on [0.1, 10] as before, on each flow's [min, max], on the
+  union [min over flows, max over flows], and on the union of the 5 %-95 %
+  quantile bands (the minimum sits near the throat centre line, where gamma
+  is close to 0).
+
+Output in this mode: `CYFIT body forces ...` header, per-flow
+`CYFIT data k=...` and `CYFIT loss k=...` lines, `CYFIT stop`, one
+`CYFIT body force k=...: true ..., start ..., fitted ..., rel err ...` line
+per flow, `CYFIT final` (law), `CYFIT viscosity curve on gamma in [0.1, 10]`,
+one `CYFIT viscosity range k=...` line per flow (min, p05, median, p95, max
+shear rate, curve error on that range), `CYFIT viscosity curve on the
+observed shear-rate union [...]`, `CYFIT final loss` (total and per flow).
+`history.csv` has `G_1..G_K` (when fitted) and the per-flow losses
+`loss_1..loss_K`. `result.toml` adds `forces` (`true`, `start`, `final`,
+`rel_err` arrays, `fitted`, `start_factor`), `shear_rate` (per-flow `min`,
+`p05`, `median`, `p95`, `max`, `cells`, `union_min`, `union_max`,
+`union_p05`, `union_p95`, `method`), `viscosity_curve.observed` and
+`viscosity_curve.observed_p05_p95`; `data` holds per-flow arrays. The default
+tag is `h<1/h>_<backend>_flows<K>[_fitG][_d<1/h_data>_noise<sd>_seed<seed>]`.
+
+Aqua commands (from the job script, in the working directory holding `src/`
+and `env/`, `JULIA_BIN` set):
+
+```bash
+# fit grid 1/16, data 1/32
+CYFIT_BACKEND=cuda CYFIT_H=1/16 CYFIT_DATA_H=1/32 CYFIT_NOISE=0.01 CYFIT_SEED=1 \
+CYFIT_FIT_G=1 CYFIT_FORCES=1.25,5,20 CYFIT_MAXITER=800 \
+CYFIT_TAG=h16_d32_noise0.01_seed1_flows3 \
+    bash src/benchmarks/fv_constriction_cy/aqua_fit.sh
+# fit grid 1/32, data 1/64
+CYFIT_BACKEND=cuda CYFIT_H=1/32 CYFIT_DATA_H=1/64 CYFIT_NOISE=0.01 CYFIT_SEED=1 \
+CYFIT_FIT_G=1 CYFIT_FORCES=1.25,5,20 CYFIT_MAXITER=800 \
+CYFIT_TAG=h32_d64_noise0.01_seed1_flows3 \
+    bash src/benchmarks/fv_constriction_cy/aqua_fit.sh
+```
+
 ## Files
 
 - `common.jl`: case builder `constriction_problem`, window misfit, Newton
@@ -133,7 +220,9 @@ law), now with a grid gap and noise.
   builder symmetry and area, plane Poiseuille and seam on the padded flat
   channel, adjoint gradient vs central differences (law parameters and G),
   twin recovery smoke (4 and 5 unknowns), finer-grid restriction of a plane
-  Poiseuille solution (h = 1/8 fit grid, 1/16 data) and the noise generator.
+  Poiseuille solution (h = 1/8 fit grid, 1/16 data) and the noise generator,
+  several flows (cell shear rate on plane Poiseuille, joint gradient vs
+  central differences, 3-iteration joint smoke fit).
 
 ## Running
 
@@ -158,7 +247,9 @@ Environment of `run_twin_fit.jl`: `CYFIT_H` (`1/32`), `CYFIT_BACKEND`
 `CYFIT_FTARGET` (1e-14), `CYFIT_GTOL_REL` (0: no gradient stop, since it is relative to the start gradient and a start near the truth stops early),
 `CYFIT_FTOL` (relative loss-decrease stop, 1e-12), `CYFIT_DATA_H` (data grid
 spacing, default `CYFIT_H`; `h/r`, r integer), `CYFIT_NOISE` (relative noise
-standard deviation, 0), `CYFIT_SEED` (noise seed, 1). Without `CYFIT_TAG`,
+standard deviation, 0), `CYFIT_SEED` (noise seed, 1), `CYFIT_FORCES`
+(comma list of true forces: joint fit on several flows, see above; unset by
+default), `CYFIT_G_START_FACTOR` (start G_k = factor * true G_k, 0.8). Without `CYFIT_TAG`,
 the data mode appends `_d<1/h_data>` and `_noise<sd>_seed<seed>` to the tag.
 Packages used besides KrakeNN: standard libraries
 (LinearAlgebra, Printf, Random, Statistics, TOML, Test), and CUDA.jl + CUDSS.jl for

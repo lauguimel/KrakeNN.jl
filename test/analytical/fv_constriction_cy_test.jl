@@ -37,6 +37,16 @@
 #     0.05 on the kept entries (about 1600 entries: sampling error of the std
 #     about 1.8 %, so 10 % is above 5 standard errors), same output for the
 #     same seed, different for another seed, unchanged copy for rel_sd = 0.
+# (f) several flows of one fluid (run_twin_fit.jl CYFIT_FORCES), h = 1/8, two
+#     flows G = 2.5 and 5, same-grid twin data, start 10 % off the law and 10 %
+#     low on each G: (i) cy_cell_shear_rate on the flat Newtonian channel
+#     equals G/eta0 |y - y0 - 2| within 1e-8 of its max at cells whose four
+#     neighbours are fluid (central difference of a parabola: exact); the
+#     stronger flow has the larger maximum shear rate in the window. (ii) the
+#     joint gradient is the sum of the per-flow law gradients plus the per-flow
+#     ln G_k entries (rtol 1e-10), and matches Richardson central differences
+#     (step 1e-4 in x, as in (c)) in ln lambda, ln G_1 and ln G_2 within 1e-5
+#     relative. (iii) 3 BFGS iterations reduce the joint loss.
 using KrakeNN, Test, LinearAlgebra, Printf, Random, Statistics
 isdefined(@__MODULE__, :constriction_problem) ||
     include(joinpath(@__DIR__, "..", "..", "benchmarks", "fv_constriction_cy", "common.jl"))
@@ -252,5 +262,77 @@ isdefined(@__MODULE__, :constriction_problem) ||
         n0, s0 = cy_noisy(clean, 0.0; seed = 1)
         @test n0 == clean && s0 == 0.0
         @test_throws ArgumentError cy_noisy(clean, -0.1)
+    end
+
+    @testset "(f) several flows: joint gradient, smoke fit, shear rate" begin
+        # cell shear rate on the flat Newtonian channel: gamma = G/eta0 |y - y0 - 2|;
+        # the solver cell gradient is a central difference of face averages, exact
+        # for the parabola at cells whose four neighbours are fluid
+        casep = constriction_problem(; h = 1 / 8, law = nothing, bump = false)
+        _, Up, okp, _ = cy_solve_rest(casep; atol = cy_atol(casep; atol_rel = 1e-12))
+        @test okp
+        gp = casep.prob.grid
+        inner = [(i, j) for j in 2:casep.Ny-1, i in 1:casep.Nx
+                 if !casep.solid[i, j] && !casep.solid[i, j - 1] && !casep.solid[i, j + 1]]
+        gam_p, meth_p = cy_cell_shear_rate(casep, Up, [fv_index(gp, i, j, 1) for (i, j) in inner])
+        gam_ex = [casep.G / CY_ETA0 * abs((j - 0.5) * casep.h - casep.y0 - CY_HEIGHT / 2) for (i, j) in inner]
+        err_gam = maximum(abs.(gam_p .- gam_ex))
+        @info "cell shear rate, flat Newtonian channel" method = meth_p cells = length(inner) err_gam gmax = maximum(gam_ex)
+        @test err_gam <= 1e-8 * maximum(gam_ex)
+
+        forces = [2.5, 5.0]
+        cases = [constriction_problem(; h = 1 / 8, G = Gk) for Gk in forces]
+        M = cy_multi_setup(cases; atol_rel = 1e-12, fit_G = true)
+        @test cy_nx(M) == 6 && cy_nflows(M) == 2
+        x_true = vcat(CY_X_TRUE, log.(forces))
+        x0 = vcat(cy_x_of(1.1 * 0.02, 1.1 * 5.0, 1.1 * 0.7, 1.1 * 2.0), log.(0.9 .* forces))
+        Ustars = cy_multi_twin_data!(M, x_true, x0; steps = 6)
+        for (k, F) in enumerate(M.flows)
+            F.m = cy_misfit(cases[k], Ustars[k])
+            @test isapprox(F.G, 0.9 * forces[k]; rtol = 1e-12)
+        end
+        # shear rate of the true flows at the window cells: the stronger flow shears more
+        gr = [cy_range_stats(first(cy_cell_shear_rate(cases[k], Ustars[k], M.flows[k].m.index[1:2:end])))
+              for k in 1:2]
+        @info "true-flow shear-rate ranges" gr
+        @test all(r -> isfinite(r.max) && r.min >= 0 && r.max > 0, gr)
+        @test gr[2].max > gr[1].max
+
+        J0 = cy_multi_fval!(M, x0)
+        g = cy_multi_fgrad!(M, x0)
+        @test isfinite(J0) && J0 > 0 && all(isfinite, g)
+        @test isapprox(J0, sum(first(cy_loss(F.m, F.U)) for F in M.flows); rtol = 1e-14)
+        # law part = sum of the per-flow law gradients, ln G_k part from flow k only
+        gks = [cy_fgrad!(F, cy_flow_x(M, x0, k)) for (k, F) in enumerate(M.flows)]
+        @test isapprox(g[1:4], gks[1][1:4] .+ gks[2][1:4]; rtol = 1e-10)
+        @test isapprox(g[5], gks[1][5]; rtol = 1e-10) && isapprox(g[6], gks[2][5]; rtol = 1e-10)
+        Us = [copy(F.U) for F in M.flows]
+        function centralx(i, step)
+            vals = Float64[]
+            for sgn in (-1, 1)
+                foreach(k -> copyto!(M.flows[k].U, Us[k]), 1:2)
+                x = copy(x0); x[i] += sgn * step
+                J = cy_multi_fval!(M, x)
+                @test isfinite(J)
+                push!(vals, J)
+            end
+            return (vals[2] - vals[1]) / (2step)
+        end
+        for i in (2, 5, 6)          # ln lambda, ln G_1, ln G_2
+            step = 1e-4
+            fd = (4 * centralx(i, step / 2) - centralx(i, step)) / 3
+            rel = abs(fd - g[i]) / max(abs(g[i]), eps())
+            @info "joint gradient vs FD" component = ("ln_eta_inf", "ln_lambda", "n", "a", "ln_G_1", "ln_G_2")[i] adjoint = g[i] fd rel
+            @test rel <= 1e-5
+        end
+
+        # 3-iteration smoke fit from the same start
+        foreach(k -> copyto!(M.flows[k].U, Us[k]), 1:2)
+        res = fit_cy_multi(M, x0; maxiter = 3,
+                           callback = (rec, M) -> @printf("   multi smoke iter %d  J %.3e  |g| %.3e  G %s\n",
+                                                          rec.iter, rec.f, rec.gnorm, string(cy_forces(M, rec.x))))
+        @info "joint smoke fit" J0 J = res.f stop = res.stop iterations = res.iterations theta = cy_theta(res.x) G = cy_forces(M, res.x)
+        @test res.iterations >= 1
+        @test res.f < J0
     end
 end

@@ -623,3 +623,221 @@ function cy_law_error(theta_fit, theta_true; lo = 0.1, hi = 10.0, npts = 65)
     e = [abs(cy_eta(theta_fit, g) / cy_eta(theta_true, g) - 1) for g in gs]
     return (; max = maximum(e), median = median(e), lo, hi, npts)
 end
+
+# ------------------------------------------------------------------ several flows of one fluid
+# Joint fit on K steady flows of the same fluid driven by different body forces
+# G_1..G_K (run_twin_fit.jl, CYFIT_FORCES). One flow visits a narrow band of
+# shear rates, where several Carreau-Yasuda constant sets give nearly the same
+# curve; flows at forces a factor apart visit different bands, so their union
+# constrains the law over a wider range.
+#
+# Unknowns x = (ln eta_inf, ln lambda, n, a, ln G_1, ..., ln G_K) (eta0 = 1
+# fixed); with fit_G = false only the four law entries, each G_k fixed at its
+# true value. Each flow has its own CYFit (same grid and geometry, its own
+# Newton solver, state, adjoint workspaces, warm starts, data and misfit
+# normalisation sum (d_k)^2), built with fitG = true so that its 5-entry
+# x_k = (law, ln G_k) also writes G_k into its own source. Total loss
+# J = sum_k J_k; dJ/dlaw = sum_k dJ_k/dlaw, dJ/dln G_k = dJ_k/dln G_k (G_k
+# enters flow k only). One adjoint solve per flow per gradient.
+
+mutable struct CYMultiFit
+    flows::Vector{CYFit}
+    fitG::Bool                  # ln G_k are fit unknowns (else fixed at lnG)
+    lnG::Vector{Float64}        # true ln G_k of the flows (used when !fitG)
+    xlast::Vector{Float64}
+    oklast::Bool
+    Jlast::Vector{Float64}      # per-flow loss at the last evaluation
+    n_eval::Int
+    n_fail::Int
+end
+
+"""
+    cy_multi_setup(cases; atol_rel = 1e-10, fit_G = true) -> CYMultiFit
+
+One CYFit per case (each case built at its own true body force G_k; the
+Newton tolerance of flow k is atol_rel G_k h^2).
+"""
+function cy_multi_setup(cases; atol_rel::Real = 1e-10, fit_G::Bool = true)
+    flows = CYFit[cy_fit_setup(c; atol = cy_atol(c; atol_rel), fit_G = true) for c in cases]
+    return CYMultiFit(flows, fit_G, [log(c.G) for c in cases], Float64[], false,
+                      fill(NaN, length(cases)), 0, 0)
+end
+
+cy_nflows(M::CYMultiFit) = length(M.flows)
+cy_nx(M::CYMultiFit) = 4 + (M.fitG ? cy_nflows(M) : 0)
+function cy_check_x(M::CYMultiFit, x)
+    length(x) == cy_nx(M) ||
+        throw(DimensionMismatch("x has $(length(x)) entries, the joint fit has $(cy_nx(M)) unknowns"))
+    return nothing
+end
+"5-entry x of flow k (law, ln G_k) from the joint x."
+cy_flow_x(M::CYMultiFit, x, k::Integer) = vcat(x[1:4], M.fitG ? x[4 + k] : M.lnG[k])
+"Body forces G_k at the joint x."
+cy_forces(M::CYMultiFit, x) = [exp(cy_flow_x(M, x, k)[5]) for k in 1:cy_nflows(M)]
+"Noise seed of flow k derived from the run seed (flow k = 1..K)."
+cy_flow_seed(seed::Integer, k::Integer) = 1000 * seed + k
+
+"Joint objective at x: sum of the per-flow losses (Inf if any flow fails)."
+function cy_multi_fval!(M::CYMultiFit, x)
+    cy_check_x(M, x)
+    M.n_eval += 1
+    M.xlast = copy(x); M.oklast = false
+    fill!(M.Jlast, NaN)
+    J = 0.0
+    for (k, F) in enumerate(M.flows)
+        Jk = cy_fval!(F, cy_flow_x(M, x, k))
+        M.Jlast[k] = Jk
+        if !isfinite(Jk)
+            M.n_fail += 1
+            return Inf
+        end
+        J += Jk
+    end
+    M.oklast = true
+    return J
+end
+
+"Joint gradient dJ/dx (re-solves if the last evaluation was elsewhere)."
+function cy_multi_fgrad!(M::CYMultiFit, x)
+    (M.oklast && M.xlast == x) ||
+        (isfinite(cy_multi_fval!(M, x)) || error("gradient requested at a failed point"))
+    g = zeros(cy_nx(M))
+    for (k, F) in enumerate(M.flows)
+        gk = cy_fgrad!(F, cy_flow_x(M, x, k))       # (law 4, ln G_k)
+        g[1:4] .+= gk[1:4]
+        M.fitG && (g[4 + k] = gk[5])
+    end
+    return g
+end
+
+"""
+    cy_true_state_from!(F, x_true; steps = 8, from = nothing) -> Ustar
+
+cy_true_state! (near-Newtonian law from rest at G_k, continuation to x_true);
+if that route fails and `from = (U0, x0)` is given (a converged state U0 of
+the same grid at the 5-entry x0, e.g. the previous flow), continue from it in
+(law, ln G) to x_true instead. F must have fitG = true.
+"""
+function cy_true_state_from!(F::CYFit, x_true; steps::Integer = 8, from = nothing)
+    F.fitG || throw(ArgumentError("cy_true_state_from! needs a CYFit with fitG = true"))
+    try
+        return cy_true_state!(F, x_true; steps)
+    catch e
+        (e isa ErrorException && from !== nothing) || rethrow()
+        U0, x0 = from
+        @printf("   from-rest route failed (%s): continuation in (law, ln G) from the previous flow, G %.6g -> %.6g\n",
+                e.msg, exp(x0[5]), exp(x_true[5]))
+        flush(stdout)
+        copyto!(F.U, U0); copyto!(F.Ubest, U0)
+        F.solved = true
+        ok, _ = cy_solve_at!(F, x0)
+        ok || error("the previous-flow state does not converge on this solver at x0 = $x0")
+        cy_continue!(F, x0, x_true; steps) || error("continuation in ln G to the true flow failed")
+        return copy(F.U)
+    end
+end
+
+"""
+    cy_multi_twin_data!(M, x_true, x_start; steps = 8) -> Ustars
+
+For each flow k (in order): true state at cy_flow_x(M, x_true, k) (from rest,
+or continued from the previous flow if that fails), then continuation to its
+start cy_flow_x(M, x_start, k). Returns the fit-grid true states; each F.U is
+left at its start (F.Ubest = start state, F.fbest = Inf).
+"""
+function cy_multi_twin_data!(M::CYMultiFit, x_true, x_start; steps::Integer = 8)
+    cy_check_x(M, x_true); cy_check_x(M, x_start)
+    Ustars = Any[]
+    prev = nothing
+    for (k, F) in enumerate(M.flows)
+        xt = cy_flow_x(M, x_true, k); xs = cy_flow_x(M, x_start, k)
+        @printf("   flow %d (G true %.6g): true state\n", k, exp(xt[5])); flush(stdout)
+        Ustar = cy_true_state_from!(F, xt; steps, from = prev)
+        prev = (copy(Ustar), xt)
+        cy_continue!(F, xt, xs; steps) || error("flow $k: continuation to the start failed")
+        copyto!(F.Ubest, F.U)
+        F.fbest = Inf
+        push!(Ustars, Ustar)
+    end
+    return Ustars
+end
+
+"""
+    fit_cy_multi(M, x0; maxiter = 60, max_step = [0.3, 0.5, 0.1, 0.5], lnG_step = 0.3,
+                 gtol_rel = 1e-8, ftol = 1e-12, ftarget = 1e-14, callback = nothing)
+
+BFGS on the joint loss (same optimiser and law step caps as fit_cy, cap
+lnG_step on each ln G_k). Every F.m must hold its data and every F.U a
+converged state near x0. `callback(rec, M)` per accepted point.
+"""
+function fit_cy_multi(M::CYMultiFit, x0; maxiter::Integer = 60, max_step = [0.3, 0.5, 0.1, 0.5],
+                      lnG_step::Real = 0.3, gtol_rel = 1e-8, ftol = 1e-12, ftarget = 1e-14,
+                      callback = nothing)
+    any(F -> F.m === nothing, M.flows) && throw(ArgumentError("set the misfit data of every flow before fitting"))
+    cy_check_x(M, x0)
+    cap = M.fitG ? vcat(max_step, fill(Float64(lnG_step), cy_nflows(M))) : collect(max_step)
+    cb = callback === nothing ? nothing : (rec -> callback(rec, M))
+    res = gc_bfgs(x -> cy_multi_fval!(M, x), x -> cy_multi_fgrad!(M, x), x0; maxiter, gtol_rel, ftol,
+                  ftarget, xtol = 1e-10, max_step = cap, callback = cb)
+    (M.oklast && M.xlast == res.x) || cy_multi_fval!(M, res.x)
+    return res
+end
+
+# ------------------------------------------------------------------ cell shear rate
+"""
+    cy_cell_shear_rate(case, U, uindex) -> (gamma, method)
+
+Shear rate gamma = sqrt(2 S:S) (S = symmetric velocity gradient, no eps) at
+the cells whose u unknown is listed in `uindex` (e.g. the u entries of a
+misfit index), from the state U (host or device) of `case`.
+
+Method "solver cell gradient": the solver's own cell gradient
+KrakeNN._fv_cell_grad (face values / h, with the immersed quadratic ghost at
+cut faces; the gradient the FV energy heating term uses,
+src/methods/inc_ns/fv_energy.jl:389-394), on the host problem case.prob. The
+face viscosity of the residual uses face gradients, so this cell value is
+a close proxy, not the exact argument of eta. If that internal call throws
+(signature change), falls back to "cell-centre differences": central
+differences of the cell-centre u, v (periodic in x), one-sided next to a solid
+cell, 0 if both neighbours are solid.
+"""
+function cy_cell_shear_rate(case, U, uindex::AbstractVector{<:Integer})
+    prob = case.prob
+    g = prob.grid
+    Uh = Vector{Float64}(Array(U))
+    cell = Dict(fv_index(g, i, j, 1) => (i, j) for j in 1:case.Ny, i in 1:case.Nx)
+    cells = [cell[k] for k in uindex]
+    gam(ux, uy, vx, vy) = (sxy = (uy + vx) / 2; sqrt(2 * (ux^2 + vy^2 + 2sxy^2)))
+    try
+        qcut, wvel, closure = KrakeNN._fv_immersed_args(prob.immersed)
+        gamma = map(cells) do (i, j)
+            gP = KrakeNN._fv_cell_grad(Uh, prob.tag, prob.bvel, g, i, j, qcut, wvel, closure)
+            gam(gP[1], gP[2], gP[3], gP[4])
+        end
+        return Vector{Float64}(gamma), "solver cell gradient (KrakeNN._fv_cell_grad)"
+    catch e
+        @printf("   cy_cell_shear_rate: solver cell gradient unavailable (%s), using cell-centre differences\n",
+                sprint(showerror, e))
+    end
+    u, v, _ = fv_fields(prob, Uh)
+    S = case.solid; h = case.h; Nx, Ny = case.Nx, case.Ny
+    function d(f, i, j, dir)
+        if dir == 1
+            ip = i == Nx ? 1 : i + 1; im = i == 1 ? Nx : i - 1
+            a, b = (ip, j), (im, j)
+        else
+            a, b = (i, j + 1), (i, j - 1)
+        end
+        okp = 1 <= a[2] <= Ny && !S[a...]; okm = 1 <= b[2] <= Ny && !S[b...]
+        okp && okm && return (f[a...] - f[b...]) / 2h
+        okp && return (f[a...] - f[i, j]) / h
+        okm && return (f[i, j] - f[b...]) / h
+        return 0.0
+    end
+    gamma = [gam(d(u, i, j, 1), d(u, i, j, 2), d(v, i, j, 1), d(v, i, j, 2)) for (i, j) in cells]
+    return gamma, "cell-centre differences"
+end
+
+"min, 5 % quantile, median, 95 % quantile, max of a shear-rate sample."
+cy_range_stats(gamma) = (; min = minimum(gamma), p05 = quantile(gamma, 0.05), median = median(gamma),
+                         p95 = quantile(gamma, 0.95), max = maximum(gamma), cells = length(gamma))
