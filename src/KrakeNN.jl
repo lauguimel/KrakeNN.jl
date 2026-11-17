@@ -147,6 +147,7 @@ include("methods/inc_ns/fv_immersed.jl")   # C5: analytic cut geometry and ghost
 include("methods/inc_ns/fv_immersed_surface.jl") # C5: local physical-cut reconstruction
 include("methods/inc_ns/fv_immersed_mass.jl") # C5: augmented body/region mass constraints
 include("methods/inc_ns/fv_immersed_walls.jl") # generic profile/circle immersed walls
+include("methods/inc_ns/fv_immersed_polygon.jl") # closed convex polygon (fluid inside) section lowering
 include("methods/inc_ns/fv_slip.jl")   # wall slip laws (Navier, generic f(τ_w; θ))
 include("methods/inc_ns/fv_newton.jl")   # C2: coloured dual Jacobian + Newton on the seam
 include("methods/inc_ns/fv_flowrate.jl") # Optional mean-flow constraint and force unknown
@@ -176,6 +177,7 @@ export FVConformation3D, AbstractRelaxationLaw, PolynomialRelaxation, relaxation
 export FVImmersedClosure, FVImmersedBoundary2D, FVImmersedMass, fv_immersed_boundary,
        fv_immersed_circle, fv_immersed_annulus,
        FVImmersedWall, FVProfileWall, FVCircleWall, fv_immersed_walls, fv_immersed_wall_heat
+export FVConvexPolygonWall, FVPolygonSection2D, fv_immersed_polygon, fv_polygon_report
 export FVSlipLaw, FVNavierSlip, FVSlipWalls, fv_slip_velocity, fv_slip_parameters, fv_slip_law,
        fv_with_slip_parameters
 # Coloured dual Jacobian + Newton on the steady FV residual (C2)

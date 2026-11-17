@@ -199,6 +199,10 @@ function run_incns_testset()
         # wall heat; circle equivalence, dual Jacobian and law adjoint with energy
         include("analytical/incns_fv_immersed_walls_channel.jl")
         include("analytical/incns_fv_immersed_walls_derivatives.jl")
+        # Closed convex polygon section (triangle-duct plan 1a/1b): geometry invariants,
+        # epsilon cases; hexagon M3 identity, colored Jacobian, rank, pins, small q
+        include("analytical/incns_fv_immersed_polygon.jl")
+        include("analytical/incns_fv_immersed_polygon_mixing.jl")
         # Wall slip laws: Navier/nonlinear/HB channel, inclined immersed channel,
         # dual Jacobian and slip-parameter adjoint
         include("analytical/incns_fv_slip_channel.jl")
