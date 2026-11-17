@@ -232,10 +232,13 @@ const _P3_RESULTS = Dict{Tuple{Int,Float64},NamedTuple}()
 
     @testset "2b fixed-force secant to unit mean velocity" begin
         s = _p3_section(24, 0.0)
-        mean(force) = (p = _p3_problem(s, force); U, status, _, _ = _p3_solve(p);
-                       status.converged || error("Newton did not converge at force $force");
-                       fv_immersed_mean_velocity(p, U))
-        r = fv_force_secant(mean, 1.0, 2.0; target = 1.0, tol = 1e-8)
+        function mean_at(force)
+            p = _p3_problem(s, force)
+            U, status, _, _ = _p3_solve(p)
+            status.converged || error("Newton did not converge at force $force")
+            return fv_immersed_mean_velocity(p, U)
+        end
+        r = fv_force_secant(mean_at, 1.0, 2.0; target = 1.0, tol = 1e-8)
         println(@sprintf("2b-secant force=%.10e mean=%.12f iterations=%d expected=%.6e",
                          r.force, r.mean, r.iterations, 80 * _P3_MU / _P3_A^2))
         @test r.converged
