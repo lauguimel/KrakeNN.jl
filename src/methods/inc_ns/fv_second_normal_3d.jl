@@ -130,6 +130,23 @@ law_init(::GiesekusPsi2Law; rng = nothing) = [1.0, 1.0, 0.4]
     @inbounds -theta[1] * theta[2] * _giesekus_g(theta[2] * x[1], theta[3])
 
 """
+    GiesekusProportionalPsi2Law()
+
+Control law `Psi2 = c eta(gdot)` with `eta` the closed-form Giesekus shear
+viscosity of [`GiesekusViscosityLaw`](@ref) (solvent included), one input
+`gdot`, `theta = [c, eta_s, eta_p0, lambda, alpha]`. With the same `eta` law in
+the `eta` slot of [`FVReinerRivlinViscosity`](@ref), `Psi2 / eta = c` is uniform
+and the continuous rectilinear duct flow has no secondary flow; any computed
+secondary flow is a discretisation error (the floor of the control).
+"""
+struct GiesekusProportionalPsi2Law <: AbstractScalarLaw end
+@inline law_ninputs(::GiesekusProportionalPsi2Law) = 1
+@inline law_nparams(::GiesekusProportionalPsi2Law) = 5
+law_init(::GiesekusProportionalPsi2Law; rng = nothing) = [0.0, 1.0, 1.0, 1.0, 0.4]
+@inline law_value(::GiesekusProportionalPsi2Law, x::Tuple, theta::AbstractVector) =
+    @inbounds theta[1] * (theta[2] + _giesekus_eta_p(x[1], theta[3], theta[4], theta[5]))
+
+"""
     TabulatedGiesekusPsi2Law(nodes)
 
 Giesekus `Psi2` times a piecewise-linear correction in `log10 Wi` (`Wi = lambda

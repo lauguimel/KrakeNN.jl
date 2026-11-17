@@ -151,6 +151,9 @@ function run_incns_testset()
         # learned Psi2 (NeuralPsi2Law, TinyMLP g(Wi)) in the same slice: law
         # value and duals, adjoint of a velocity misfit vs centred FD
         include("analytical/incns_fv3d_psi2_net_test.jl")
+        # Giesekus Psi2 = c eta control law: value and duals, c = 0 residual,
+        # and an 8 x 8 CPU solve reporting the secondary-flow discretisation floor
+        include("analytical/incns_fv3d_psi2_prop_test.jl")
         # 3D branch K (plan I4): GMRES + ILU(0) on the assembled Jacobian vs the
         # direct branch — solves (forward, transposed), Newton state, adjoint
         # gradients (both flow-rate border treatments) and one FD check
