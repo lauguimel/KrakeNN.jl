@@ -62,6 +62,7 @@
 #
 # Environment:
 #   HO_CASE (default) default | sizes   (true and start geometries, see HO_CASES)
+#   HO_STAGE1 (0)     iterations with the radii frozen (centres only) before the full fit
 #   HO_SMOKE=1        coarse grid (HO_N = 12), 3 iterations, fast first run
 #   HO_BACKEND        cuda (default) | cpu
 #   HO_N (32)         cells per unit length (Nx = 10 HO_N, Ny = 4 HO_N)
@@ -105,8 +106,12 @@ const HO_UMEAN = 1.0
 const HO_CASES = Dict(
     "default" => ([2.0, 2.5, 0.45, 4.3, 1.4, 0.55, 6.5, 2.5, 0.40],
                   [1.45, 1.7, 0.585, 5.1, 2.3, 0.385, 7.1, 1.8, 0.52]),
+    # sizes: each start circle overlaps its true circle (centre about 0.5 off).
+    # A start one diameter off (1.5, 1.8 | 5.1, 2.4 | 7.2, 1.7) stalled on Aqua
+    # 2026-11-17: a cylinder that does not overlap its target shrinks to the
+    # minimum radius instead of moving (false minimum of the misfit).
     "sizes" => ([2.0, 2.6, 0.25, 4.4, 1.5, 0.65, 6.7, 2.5, 0.40],
-                [1.5, 1.8, 0.45, 5.1, 2.4, 0.45, 7.2, 1.7, 0.45]))
+                [1.65, 2.25, 0.45, 4.85, 1.85, 0.45, 7.05, 2.1, 0.45]))
 const HO_CASE = get(ENV, "HO_CASE", "default")
 haskey(HO_CASES, HO_CASE) || error("HO_CASE must be one of $(keys(HO_CASES)), got $HO_CASE")
 const HO_THETA_TRUE, HO_THETA_START = HO_CASES[HO_CASE]
@@ -485,9 +490,23 @@ function ho_main()
                 time() - t_fit)
         flush(stdout)
     end
-    res = gc_bfgs(x -> ho_fval!(F, x), x -> ho_fgrad!(F, x, mode), θ0; maxiter = niter,
-                  ftarget = ho_float("HO_FTARGET", 1e-8), gtol_rel = 0.0, xtol = 1e-7, ftol = 1e-12,
-                  max_step = caps, callback = cb)
+    bfgs_kw = (; ftarget = ho_float("HO_FTARGET", 1e-8), gtol_rel = 0.0, xtol = 1e-7, ftol = 1e-12)
+    # Stage 1 (optional): centres only, radii frozen at the start values. A
+    # misplaced cylinder then has to move instead of shrinking.
+    n1 = min(ho_int("HO_STAGE1", 0), niter)
+    θs = copy(θ0); off = 0
+    if n1 > 0
+        ip = [1, 2, 4, 5, 7, 8]
+        full = z -> (t = copy(θ0); t[ip] .= z; t)
+        r1 = gc_bfgs(z -> ho_fval!(F, full(z)), z -> ho_fgrad!(F, full(z), mode)[ip], θ0[ip]; maxiter = n1,
+                     max_step = caps[ip], callback = rec -> cb((; rec..., x = full(rec.x))), bfgs_kw...)
+        θs = full(r1.x); off = r1.iterations
+        @printf("STAGE1 stop %s after %d iterations, misfit %.4e\n", r1.stop, r1.iterations, r1.f); flush(stdout)
+    end
+    res = gc_bfgs(x -> ho_fval!(F, x), x -> ho_fgrad!(F, x, mode), θs; maxiter = niter - off,
+                  max_step = caps, callback = rec -> (n1 > 0 && rec.iter == 0) || cb((; rec..., iter = rec.iter + off)),
+                  bfgs_kw...)
+    res = (; res..., iterations = res.iterations + off)
     pos, rad = ho_cyl_errors(res.x)
     @printf("SUMMARY stop %s after %d iterations, misfit %.4e, max centre error %.4f, max radius error %.4f (h = %.4f)\n",
             res.stop, res.iterations, res.f, maximum(pos), maximum(rad), c.h)
