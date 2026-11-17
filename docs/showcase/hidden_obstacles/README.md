@@ -38,6 +38,11 @@ the repository tree including this folder (it is not committed yet: copy it).
     qsub -v HO_SMOKE=1,HO_GRAD_CHECK=1 run_hidden_obstacles.pbs   # smoke: h=1/12, 3 iterations
     qsub -l walltime=02:00:00 run_hidden_obstacles.pbs             # full
 
+Variant with three clearly different sizes (0.25, 0.65, 0.40), started from three
+equal radii, so the cylinders move and resize:
+
+    qsub -l walltime=02:00:00 -v HO_CASE=sizes,HO_ITERS=100,HO_OUT=$W/out_sizes run_hidden_obstacles.pbs
+
 Render only, from saved snapshots:
 
     julia --project=. render_hidden_obstacles.jl $W/out_full

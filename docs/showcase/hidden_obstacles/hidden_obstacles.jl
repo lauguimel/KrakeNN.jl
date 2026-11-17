@@ -61,6 +61,7 @@
 #   hidden_obstacles.mp4 / .gif / _frame.png  (render_hidden_obstacles.jl)
 #
 # Environment:
+#   HO_CASE (default) default | sizes   (true and start geometries, see HO_CASES)
 #   HO_SMOKE=1        coarse grid (HO_N = 12), 3 iterations, fast first run
 #   HO_BACKEND        cuda (default) | cpu
 #   HO_N (32)         cells per unit length (Nx = 10 HO_N, Ny = 4 HO_N)
@@ -98,8 +99,17 @@ const HO_LX = 10.0
 const HO_LY = 4.0
 const HO_UMEAN = 1.0
 # (cx, cy, R) per cylinder, left to right
-const HO_THETA_TRUE = [2.0, 2.5, 0.45, 4.3, 1.4, 0.55, 6.5, 2.5, 0.40]
-const HO_THETA_START = [1.45, 1.7, 0.585, 5.1, 2.3, 0.385, 7.1, 1.8, 0.52]
+# HO_CASE=default: radii close to each other, start radii +-30 %.
+# HO_CASE=sizes: three clearly different radii (0.25, 0.65, 0.40); the fit
+# starts from three equal radii (0.45), so the cylinders must move AND resize.
+const HO_CASES = Dict(
+    "default" => ([2.0, 2.5, 0.45, 4.3, 1.4, 0.55, 6.5, 2.5, 0.40],
+                  [1.45, 1.7, 0.585, 5.1, 2.3, 0.385, 7.1, 1.8, 0.52]),
+    "sizes" => ([2.0, 2.6, 0.25, 4.4, 1.5, 0.65, 6.7, 2.5, 0.40],
+                [1.5, 1.8, 0.45, 5.1, 2.4, 0.45, 7.2, 1.7, 0.45]))
+const HO_CASE = get(ENV, "HO_CASE", "default")
+haskey(HO_CASES, HO_CASE) || error("HO_CASE must be one of $(keys(HO_CASES)), got $HO_CASE")
+const HO_THETA_TRUE, HO_THETA_START = HO_CASES[HO_CASE]
 const HO_NAMES = ("cx1", "cy1", "R1", "cx2", "cy2", "R2", "cx3", "cy3", "R3")
 
 function ho_backend()
@@ -406,8 +416,8 @@ function ho_main()
     mode = lowercase(get(ENV, "HO_GRAD", "adjoint"))
     mode in ("fd", "adjoint") || error("HO_GRAD must be fd or adjoint, got $mode")
     c = ho_case(n, Re, ho_backend())
-    @printf("hidden_obstacles%s: grid %d x %d (h = 1/%d), Re %.1f, nu %.4g, backend %s, gradient %s, max iterations %d, julia %s\n",
-            HO_SMOKE ? " (smoke)" : "", c.Nx, c.Ny, n, Re, c.nu, c.backend.name, mode, niter, VERSION)
+    @printf("hidden_obstacles%s [case %s]: grid %d x %d (h = 1/%d), Re %.1f, nu %.4g, backend %s, gradient %s, max iterations %d, julia %s\n",
+            HO_SMOKE ? " (smoke)" : "", HO_CASE, c.Nx, c.Ny, n, Re, c.nu, c.backend.name, mode, niter, VERSION)
     flush(stdout)
     F = HOFit(c)
 
@@ -452,7 +462,7 @@ function ho_main()
 
     st = Dict{String,Any}(
         "Nx" => c.Nx, "Ny" => c.Ny, "h" => c.h, "Lx" => HO_LX, "Ly" => HO_LY, "Re" => Re, "nu" => c.nu,
-        "u_mean" => HO_UMEAN, "u_max" => umax, "theta_true" => θt, "theta_start" => θ0,
+        "case" => HO_CASE, "u_mean" => HO_UMEAN, "u_max" => umax, "theta_true" => θt, "theta_start" => θ0,
         "names" => collect(HO_NAMES), "gradient" => mode, "optimizer" => "BFGS", "max_iterations" => niter,
         "smoke" => HO_SMOKE, "backend" => c.backend.name, "julia" => string(VERSION),
         "bin_layout" => "Float64 little-endian; u (Nx x Ny), v (Nx x Ny), solid (Nx x Ny, 1 = solid), column-major, cell centres ((i-1/2)h, (j-1/2)h)")
