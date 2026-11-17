@@ -43,6 +43,21 @@
 # (fv_immersed_walls.jl:275). The profiles are flat at x = 0 and x = 8, so the
 # two seam columns have the same tags and no cut crosses the seam; the test
 # checks it (no cut fraction on the seam faces, same tags, Poiseuille columns).
+#
+# Optional fifth unknown: the body force. With cy_fit_setup(case; fit_G = true)
+# the fit variables are x = (ln eta_inf, ln lambda, n, a, ln G). G is written
+# into the solver problem with fv_set_params!(s, FVUniformSource(1), [G])
+# (copied into s.prob.src, fv_adjoint.jl:308): it fills the x-momentum source
+# of every cell (src/methods/inc_ns/fv_adjoint.jl:231-234), the same layout
+# constriction_problem fills through the source function (fv_steady_residual.jl:830-838), so G = case.G reproduces the built
+# array exactly. The momentum row of every non-solid cell contains -h^2 s_x
+# (fv_steady_residual.jl:526), so dR/dG = -h^2 on the u rows and
+# dJ/dG = -lambda' dR/dG = h^2 sum_fluid lambda_u. It is evaluated from the SAME
+# adjoint state lambda as the law gradient (one transposed solve per gradient):
+# fv_steady_adjoint returns lambda in its stats (fv_adjoint.jl:1153, 1160), and
+# the package's own parameter-dual contraction for FVUniformSource
+# (_fv_param_cotangent!, fv_adjoint.jl:1024-1056: one residual evaluation with
+# a dual source, then -lambda' dR/dtheta) turns it into dJ/dG.
 
 using KrakeNN, LinearAlgebra, Printf, Statistics
 isdefined(@__MODULE__, :gc_bfgs) ||
@@ -60,11 +75,15 @@ const CY_EPS = 1e-3        # shear-rate regularisation of FVLawViscosity (see cy
 const CY_THETA_TRUE = [1.0, 0.02, 5.0, 2.0, 0.7]
 # Fit variables x = (ln eta_inf, ln lambda, n, a).
 const CY_XNAMES = ("ln_eta_inf", "ln_lambda", "n", "a")
+# With the body force as fifth unknown: x = (ln eta_inf, ln lambda, n, a, ln G).
+const CY_XNAMES_G = (CY_XNAMES..., "ln_G")
 cy_theta(x) = [CY_ETA0, exp(x[1]), exp(x[2]), x[4], x[3]]
 cy_x(theta) = [log(theta[2]), log(theta[3]), theta[5], theta[4]]
 cy_x_of(eta_inf, lambda, n, a) = [log(eta_inf), log(lambda), n, a]
 # dJ/dx from dJ/dtheta (theta order [eta0, eta_inf, lambda, a, n]).
 cy_chain(x, g) = [g[2] * exp(x[1]), g[3] * exp(x[2]), g[5], g[4]]
+# Body force of a 5-entry x (fit_G); x[5] = ln G.
+cy_G(x) = exp(x[5])
 cy_valid(theta) = all(isfinite, theta) && 0 < theta[2] < theta[1] && theta[3] > 0 &&
                   0.25 < theta[4] < 10 && 0.05 < theta[5] < 1.5
 const CY_X_TRUE = cy_x(CY_THETA_TRUE)
@@ -278,26 +297,50 @@ mutable struct CYFit
     newton_its::Int
     t_newton::Float64
     t_grad::Float64
+    fitG::Bool                  # body force G = exp(x[5]) is a fit unknown
+    srcmap::FVUniformSource     # x-momentum source map (G)
+    wsG::Any                    # adjoint workspace of srcmap (lazy)
+    G::Float64                  # body force currently in F.s.prob.src
 end
 
 """
-    cy_fit_setup(case; atol = cy_atol(case)) -> CYFit
+    cy_fit_setup(case; atol = cy_atol(case), fit_G = false) -> CYFit
 
 One Newton solver for the whole fit (pattern, colouring and symbolic analysis
 built once, the law swapped by fv_set_params!), the state on the backend.
-`case` must have a Carreau-Yasuda law.
+`case` must have a Carreau-Yasuda law. `fit_G = true`: x has a fifth entry
+ln G and every solve also writes G into the x-momentum source (the Newton
+tolerance stays cy_atol(case), i.e. scaled with the case G).
 """
-function cy_fit_setup(case; atol = cy_atol(case))
+function cy_fit_setup(case; atol = cy_atol(case), fit_G::Bool = false)
     case.theta === nothing && throw(ArgumentError("the fit needs a Carreau-Yasuda case"))
     s = cy_solver(case)
     U = case.backend.to(zeros(fv_nunknowns(case.prob)))
     return CYFit(case, s, FVLawParameters(5), nothing, nothing, U, copy(U), Inf, Float64(atol), false,
-                 Float64[], false, 0, 0, 0, 0, 0.0, 0.0)
+                 Float64[], false, 0, 0, 0, 0, 0.0, 0.0, fit_G, FVUniformSource(1), nothing, case.G)
 end
 
-"Set the law at x and solve (warm when a state exists). Returns (ok, iterations)."
+"Number of fit variables (4, or 5 with the body force)."
+cy_nx(F::CYFit) = F.fitG ? 5 : 4
+
+function cy_check_x(F::CYFit, x)
+    length(x) == cy_nx(F) ||
+        throw(DimensionMismatch("x has $(length(x)) entries, the fit has $(cy_nx(F)) unknowns"))
+    return nothing
+end
+
+"Write the body force G (x-momentum source of every cell) into the solver problem."
+function cy_set_G!(F::CYFit, G::Real)
+    fv_set_params!(F.s, F.srcmap, [Float64(G)])
+    F.G = Float64(G)
+    return F
+end
+
+"Set the law (and G when fitted) at x and solve (warm when a state exists). Returns (ok, iterations)."
 function cy_solve_at!(F::CYFit, x)
+    cy_check_x(F, x)
     fv_set_params!(F.s, F.map, cy_theta(x))
+    F.fitG && cy_set_G!(F, cy_G(x))
     t = @elapsed ok, its, _ = cy_newton!(F.s, F.U, F.solved ? F.Ubest : nothing, F.atol;
                                          warm = F.solved, sync = F.case.backend.sync)
     F.t_newton += t
@@ -341,8 +384,11 @@ end
 Twin data at x_true and the converged start state at x_start: solve the
 near-Newtonian law x_easy from rest, continue to x_true (data state), then to
 x_start (fit start). F.U is left at x_start; F.Ubest = Ustart, F.fbest = Inf.
+With fit_G, a 4-entry x_easy is solved at the true G (ln G = x_true[5]) and
+the continuation to x_start moves the law and ln G together.
 """
 function cy_twin_data!(F::CYFit, x_true, x_start; x_easy = CY_X_EASY, steps::Integer = 8)
+    F.fitG && length(x_easy) == 4 && (x_easy = vcat(x_easy, x_true[5]))
     ok, its = cy_solve_at!(F, x_easy)
     ok || error("Newton from rest failed at the near-Newtonian law x = $x_easy")
     @printf("   solved x_easy from rest: newton it %d\n", its)
@@ -360,7 +406,7 @@ function cy_fval!(F::CYFit, x)
     theta = cy_theta(x)
     F.n_eval += 1
     F.xlast = copy(x); F.oklast = false
-    if !cy_valid(theta)
+    if !cy_valid(theta) || (F.fitG && !(isfinite(cy_G(x)) && cy_G(x) > 0))
         F.n_fail += 1
         return Inf
     end
@@ -379,28 +425,49 @@ function cy_fval!(F::CYFit, x)
 end
 
 """
+    cy_source_cotangent!(F, λ) -> Float64
+
+dJ/dG = -λ' dR/dG at F.U for a given adjoint state λ (device vector): the
+package's parameter-dual contraction of FVUniformSource(1) (one residual
+evaluation with a dual source, no linear solve), at the G currently in the
+solver problem. Equals h^2 sum of λ over the u rows of the non-solid cells.
+"""
+function cy_source_cotangent!(F::CYFit, λ)
+    F.wsG === nothing && (F.wsG = fv_adjoint_workspace(F.s, F.srcmap; chunk = 1))
+    copyto!(F.wsG.λ, λ)
+    cot = KrakeNN._fv_param_cotangent!(F.wsG, F.srcmap, F.s, F.U, [F.G])
+    return Float64(cot[1])
+end
+
+"""
 Adjoint gradient dJ/dtheta (5 entries, theta order) at the converged state F.U:
 analytic dJ/dU of the window misfit, then fv_steady_adjoint with
 FVLawParameters (re-assembly + refactorisation at U, one transposed solve,
 law-parameter contraction). The misfit has no explicit theta dependence.
+With fit_G a sixth entry dJ/dG is appended, contracted from the same adjoint
+state (cy_source_cotangent!): still one transposed solve per gradient.
 """
 function cy_theta_gradient!(F::CYFit, theta)
     F.ws === nothing && (F.ws = fv_adjoint_workspace(F.s, F.map; chunk = 4))
     J, gU = cy_loss_grad_u(F.m, F.U, length(F.U))
+    gG = NaN
     t = @elapsed begin
-        cot, _ = fv_steady_adjoint(F.s, F.U, gU; params = F.map, θ = theta, ws = F.ws)
+        cot, st = fv_steady_adjoint(F.s, F.U, gU; params = F.map, θ = theta, ws = F.ws)
+        F.fitG && (gG = cy_source_cotangent!(F, st.λ))
         F.case.backend.sync()
     end
     F.t_grad += t
     F.n_grad += 1
-    return J, Vector{Float64}(Array(cot))
+    g = Vector{Float64}(Array(cot))
+    return J, (F.fitG ? push!(g, gG) : g)
 end
 
 "dJ/dx at x (re-solves if the last evaluation was elsewhere)."
 function cy_fgrad!(F::CYFit, x)
     (F.oklast && F.xlast == x) || (isfinite(cy_fval!(F, x)) || error("gradient requested at a failed point"))
     _, g = cy_theta_gradient!(F, cy_theta(x))
-    return cy_chain(x, g)
+    F.fitG || return cy_chain(x, g)
+    return push!(cy_chain(x, g), g[6] * cy_G(x))     # dJ/dln G = G dJ/dG
 end
 
 """
@@ -408,7 +475,8 @@ end
            ftol = 1e-12, ftarget = 1e-14, callback = nothing) -> NamedTuple
 
 Minimise the window misfit over x = (ln eta_inf, ln lambda, n, a), eta0 = 1
-fixed, with the BFGS of benchmarks/validation/gnf_calibration/bfgs.jl (the
+fixed (plus ln G when F.fitG; a 4-entry max_step then gets 0.3 for ln G),
+with the BFGS of benchmarks/validation/gnf_calibration/bfgs.jl (the
 optimiser of benchmarks/fv3d/v5d_fit_carreau.jl). F.m must hold the data and
 F.U a converged state near x0 (warm start). `callback(rec, F)` per accepted
 point. Leaves F.U at the optimum.
@@ -416,6 +484,8 @@ point. Leaves F.U at the optimum.
 function fit_cy(F::CYFit, x0; maxiter::Integer = 60, max_step = [0.3, 0.5, 0.1, 0.5],
                 gtol_rel = 1e-8, ftol = 1e-12, ftarget = 1e-14, callback = nothing)
     F.m === nothing && throw(ArgumentError("set the misfit data (F.m) before fitting"))
+    cy_check_x(F, x0)
+    F.fitG && length(max_step) == 4 && (max_step = vcat(max_step, 0.3))
     cb = callback === nothing ? nothing : (rec -> callback(rec, F))
     res = gc_bfgs(x -> cy_fval!(F, x), x -> cy_fgrad!(F, x), x0; maxiter, gtol_rel, ftol, ftarget,
                   xtol = 1e-10, max_step, callback = cb)

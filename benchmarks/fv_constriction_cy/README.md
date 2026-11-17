@@ -61,6 +61,26 @@ seam.
   solved from rest, continued to the true law (data state), then to the start
   law (fit start).
 
+### Optional fifth unknown: the body force
+
+With `CYFIT_FIT_G=1` the variables are `(ln eta_inf, ln lambda, n, a, ln G)`:
+the law and the driving force are learned together from the velocities. The
+twin data stay at the true force `CYFIT_G` (5); the fit starts from
+`CYFIT_G_START` (4.0); the BFGS step on ln G is capped at 0.3.
+
+- G is written into the solver with `fv_set_params!(solver,
+  FVUniformSource(1), [G])` (x-momentum source of every cell, the same array
+  layout the case builder fills), at every solve, including the continuation
+  and Newton warm starts. The Newton tolerance stays `atol_rel * CYFIT_G * h^2`.
+- Gradient: the x-momentum row of every non-solid cell contains `-h^2 G`
+  (`src/methods/inc_ns/fv_steady_residual.jl:526`), so
+  `dJ/dG = -lambda' dR/dG = h^2 sum lambda_u`. It reuses the adjoint state
+  `lambda` of the law gradient (returned by `fv_steady_adjoint` in its stats):
+  one refactorisation and one transposed solve per gradient, plus one residual
+  evaluation with a dual source (the package's `FVUniformSource` contraction).
+- The continuation from the twin data to the start moves the law and ln G
+  together; the near-Newtonian law is solved at the true G.
+
 ## Files
 
 - `common.jl`: case builder `constriction_problem`, window misfit, Newton
@@ -72,7 +92,8 @@ seam.
   `JULIA_BIN` in the environment.
 - `test/analytical/fv_constriction_cy_test.jl` (repository test folder):
   builder symmetry and area, plane Poiseuille and seam on the padded flat
-  channel, adjoint gradient vs central differences, twin recovery smoke.
+  channel, adjoint gradient vs central differences (law parameters and G),
+  twin recovery smoke (4 and 5 unknowns).
 
 ## Running
 
@@ -90,7 +111,9 @@ Environment of `run_twin_fit.jl`: `CYFIT_H` (`1/32`), `CYFIT_BACKEND`
 (`cpu` | `cuda`), `CYFIT_MAXITER` (60), `CYFIT_TAG` (`h<1/h>_<backend>`),
 `CYFIT_OUT` (`out`), `CYFIT_START` (`eta_inf,lambda,n,a`, default
 `0.2,1.0,0.95,2.0`), `CYFIT_P` (4), `CYFIT_NQ` (256), `CYFIT_CONV`
-(`upwind` | `central` | `stokes`), `CYFIT_G` (5), `CYFIT_ATOL_REL` (Newton
+(`upwind` | `central` | `stokes`), `CYFIT_G` (true body force of the data, 5),
+`CYFIT_FIT_G` (0 | 1: fit ln G as a fifth unknown, default 0), `CYFIT_G_START`
+(start body force when `CYFIT_FIT_G=1`, default 4.0), `CYFIT_ATOL_REL` (Newton
 `||R||inf <= atol_rel G h^2`, 1e-10), `CYFIT_STEPS` (continuation steps, 8),
 `CYFIT_FTARGET` (1e-14), `CYFIT_GTOL_REL` (0: no gradient stop, since it is relative to the start gradient and a start near the truth stops early). Packages used besides KrakeNN: standard libraries
 (LinearAlgebra, Printf, Statistics, TOML, Test), and CUDA.jl + CUDSS.jl for
@@ -100,6 +123,7 @@ the GPU.
 
 - `history.csv`: one row per accepted BFGS point: `iteration`, `loss`,
   `grad_norm` (infinity norm of dJ/dx), `eta_inf`, `lambda`, `n`, `a`,
+  `G` (only with `CYFIT_FIT_G=1`),
   `newton_iterations` (Newton iterations since the previous row, line-search
   trials included), `seconds` (since the fit start).
 - `result.toml`: `true`, `start`, `final` laws; `rel_err` (final/true - 1 for
@@ -108,7 +132,9 @@ the GPU.
   same for the start law); `loss` (start, final); `optimizer` (stop reason,
   iterations, evaluations, final x and gradient); `grid` (h, Nx, Ny, P, nq,
   fluid cells, unknowns, observations); `physics` (G, convection, eps, Newton
-  tolerance); `backend`; `timing`.
+  tolerance); `backend`; `timing`; with `CYFIT_FIT_G=1` also `rel_err.G` and
+  `body_force` (true, start, final G and its relative error).
 
 The script prints one `ITER` line per accepted point and `CYFIT` summary
-lines. Exit status 1 only when no descent step was accepted.
+lines (`CYFIT final` includes G and its relative error when it is fitted).
+Exit status 1 only when no descent step was accepted.

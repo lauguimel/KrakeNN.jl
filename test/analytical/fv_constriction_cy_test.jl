@@ -15,9 +15,13 @@
 # (c) adjoint gradient of the window misfit w.r.t. (eta_inf, lambda, a, n) at
 #     the true law with a perturbed target vs central differences (relative
 #     step 1e-4), relative error <= 1e-5 per component; the analytic-dJ/dU path
-#     equals fv_steady_gradient with the equivalent FVStateObs.
+#     equals fv_steady_gradient with the equivalent FVStateObs. With the body
+#     force G as fifth unknown (fit_G): the law entries are unchanged, dJ/dG
+#     from the same adjoint state equals h^2 sum lambda_u over the non-solid
+#     cells, and matches central differences in G (same Richardson scheme,
+#     relative error <= 1e-5).
 # (d) twin recovery smoke: start 10 % off the truth, 15 BFGS iterations reduce
-#     the loss by >= 1e3.
+#     the loss by >= 1e3; the same with G as fifth unknown started at 0.9 G.
 using KrakeNN, Test, LinearAlgebra, Printf
 isdefined(@__MODULE__, :constriction_problem) ||
     include(joinpath(@__DIR__, "..", "..", "benchmarks", "fv_constriction_cy", "common.jl"))
@@ -119,6 +123,38 @@ isdefined(@__MODULE__, :constriction_problem) ||
             @test rel <= 1e-5
         end
         fv_set_params!(F.s, F.map, theta)
+
+        # body force G as fifth unknown: dJ/dG from the same adjoint state
+        F.fitG = true
+        J5, g5 = cy_theta_gradient!(F, theta)
+        @test length(g5) == 6 && isfinite(g5[6])
+        @test abs(J5 - J0) <= 1e-14 * J0
+        @test norm(g5[2:5] - g[2:5]) <= 1e-12 * norm(g[2:5])
+        # dR_u/dG = -h^2 at every non-solid cell (fv_steady_residual.jl:526)
+        lam = Array(F.ws.λ)
+        gq = case.prob.grid
+        gG_sum = case.h^2 * sum(lam[fv_index(gq, i, j, KrakeNN._fv_velocity_slot(gq.layout, 1))] for j in 1:case.Ny, i in 1:case.Nx
+                                if !case.solid[i, j])
+        @test abs(gG_sum - g5[6]) <= 1e-10 * abs(g5[6])
+        G0 = F.G
+        function centralG(step)
+            vals = Float64[]
+            for sgn in (-1, 1)
+                cy_set_G!(F, G0 + sgn * step)
+                V = copy(Ustar)
+                ok, _, _ = cy_newton!(F.s, V, nothing, F.atol; warm = true)
+                @test ok
+                push!(vals, first(cy_loss(F.m, V)))
+            end
+            return (vals[2] - vals[1]) / (2step)
+        end
+        stepG = 1e-4 * G0
+        fdG = (4 * centralG(stepG / 2) - centralG(stepG)) / 3
+        relG = abs(fdG - g5[6]) / max(abs(g5[6]), eps())
+        @info "body-force gradient vs FD" adjoint = g5[6] fd = fdG rel = relG sum_lambda_u = gG_sum
+        @test relG <= 1e-5
+        cy_set_G!(F, G0)
+        F.fitG = false
     end
 
     @testset "(d) twin recovery smoke" begin
@@ -133,5 +169,20 @@ isdefined(@__MODULE__, :constriction_problem) ||
         @info "twin recovery smoke" J0 J = res.f reduction = J0 / max(res.f, floatmin()) stop = res.stop iterations = res.iterations theta = cy_theta(res.x)
         @test J0 > 0
         @test res.f <= J0 / 1e3
+
+        # body force as fifth unknown, started 10 % low
+        caseG = constriction_problem(; h = 1 / 8)
+        FG = cy_fit_setup(caseG; fit_G = true)
+        x_trueG = vcat(CY_X_TRUE, log(CY_G))
+        x0G = vcat(x0, log(0.9 * CY_G))
+        UstarG, _ = cy_twin_data!(FG, x_trueG, x0G; steps = 6)
+        FG.m = cy_misfit(caseG, UstarG)
+        J0G = first(cy_loss(FG.m, FG.U))
+        resG = fit_cy(FG, x0G; maxiter = 15,
+                      callback = (rec, F) -> @printf("   smoke G iter %2d  J %.3e  |g| %.3e  G %.6g\n",
+                                                     rec.iter, rec.f, rec.gnorm, cy_G(rec.x)))
+        @info "twin recovery smoke with G" J0 = J0G J = resG.f reduction = J0G / max(resG.f, floatmin()) stop = resG.stop iterations = resG.iterations theta = cy_theta(resG.x) G = cy_G(resG.x)
+        @test J0G > 0
+        @test resG.f <= J0G / 1e3
     end
 end
