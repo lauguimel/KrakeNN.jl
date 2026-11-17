@@ -1,7 +1,13 @@
 # Architecture
 
-KrakeNN is a fluid-mechanics framework written in Julia: several solvers built on
-shared pieces, with capabilities added over releases. The shared pieces are the
+KrakeNN is a fluid-mechanics framework written in Julia, on GPU, that returns the
+gradient of a steady flow with respect to its parameters (the constitutive law, the
+driving force, the wall or inlet speed, the wall slip, the shape of an immersed body),
+so that they can be fitted to flow data; where a law is unknown, a network can take its
+place. The parameters and their limits: [What can be learned from a flow](users/learn-from-a-flow.md).
+
+It is built as several solvers on shared pieces, with capabilities added over releases.
+The shared pieces are the
 KernelAbstractions GPU kernels, the `.krk` case file, one law slot
 (`law_value` / `law_pullback!`) that takes a formula or a network, and steady adjoints
 that differentiate through the solve. The solvers are the lattice Boltzmann method

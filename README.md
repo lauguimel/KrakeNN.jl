@@ -4,17 +4,24 @@
 [![Documentation](https://img.shields.io/badge/docs-stable-blue.svg)](https://lauguimel.github.io/KrakeNN.jl/stable)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-A fluid-mechanics framework in Julia, on GPU, ready for networks. KrakeNN has
-several solvers on shared pieces: lattice Boltzmann in 2D and 3D, and a steady
-finite-volume Newton solver in 2D with an optional energy equation. They share
-GPU kernels written once with KernelAbstractions (CPU, CUDA, Apple Metal), the
-`.krk` case file (for the lattice Boltzmann cases), one law slot that takes a
-formula or a network, and steady adjoints. Ready for networks means: a network
-can replace a formula inside the solver; the adjoint gives the exact gradient
-with respect to its weights, to train it; and a network trained elsewhere can be
-imported from an ONNX file. The finite-volume Newton solver, the network laws and
-the ONNX reader are on `dev/platform`, after v0.6.0; see
-[Networks as laws](docs/src/users/networks-as-laws.md).
+A GPU fluid-mechanics framework in Julia that returns the exact gradient of a steady
+flow with respect to its parameters (the constitutive law, the driving force, the wall
+or inlet speed, the wall slip, the shape of an immersed body), so that they can be
+learned from the flow itself, from measurements or from any other flow data. Where a
+law is unknown, a network can stand in for it: a small network takes the place of the
+viscosity formula inside the solver kernels, its weights get the same gradient, and a
+network trained elsewhere can be read from an ONNX file.
+
+KrakeNN has a steady finite-volume Newton solver (2D and 3D, with an optional energy
+equation) and lattice Boltzmann solvers (2D and 3D), on GPU kernels written once with
+KernelAbstractions (CPU, CUDA, Apple Metal). Limits: every gradient is steady; wall slip
+and immersed shape exist in 2D only (finite volumes; lattice Boltzmann has a cylinder
+radius); a wall or inlet speed is the
+amplitude of a fixed profile; a shape is a few parameters of a fixed family; there is
+no gradient for the outlet pressure, the inlet profile, the initial condition or thermal
+boundary values; and almost every gradient is requested from Julia, not from the `.krk`
+case file. The parameter catalogue, with the test behind each row:
+[What can be learned from a flow](docs/src/users/learn-from-a-flow.md).
 
 ## Scope
 

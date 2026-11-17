@@ -37,6 +37,10 @@ function sections(...names: string[]): any[] {
 }
 
 const sectionedSidebar: Record<string, any[]> = {
+  // Learning from a flow (parameter catalogue, fit loop, networks as laws)
+  '/users/learn-from-a-flow': section('Learning from a flow'),
+  '/users/how-a-fit-works': section('Learning from a flow'),
+  '/users/networks-as-laws': section('Learning from a flow'),
   // Guide
   '/installation': section('Guide'),
   '/getting_started': section('Guide'),
@@ -46,7 +50,7 @@ const sectionedSidebar: Record<string, any[]> = {
   '/users/krk-reference': section('Guide'),
   '/users/incompressible-navier-stokes': section('Guide'),
   '/users/simulation-state-checkpoints': section('Guide'),
-  '/users/networks-as-laws': section('Guide'),
+  '/users/fv-thermal': section('Guide'),
   // Examples (grouped by physics; two pages re-homed from users/tutorials/)
   '/users/tutorials/': section('Examples'),
   '/examples/': section('Examples'),

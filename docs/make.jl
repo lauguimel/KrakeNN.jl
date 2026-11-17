@@ -152,16 +152,20 @@ makedocs(;
     ),
     pages = [
         "Home" => "index.md",
+        "Learning from a flow" => [
+            "What can be learned" => "users/learn-from-a-flow.md",
+            "How a fit works" => "users/how-a-fit-works.md",
+            "Networks as laws" => "users/networks-as-laws.md",
+        ],
         "Guide" => [
             "Getting started" => "getting_started.md",
             "Installation" => "installation.md",
-            "Concepts" => "concepts_index.md",
             "Capabilities" => "capabilities.md",
             "Architecture" => "architecture.md",
+            "Concepts (lattice Boltzmann)" => "concepts_index.md",
             "KRK reference" => "users/krk-reference.md",
             "Incompressible Navier–Stokes (FVFD/SIMPLE)" => "users/incompressible-navier-stokes.md",
             "Thermal coupling (steady FV)" => "users/fv-thermal.md",
-            "Networks as laws" => "users/networks-as-laws.md",
             "Simulation state and checkpoints" => "users/simulation-state-checkpoints.md",
         ],
         "Examples" => [

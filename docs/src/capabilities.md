@@ -1,5 +1,10 @@
 # Capabilities matrix
 
+This page says what each solver computes and which gradients it returns, with a link to
+the test behind each claim. The flow parameters that can be fitted (law, driving force,
+wall or inlet speed, wall slip, immersed shape), with the limits of each, are listed in
+one table in [What can be learned from a flow](users/learn-from-a-flow.md).
+
 KrakeNN has several solvers that share the same pieces: the KernelAbstractions GPU
 kernels, the law slot (`law_value` / `law_pullback!`) and steady adjoints. §0 gives one
 row per solver. §1 to §10 detail the lattice Boltzmann (LBM) core. The finite-volume
