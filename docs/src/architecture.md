@@ -64,7 +64,6 @@ designed or scoped but not shipped.
 
 | Capability | Status | Notes |
 |---|---|---|
-| Ice-sheet (shallow-shelf) solver | Planned | not yet released, target v0.7 |
 | Curvilinear / multi-block grids | Planned | — |
 | Multiphase | Planned | VOF / phase-field / Shan-Chen / species |
 | Additional GPU backends | Planned | ROCm / oneAPI |
