@@ -37,36 +37,38 @@ function sections(...names: string[]): any[] {
 }
 
 const sectionedSidebar: Record<string, any[]> = {
-  // Learning from a flow (parameter catalogue, fit loop, networks as laws)
-  '/users/learn-from-a-flow': section('Learning from a flow'),
-  '/users/how-a-fit-works': section('Learning from a flow'),
-  '/users/networks-as-laws': section('Learning from a flow'),
   // Guide
   '/installation': section('Guide'),
   '/getting_started': section('Guide'),
-  '/concepts_index': section('Guide'),
-  '/capabilities': section('Guide'),
-  '/architecture': section('Guide'),
-  '/users/krk-reference': section('Guide'),
-  '/users/incompressible-navier-stokes': section('Guide'),
-  '/users/simulation-state-checkpoints': section('Guide'),
   '/users/fv-thermal': section('Guide'),
-  // Examples (grouped by physics; two pages re-homed from users/tutorials/)
+  '/users/simulation-state-checkpoints': section('Guide'),
+  // Learn from a flow (parameter catalogue, fit loop, networks as laws)
+  '/users/learn-from-a-flow': section('Learn from a flow'),
+  '/users/how-a-fit-works': section('Learn from a flow'),
+  '/users/networks-as-laws': section('Learn from a flow'),
+  // Examples (grouped by physics; some pages live under users/tutorials/)
   '/users/tutorials/': section('Examples'),
   '/examples/': section('Examples'),
-  // Benchmarks (validation cases + performance)
-  '/users/benchmarks/': section('Benchmarks'),
-  '/benchmarks/': section('Benchmarks'),
-  // Reference (.krk DSL + API + Julia API + Theory)
+  // Methods (finite volumes, lattice Boltzmann theory, physics modules)
+  '/users/incompressible-navier-stokes': section('Methods'),
+  '/concepts_index': section('Methods'),
+  '/theory/': section('Methods'),
+  // Validation (validation matrix + grouped cases + performance)
+  '/users/benchmarks/': section('Validation'),
+  '/benchmarks/': section('Validation'),
+  // Reference (capabilities, architecture, .krk, API, bibliography)
+  '/capabilities': section('Reference'),
+  '/architecture': section('Reference'),
+  '/users/krk-reference': section('Reference'),
   '/krk/': section('Reference'),
   '/api/': section('Reference'),
-  '/theory/': section('Reference'),
   '/references': section('Reference'),
   '/': flatSidebar,
 }
 
+// The top menu shows the six sections only; the logo already links home.
 const nav = [
-  ...navTemp.nav as unknown as any[],
+  ...(navTemp.nav as unknown as any[]).filter((x: any) => !(x && x.text === 'Home')),
   {
     component: 'VersionPicker'
   }

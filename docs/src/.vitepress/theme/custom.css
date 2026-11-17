@@ -134,3 +134,108 @@
   font-size: 0.85rem;
   line-height: 1.4;
 }
+
+/* ==========================================================================
+   Home page (layout: home, no frontmatter hero): full-width animation, one-line
+   tagline with three buttons, a strip of capability images. Markup lives in the
+   ```@raw html``` blocks of docs/src/index.md.
+   ========================================================================== */
+.kraken-hero {
+  margin: 0 0 1.5rem;
+}
+.kraken-hero-video,
+.kraken-hero-video img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  background: var(--vp-c-bg-alt);
+}
+.vp-doc .kraken-hero-caption {
+  margin: 0.6rem 0 0;
+  text-align: center;
+  font-size: 0.95rem;
+  color: var(--vp-c-text-2);
+}
+.kraken-intro {
+  text-align: center;
+  margin: 2rem 0 2.2rem;
+}
+.vp-doc .kraken-tagline {
+  font-size: 1.5rem;
+  line-height: 1.4;
+  font-weight: 600;
+  margin: 0 0 1.1rem;
+}
+.kraken-name {
+  background: var(--kraken-title-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+.kraken-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+.vp-doc a.kraken-btn {
+  display: inline-block;
+  padding: 0 20px;
+  line-height: 40px;
+  border-radius: 20px;
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+  border: 1px solid var(--vp-button-alt-border);
+  color: var(--vp-button-alt-text);
+  background: var(--vp-button-alt-bg);
+  transition: border-color 0.25s, background-color 0.25s;
+}
+.vp-doc a.kraken-btn:hover {
+  border-color: var(--vp-button-alt-hover-border);
+  background: var(--vp-button-alt-hover-bg);
+}
+.vp-doc a.kraken-btn-brand {
+  border-color: var(--vp-button-brand-border);
+  color: var(--vp-button-brand-text);
+  background: var(--vp-button-brand-bg);
+}
+.vp-doc a.kraken-btn-brand:hover {
+  border-color: var(--vp-button-brand-hover-border);
+  color: var(--vp-button-brand-hover-text);
+  background: var(--vp-button-brand-hover-bg);
+}
+.kraken-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 0.75rem;
+  margin: 0 0 2.5rem;
+}
+.vp-doc a.kraken-tile {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 10px;
+  overflow: hidden;
+  text-decoration: none;
+  color: var(--vp-c-text-1);
+  background: var(--vp-c-bg-soft);
+  transition: border-color 0.25s;
+}
+.vp-doc a.kraken-tile:hover {
+  border-color: var(--vp-c-brand-1);
+}
+.kraken-tile img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  margin: 0;
+}
+.kraken-tile span {
+  padding: 0.45rem 0.6rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
