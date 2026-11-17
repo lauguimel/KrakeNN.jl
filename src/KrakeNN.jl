@@ -33,7 +33,7 @@ export LBMGeomParams, LBMThermalParams, LBMVEParams, LBMScalarParams, LBMFieldPa
 export ParameterSpace, loss, fit, CalibResult
 export AbstractScalarLaw, ClassicalLaw, TinyMLP, LearnedViscosity, DenseNet, load_onnx_law
 export law_nparams, law_ninputs, law_value, law_pullback!, law_init
-export FVLawViscosity, FVLawParameters, FVStateTemperature, E5ThermalLaw
+export FVLawViscosity, FVLawParameters, FVStateTemperature, FVStateScalar, E5ThermalLaw
 export AbstractSimulationState, StateSnapshot, CheckpointError
 export init_state, advance!, solution, restore_state
 export update_parameter!, updatable_parameters, export_state, check_compatible
@@ -143,6 +143,7 @@ include("methods/scalar_transport/thermal_transport.jl")
 include("methods/inc_ns/method.jl")   # platform-contract wrapper (IncNS <: AbstractMethod)
 include("methods/inc_ns/fv_steady_residual.jl")   # C1: steady FV residual (KA kernel, generic eltype)
 include("methods/inc_ns/fv_energy.jl")            # Opt-in one-way temperature transport
+include("methods/inc_ns/fv_scalars.jl")           # Independent transported scalar blocks
 include("methods/inc_ns/fv_immersed.jl")   # C5: analytic cut geometry and ghost-wall closures
 include("methods/inc_ns/fv_immersed_surface.jl") # C5: local physical-cut reconstruction
 include("methods/inc_ns/fv_immersed_mass.jl") # C5: augmented body/region mass constraints
@@ -283,6 +284,7 @@ include("rheology/gnf_law_3d.jl")  # the same scalar laws in the 3D D3Q19 GNF st
 include("ad/gnf3d_adjoint.jl")     # steady adjoint of the 3D GNF step: forward map, blocks
 include("ad/gnf3d_adjoint_operator.jl")  # its JVP/VJP kernels, shared solvers, law gradient
 include("methods/inc_ns/fv_thermal_law.jl") # Typed temperature inputs for steady FV viscosity
+include("methods/inc_ns/fv_scalar_law.jl") # State-scalar selectors and multi-scalar law pullbacks
 include("methods/inc_ns/fv_thermal_adjoint.jl") # Thermal objectives and law-parameter sensitivities
 include("methods/inc_ns/fv_thermal_continuation.jl") # Heating continuation and fold diagnostics
 include("methods/inc_ns/fv_steady_residual_3d.jl") # 3D steady FV residual (KA kernel, generic eltype)

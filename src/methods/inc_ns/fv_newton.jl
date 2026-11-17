@@ -59,10 +59,8 @@ _fv_equation_dependencies(::Val{K}, s, tag) where {K} = ((K, (s.P,)),)
 # gradient, plus the cell-gradient heating and the second upwind temperature.
 # Pins only replace continuity: their energy row keeps its complete support.
 function _fv_problem_dependencies(prob, equation, s, tag)
-    if prob.energy !== nothing && equation == 4 && tag != FV_CELL_SOLID
-        uv = (s.star..., s.cross_u..., s.cross_v...)
-        return ((1, uv), (2, uv), (3, (s.star..., s.axis2...)),
-                (4, (s.star..., s.axis2...)))
+    if prob.energy !== nothing && _fv_is_scalar_equation(prob.grid.layout, equation) && tag != FV_CELL_SOLID
+        return _fv_scalar_dependencies(prob, equation, s)
     end
     return _fv_equation_dependencies(Val(equation), s, tag)
 end
@@ -122,6 +120,7 @@ function fv_jacobian_pattern(prob::FVSteadyProblem2D)
         end
     end
     _fv_mass_pattern!(I, J, prob)
+    _fv_scalars_mass_pattern!(I, J, prob)
     _fv_flow_pattern!(I, J, prob)
     _fv_slip_pattern!(I, J, prob)
     return sparse(I, J, trues(length(I)), n, n, |)
@@ -629,11 +628,13 @@ speed, body-force magnitude in the plane-Poiseuille estimate, and optional
 mean-flow target. DeltaT uses imposed-temperature spread and a one-kelvin
 floor. Pure conduction retains positive unused flow scales with U_floor=1e-12.
 """
-function _fv_energy_scales(prob)
+_fv_energy_scales(prob) = _fv_energy_scales(prob, prob.energy)
+function _fv_energy_scales(prob, energy::_FVEnergyData)
     p = prob.nu isa Array ? prob : fv_adapt(Array, prob)
-    g = p.grid; e = p.energy; H = g.Ny * g.h
+    g = p.grid; e = p.energy isa _FVEnergyData ? p.energy : energy; H = g.Ny * g.h
     temperatures = _fv_energy_prescribed_temperatures(e)
-    reference_visc = _fv_reference_viscosity(p.visc, minimum(temperatures))
+    reference_visc = p.energy isa _FVEnergyData ? _fv_reference_viscosity(p.visc, minimum(temperatures)) :
+        _fv_scalars_reference_viscosity(p.visc, p.energy)
     nu_sum = 0.0; count = 0; force = 0.0
     for j in 1:g.Ny, i in 1:g.Nx
         p.tag[i, j] == FV_CELL_SOLID && continue
@@ -663,7 +664,7 @@ end
     t = @index(Global)
     value = 0.0
     @inbounds for cell in ((t-1)*per+1):min(t*per,ncell)
-        value = max(value, abs(dU[_fv_cell_index(layout,cell,4)]))
+        value = max(value, _fv_scalar_increment(dU, layout, cell))
     end
     @inbounds Pt[1,t] = value
 end
@@ -715,11 +716,11 @@ end
 # within the tolerance, and |R_c| <= floor_c in every thermal row. `scratch` is a
 # full-length work vector (its thermal slots receive the floor); R holds R(U).
 function _fv_thermal_gate(s::FVNewtonSolver, U, equations, increment, scales, scratch)
-    energy_slot = _fv_scalar_slot(s.prob.grid.layout, 1)
-    increment_ok = increment <= 1e-10 * scales.deltaT
+    layout = s.prob.grid.layout
+    increment_ok = _fv_scalar_increment_ok(increment, scales.deltaT)
     maximum(equations.inf) <= 1e-10 && increment_ok && return :tolerance, nothing
     increment_ok || return :none, nothing
-    all(e -> e == energy_slot || equations.inf[e] <= 1e-10, eachindex(equations.inf)) ||
+    all(e -> _fv_is_scalar_equation(layout, e) || equations.inf[e] <= 1e-10, eachindex(equations.inf)) ||
         return :none, nothing
     _fv_energy_roundoff_floor!(scratch, U, s.prob)
     check = _fv_energy_floor_check(s.norms, s.R, scratch, s.prob.grid.layout)
@@ -748,6 +749,8 @@ temperature increment at most 1e-10*DeltaT_c. The pass-3 scales are computed
 once from case data at entry and remain fixed through all line searches.
 An initially converged state has zero accepted increment. These scales affect
 norms only; the physical residual and its Jacobian remain cell-integrated.
+For tuple energy, each scalar uses its own DeltaT and equation scale;
+`temperature_increment` reports max_k |delta_k|/DeltaT_k (gate 1e-10).
 
 Pseudo-transient continuation (off by default): with `dtau0` set, the momentum
 rows get the diagonal shift `V/Δτ_k` (`V = h²` in 2D, `h³` in 3D, the
@@ -824,7 +827,7 @@ function fv_newton!(s::FVNewtonSolver, U; atol::Real = 1e-12, rtol::Real = 1e-13
         t2 = time_ns()
         lin_solve!(dU, s.cache, R)
         _fv_sync(U)
-        delta_temperature = thermal ? _fv_temperature_increment(s.norms, dU) : 0.0
+        delta_temperature = thermal ? _fv_temperature_increment(s.norms, dU, thermal_scales) : 0.0
         t3 = time_ns()
         alpha = 1.0
         local mt, ct, rit, rt, equation_trial
@@ -1074,7 +1077,8 @@ Steady incompressible (Navier–)Stokes by Newton on the colocated FV residual
 host state (default rest); `to`/`linsolve` select the device (`CuArray` +
 `CUDABackendTag()` for cuDSS). Remaining keywords go to [`fv_newton!`](@ref).
 Returns `(u, v, p, U, converged, iterations, residual_history, stats, solver)`
-with host fields and the device state `U`.
+with host fields and the device state `U`. Tuple energy also returns
+`scalars=(field1, field2, ...)`; `T` remains the first scalar.
 """
 function solve_incns_fv_newton(; problem::FVSteadyProblem2D, U0 = nothing, to = Array,
                                linsolve::LinearSolveBackend = CPUBackendTag(),
@@ -1082,18 +1086,14 @@ function solve_incns_fv_newton(; problem::FVSteadyProblem2D, U0 = nothing, to = 
     s = fv_newton_solver(problem; to, linsolve, chunk)
     initial = U0 === nothing ? _fv_initial_force!(zeros(Float64, fv_nunknowns(problem)),problem) : Vector{Float64}(U0)
     if U0 === nothing && problem.energy !== nothing && _fv_has_state_temperature(problem.visc)
-        e = problem.energy
-        Tw = minimum(_fv_energy_prescribed_temperatures(e))
-        for cell in eachindex(problem.tag)
-            initial[_fv_cell_index(problem.grid,cell,4)] = problem.tag[cell] == FV_CELL_SOLID ? 0.0 : Tw - e.Tref
-        end
+        _fv_initial_temperatures!(initial, problem)
     end
     U = to(initial)
     stats = fv_newton!(s, U; newton...)
     fields = fv_fields(problem, U)
     u, v, p = fields
     if problem.energy !== nothing
-        return (; u, v, p, T=fields[4], U, converged=stats.converged,
+        return (; u, v, p, _fv_scalar_result_fields(fields)..., U, converged=stats.converged,
                 iterations=stats.iterations, residual_history=stats.history, stats, solver=s)
     end
     return (; u, v, p, U, converged = stats.converged, iterations = stats.iterations,

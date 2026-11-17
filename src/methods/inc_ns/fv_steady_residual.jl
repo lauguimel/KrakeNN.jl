@@ -153,7 +153,7 @@ type; the residual is evaluated in the promoted type, so a parameter array of
 - `immersed`: `nothing` (the original halfway walls), or a lowered
   [`FVImmersedBoundary2D`](@ref) with fixed cell tags and cut-face data.
 - `energy`: `nothing` (three fields), or lowered [`FVEnergy`](@ref) data
-  activating temperature in the first scalar slot.
+  activating one transport equation per scalar slot.
 - `flowrate`: `nothing` (prescribed forcing), or lowered mean-x-velocity
   target with one final global force unknown after any immersed multipliers.
 - `slip`: `nothing` (no-slip walls), or lowered [`FVSlipWalls`](@ref): the
@@ -540,6 +540,12 @@ end
     @inbounds R[b + _fv_velocity_slot(g.layout, 1)] = ru
     @inbounds R[b + _fv_velocity_slot(g.layout, 2)] = rv
     @inbounds R[b + _fv_pressure_slot(g.layout)] = rc
+    _fv_scalar_rows!(R, U, tag, nu, bvel, g, visc, energy, energy_source, i, j,
+                      qcut, wvel, closure, face_pair, b)
+end
+
+@inline function _fv_scalar_rows!(R, U, tag, nu, bvel, g, visc, energy, energy_source, i, j,
+                                  qcut, wvel, closure, face_pair, b)
     @inbounds for scalar in 1:_fv_nscalars(g.layout)
         slot = _fv_scalar_slot(g.layout, scalar)
         R[b + slot] = _fv_scalar_residual(energy, energy_source, U, tag, nu, bvel,
@@ -739,9 +745,10 @@ Build the host-side problem of the steady FV residual.
 - `viscosity`: an explicit viscosity model, including [`FVLawViscosity`](@ref)
   for a scalar law with prescribed cell fields. Mutually exclusive with
   `rheology`; its own `eps` supplies the shear-rate regularisation.
-- `energy`: `nothing` (default), or [`FVEnergy`](@ref) to activate the
-  temperature equation. Thermal source data belongs to that model;
-  `source` continues to prescribe the three flow equations.
+- `energy`: `nothing` (default), one [`FVEnergy`](@ref) for temperature, or
+  a nonempty tuple of `FVEnergy` models for independent transported scalars.
+  Each model carries its own scalar source; `source` continues to prescribe
+  the three flow equations.
 - `u_mean_target`: `nothing` (prescribed force, default), or a finite target
   for the arithmetic mean of x velocity over fluid cells, including pressure
   pins. Requires periodic x. The uniform x component of `source` becomes the
@@ -769,7 +776,7 @@ function fv_steady_problem(Nx::Integer, Ny::Integer; h::Real = 1 / Ny, nu = 1.0,
         throw(ArgumentError("periodic W/E sides must be paired"))
     (_fv_bc_code(bc.S) == FV_BC_PERIODIC) == (_fv_bc_code(bc.N) == FV_BC_PERIODIC) ||
         throw(ArgumentError("periodic S/N sides must be paired"))
-    layout = energy === nothing ? FVFieldLayout{0}() : FVFieldLayout{1}()
+    layout = _fv_energy_layout(energy)
     g = FVGrid2D(Nx, Ny, T(h), conv ? one(T) : zero(T),
                  _fv_bc_code(bc.E), _fv_bc_code(bc.W), _fv_bc_code(bc.N), _fv_bc_code(bc.S), layout,
                  convection === :central ? FV_CONV_CENTRAL : FV_CONV_UPWIND)
@@ -885,10 +892,10 @@ function fv_state(prob::FVSteadyProblem2D, u, v, p)
 end
 
 """
-    fv_fields(prob, U) -> (u, v, p) or (u, v, p, temperature)
+    fv_fields(prob, U) -> (u, v, p) or (u, v, p, field1, field2, ...)
 
-Unpack the cell entries into `Nx × Ny` matrices. Temperature is returned
-only when the energy model is active; synthetic scalar slots stay internal.
+Unpack the cell entries into `Nx × Ny` matrices. Active scalar fields are
+returned in model order; synthetic scalar slots stay internal.
 Any appended M3 lambda entries remain accessible in the original vector.
 """
 function fv_fields(prob::FVSteadyProblem2D, U::AbstractVector)
@@ -908,8 +915,8 @@ residuals; their source slots are storage placeholders initialized to zero.
 """
 function _fv_with_layout(p::FVSteadyProblem2D, layout::FVFieldLayout)
     p.nu isa Array || throw(ArgumentError("layout changes require a host problem"))
-    p.energy === nothing || _fv_nscalars(layout) == 1 ||
-        throw(ArgumentError("an active energy equation requires exactly one scalar slot"))
+    p.energy === nothing || _fv_nscalars(layout) == _fv_energy_count(p.energy) ||
+        throw(ArgumentError("an active energy model requires one slot per transported scalar"))
     old = p.grid
     g = FVGrid2D(old.Nx, old.Ny, old.h, old.conv, old.bcE, old.bcW, old.bcN, old.bcS, layout,
                  old.convection)

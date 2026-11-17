@@ -309,6 +309,47 @@ alone stalls on 32³ ducts with an imposed flow rate; the iteration counts and
 memory of every preconditioner are measured by
 `benchmarks/fv3d/i4_krylov_measure.jl`.
 
+## Several transported scalars
+
+KrakeNN can compute temperature and concentration together in the steady FV
+problem (in development). Pass a tuple of `FVEnergy` models to `energy`:
+each model adds a transported field, with its own diffusivity, heating,
+source, wall values and reference offset. Tuple order defines scalar order.
+For concentration, set `alpha` to its diffusivity and disable heating.
+
+`FVStateScalar(k)` lets a viscosity law read the corresponding scalar;
+`FVStateTemperature()` continues to select the first scalar. Each selector
+returns absolute values by adding that scalar's `T_ref` to its stored value.
+Interior faces use the mean of the neighbouring fluid values, while wall and
+heating evaluations use the fluid-cell value.
+
+```julia
+using KrakeNN
+D = 0.01
+law = LearnedViscosity(TinyMLP{3,4,1}(;
+    shift=(0.0, 300.0, 0.5), scale=(1.0, 10.0, 0.5)); nu_ref=0.2)
+theta = law_init(law)
+visc = FVLawViscosity(law, theta, (FVStateTemperature(), FVStateScalar(2)))
+problem = fv_steady_problem(24, 16;
+    bc=(W=:periodic, E=:periodic, S=:wall, N=:wall),
+    source=(x,y)->(0.02, 0.0, 0.0), viscosity=visc,
+    energy=(FVEnergy(alpha=0.02, sigma=0.1, bottom=300.0, top=310.0, T_ref=300.0),
+            FVEnergy(alpha=D, sigma=0, bottom=0.1, top=0.8, T_ref=0.5)))
+solution = solve_incns_fv_newton(; problem)
+u, v, p, T, c = fv_fields(problem, solution.U)
+```
+
+The Jacobian includes the dependence of every equation on every scalar read
+by the law. The law-parameter adjoint sums contributions from all transported
+equations, including through face viscosity and heating. A velocity-only
+`FVStateObs` objective can therefore differentiate through computed scalar
+fields without observing them. This computes a gradient; whether velocity
+data determine a unique law depends on the observations and the chosen model.
+Every connected fluid region needs a prescribed value for each scalar;
+immersed obstacles may provide these values through each model's `solid`.
+
+`.krk` cannot express a tuple of transported scalars or `FVStateScalar(k)`.
+
 ## Validation
 
 Test files are in `test/analytical/`; each frozen threshold carries its date and
@@ -413,6 +454,10 @@ cells; with `KRAKEN_DIE_TRUTH` it also compares them with the LBM fields. See
 
 ## Known limits
 
+- Multiple transported scalars are restricted to the steady planar problem.
+  Temperature objectives (`fv_mean_temperature`, `fv_temperature_l2`), the
+  frozen-flow energy solve, heating continuation and `fv_immersed_wall_heat`
+  still require a single transported scalar and reject multiple fields.
 - Two grids only (300x100 and 600x200). Two points do not establish a
   convergence order of the FV–LBM difference; the figures above are
   measurements, not an extrapolation.
