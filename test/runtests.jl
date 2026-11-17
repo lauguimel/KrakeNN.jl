@@ -208,6 +208,10 @@ function run_incns_testset()
         # triangle Poiseuille orders, flow rate, fixed-force secant
         include("analytical/incns_fv3d_immersed_section.jl")
         include("analytical/incns_fv3d_immersed_poiseuille.jl")
+        # 3b manufactured solution (Giesekus Psi2, N = 50/100/200 per D_h)
+        include("analytical/incns_fv3d_immersed_mms.jl")
+        # CPU/CUDA parity of the section, self-gated on CUDA.functional()
+        include("analytical/incns_fv3d_immersed_gpu.jl")
         # Wall slip laws: Navier/nonlinear/HB channel, inclined immersed channel,
         # dual Jacobian and slip-parameter adjoint
         include("analytical/incns_fv_slip_channel.jl")

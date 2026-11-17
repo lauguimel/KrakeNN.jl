@@ -8,9 +8,11 @@
 # 6.13/24 + delta h in y and z). Orders are least-squares slopes over the three
 # grids, per translation: velocity in Linf and RMS over the fluid centres;
 # flow rate in two stages (cell quadrature sum u_c A_c / A applied to the
-# analytic centre values, then to the computed ones), and the same two stages
-# with a fragment reconstruction (value at the centroid of each fluid fragment,
-# u = 0 at the wall, no ghost value). Everything runs inside one outer testset
+# analytic centre values, then to the computed ones), with the default
+# fragment reconstruction of fv_immersed_mean_velocity (value at the centroid
+# of each fluid fragment, u = 0 at the wall, no ghost value; gated) and with
+# the plain centre quadrature (method = :centre; printed, not gated, first
+# order on cut cells). Everything runs inside one outer testset
 # so that a failed order does not stop the file; plain tables and a velocity
 # error diagnostic are printed. Then the fixed-force secant to unit mean velocity.
 using KrakeNN, Test, LinearAlgebra, Printf
@@ -181,13 +183,15 @@ const _P3_RESULTS = Dict{Tuple{Int,Float64},NamedTuple}()
         far = [err[1, c...] for c in cells if _p3_vertex_distance(s.wall, (c[1] - 0.5) * h, (c[2] - 0.5) * h) > 3h]
         top = sort(cells; by = c -> -err[1, c...])[1:min(5, end)]
         area = sum(s.area)
-        qrec_e, mis = _p3_fragment_flow(s, exact[1, :, :])
-        qrec_c, _ = _p3_fragment_flow(s, u[1, :, :])
+        _, mis = _p3_fragment_flow(s, exact[1, :, :])    # clipping cross-check only
+        apoly = sqrt(3.0) * _P3_A^2 / 4
+        @test p.immersed.flow.total ≈ sum(s.area) rtol = 1e-12
         _P3_RESULTS[(N, delta)] = (;
             linf = emax, rms = sqrt(sum(abs2, [err[1, c...] for c in cells]) / length(cells)),
-            q_exact_values = abs(fv_immersed_mean_velocity(p, exact) * area - _P3_Q),
-            q_computed = abs(fv_immersed_mean_velocity(p, U) * area - _P3_Q),
-            qrec_exact_values = abs(qrec_e - _P3_Q), qrec_computed = abs(qrec_c - _P3_Q),
+            q_exact_values = abs(fv_immersed_mean_velocity(p, exact; method = :centre) * area - _P3_Q),
+            q_computed = abs(fv_immersed_mean_velocity(p, U; method = :centre) * area - _P3_Q),
+            qrec_exact_values = abs(fv_immersed_mean_velocity(p, exact) * apoly - _P3_Q),
+            qrec_computed = abs(fv_immersed_mean_velocity(p, U) * apoly - _P3_Q),
             linf_no_linear = maximum(nolin; init = 0.0), linf_far = maximum(far; init = 0.0),
             umax, R0, Rend, tol = _P3_RTOL * R0, iterations = status.iterations,
             area_mismatch = mis, nlinear = count(==(0x01), s.ghost),
@@ -224,8 +228,8 @@ const _P3_RESULTS = Dict{Tuple{Int,Float64},NamedTuple}()
         order(key) = _p3_slope(hs, [getfield(x, key) for x in r])
         @test order(:linf) >= 1.8
         @test order(:rms) >= 1.8
-        @test order(:q_exact_values) >= 1.8
-        @test order(:q_computed) >= 1.8
+        # flow rate gated on the library fragment reconstruction only; the plain
+        # centre quadrature (q_exact_values, q_computed) is printed, not gated
         @test order(:qrec_exact_values) >= 1.8
         @test order(:qrec_computed) >= 1.8
     end

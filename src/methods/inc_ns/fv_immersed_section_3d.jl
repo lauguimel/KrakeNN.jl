@@ -48,12 +48,16 @@ Extruded immersed polygon section of a 3D duct (periodic x axis, cross-section
 - `h`: section spacing; `tag` (`Ny × Nz`), `area` (`Ny × Nz`, fluid area of
   each cell, absolute): host copies of the section, for lowering and for
   [`fv_immersed_mean_velocity`](@ref).
+- `flow`: host table of the fragment flow-rate reconstruction used by
+  [`fv_immersed_mean_velocity`](@ref): one entry per section cell with a fluid
+  fragment, `(A, j, k, w)` = fragment area, reference fluid cell and weight,
+  and `total`, the fluid area of the section.
 - `mass`: `nothing`, or the lowered `FVImmersedMass` (faces packed as
   `(d, i, j, k)` columns over every x slab).
 
 The wall velocity is zero.
 """
-struct FVImmersedSection3D{Q<:AbstractArray,G<:AbstractArray,P<:AbstractArray,H,TG,AR,M}
+struct FVImmersedSection3D{Q<:AbstractArray,G<:AbstractArray,P<:AbstractArray,H,TG,AR,F,M}
     qcut::Q
     ghost::G
     face_pair::P
@@ -61,6 +65,7 @@ struct FVImmersedSection3D{Q<:AbstractArray,G<:AbstractArray,P<:AbstractArray,H,
     h::H
     tag::TG
     area::AR
+    flow::F
     mass::M
 end
 
@@ -71,7 +76,102 @@ const _FVImmersedLawProblem3D = FVSteadyProblem3D{<:FVGrid3D,<:Any,<:Any,<:Any,<
 
 _fv3_adapt_section(to, s::FVImmersedSection3D) =
     FVImmersedSection3D(to(s.qcut), to(s.ghost), to(s.face_pair), s.closure, s.h, s.tag, s.area,
-                        _fv_adapt_mass(to, s.mass))
+                        s.flow, _fv_adapt_mass(to, s.mass))
+
+# ------------------------------------------------------------ fragment table
+# Inward distance to the nearest side of the counter-clockwise convex polygon
+# w (positive inside).
+function _fv3_wall_distance(w::FVConvexPolygonWall, x, y)
+    n = length(w.x)
+    d = Inf
+    for k in 1:n
+        l = k == n ? 1 : k + 1
+        dx, dy = w.x[l] - w.x[k], w.y[l] - w.y[k]
+        d = min(d, (dx * (y - w.y[k]) - dy * (x - w.x[k])) / hypot(dx, dy))
+    end
+    return d
+end
+
+# Area and centroid of the part of the square [x0, x0+h] x [y0, y0+h] inside
+# w (Sutherland-Hodgman clipping by each side half-plane).
+function _fv3_fragment(w::FVConvexPolygonWall, x0, y0, h)
+    P = [(x0, y0), (x0 + h, y0), (x0 + h, y0 + h), (x0, y0 + h)]
+    n = length(w.x)
+    for k in 1:n
+        isempty(P) && break
+        l = k == n ? 1 : k + 1
+        ax, ay, dx, dy = w.x[k], w.y[k], w.x[l] - w.x[k], w.y[l] - w.y[k]
+        out = NTuple{2,Float64}[]
+        for m in eachindex(P)
+            a, b = P[m], P[m == length(P) ? 1 : m + 1]
+            fa = dx * (a[2] - ay) - dy * (a[1] - ax)
+            fb = dx * (b[2] - ay) - dy * (b[1] - ax)
+            fa >= 0 && push!(out, a)
+            if (fa >= 0) != (fb >= 0)
+                t = fa / (fa - fb)
+                push!(out, (a[1] + t * (b[1] - a[1]), a[2] + t * (b[2] - a[2])))
+            end
+        end
+        P = out
+    end
+    length(P) < 3 && return 0.0, 0.0, 0.0
+    A = 0.0
+    cx = 0.0
+    cy = 0.0
+    for m in eachindex(P)
+        a, b = P[m], P[m == length(P) ? 1 : m + 1]
+        c = a[1] * b[2] - b[1] * a[2]
+        A += c
+        cx += (a[1] + b[1]) * c
+        cy += (a[2] + b[2]) * c
+    end
+    A /= 2
+    A > 0 || return 0.0, 0.0, 0.0
+    return A, cx / (6A), cy / (6A)
+end
+
+# Fragment flow-rate table of a polygon section: for every section cell with
+# a fluid fragment, (A, j, k, w) such that the fragment integral of u is
+# A w u[j, k]. Uncut fluid cells: their own centre value (w = 1). Elsewhere
+# u(x_f) = u_r d(x_f) / d(x_r), x_f the fragment centroid, d the distance to
+# the wall and r the fluid centre of the 3 x 3 block farthest from the wall
+# (u ~ tau d near a straight wall and u = 0 on it; no ghost value). Fragments
+# without a fluid centre nearby (only in a polygon tip) contribute u = 0 but
+# keep their area in `total`, the fluid area of the section.
+function _fv3_fragment_table(s::FVPolygonSection2D)
+    w, h = s.wall, Float64(_fv_ib_primal(s.h))
+    _, Ny, Nz = size(s.qcut)
+    total = 0.0
+    A = Float64[]
+    J = Int[]
+    K = Int[]
+    W = Float64[]
+    for k in 1:Nz, j in 1:Ny
+        Af, xf, yf = _fv3_fragment(w, (j - 1) * h, (k - 1) * h, h)
+        Af > 0 || continue
+        total += Af
+        if s.tag[j, k] != FV_CELL_SOLID && all(e -> iszero(_fv_ib_primal(s.qcut[e, j, k])), 1:4)
+            push!(A, Af); push!(J, j); push!(K, k); push!(W, 1.0)
+            continue
+        end
+        best = 0.0
+        jr = 0
+        kr = 0
+        for kk in max(1, k - 1):min(Nz, k + 1), jj in max(1, j - 1):min(Ny, j + 1)
+            s.tag[jj, kk] == FV_CELL_SOLID && continue
+            d = _fv3_wall_distance(w, (jj - 0.5) * h, (kk - 0.5) * h)
+            if d > best
+                best = d
+                jr = jj
+                kr = kk
+            end
+        end
+        best > 0 || continue
+        push!(A, Af); push!(J, jr); push!(K, kr)
+        push!(W, max(_fv3_wall_distance(w, xf, yf), 0.0) / best)
+    end
+    return (; A, j = J, k = K, w = W, total)
+end
 
 """
     fv_immersed_section_3d(section::FVPolygonSection2D; mass = :M3, pressure = :linear)
@@ -114,7 +214,7 @@ function fv_immersed_section_3d(s::FVPolygonSection2D; mass = :M3, pressure = :l
         end
     end
     return FVImmersedSection3D(copy(s.qcut), copy(s.ghost), zeros(Int32, 4, Ny, Nz), closure, s.h,
-                               copy(s.tag), copy(s.area), nothing)
+                               copy(s.tag), copy(s.area), _fv3_fragment_table(s), nothing)
 end
 
 # 4-connected components of the solid (solid = true) or fluid cells of a
@@ -148,7 +248,7 @@ end
 # slab, affine pair rows with the per-link closure coefficients.
 function _fv3_lower_section(s::FVImmersedSection3D, g::FVGrid3D)
     s.closure.mass == 0x03 || return FVImmersedSection3D(s.qcut, s.ghost, zeros(Int32, size(s.qcut)),
-                                                          s.closure, s.h, s.tag, s.area, nothing)
+                                                          s.closure, s.h, s.tag, s.area, s.flow, nothing)
     Nx, Ny, Nz = g.Nx, g.Ny, g.Nz
     bodies = _fv3_section_components(s.tag, true)
     regions = _fv3_section_components(s.tag, false)
@@ -208,7 +308,7 @@ function _fv3_lower_section(s::FVImmersedSection3D, g::FVGrid3D)
     m = FVImmersedMass(pairmap, Int32[p[1] for p in pairs], Int32[p[2] for p in pairs],
                        zeros(T, np), A, zeros(T, np), fill(false, np),
                        faceptr, packed, rowptr, rowcol, rowval)
-    return FVImmersedSection3D(s.qcut, s.ghost, pairmap, s.closure, s.h, s.tag, s.area, m)
+    return FVImmersedSection3D(s.qcut, s.ghost, pairmap, s.closure, s.h, s.tag, s.area, s.flow, m)
 end
 
 # Builder branch of fv_steady_problem(Nx, Ny, Nz; immersed = ...).
@@ -574,30 +674,49 @@ end
 
 # ------------------------------------------------------------------ flow rate
 """
-    fv_immersed_mean_velocity(prob, U) -> Real
-    fv_immersed_mean_velocity(prob, u::AbstractArray{<:Any,3}) -> Real
+    fv_immersed_mean_velocity(prob, U; method = :fragment) -> Real
+    fv_immersed_mean_velocity(prob, u::AbstractArray{<:Any,3}; method = :fragment) -> Real
 
-Mean axial velocity of an immersed-section duct by the cell quadrature
-`sum_{fluid centres} u_c A_c / A`: `A_c` is the fluid area of the section
-cell, `A` the total fluid area of the section (the polygon area), averaged
-over the x slabs. `U` is a state vector of `prob`; `u` an `Nx × Ny × Nz`
-array of axial values at cell centres (e.g. an analytic field). Host
-computation. The flow rate is `A` times this value.
+Mean axial velocity of an immersed-section duct, averaged over the x slabs.
+`U` is a state vector of `prob`; `u` an `Nx × Ny × Nz` array of axial values
+at cell centres (e.g. an analytic field). Host computation; the flow rate is
+the polygon area times this value.
+
+- `method = :fragment` (default): `sum_f A_f u(x_f) / sum_f A_f` over the
+  fluid fragments of the section cells (square clipped by the polygon, area
+  `A_f`, centroid `x_f`). Uncut fluid cells use their centre value; elsewhere
+  `u(x_f) = u_r d(x_f) / d(x_r)`, `d` the distance to the wall and `r` the
+  fluid centre of the 3 × 3 block farthest from the wall, so `u = 0` on the
+  wall and no ghost value enters.
+- `method = :centre`: the plain cell quadrature `sum_{fluid centres} u_c A_c / A`
+  (`A_c` the fluid area of the section cell, `A` the total fluid area); first
+  order on cut cells.
 """
-function fv_immersed_mean_velocity(prob::_FVImmersedProblem3D, u::AbstractArray{<:Any,3})
+function fv_immersed_mean_velocity(prob::_FVImmersedProblem3D, u::AbstractArray{<:Any,3};
+                                   method::Symbol = :fragment)
     g = prob.grid
     size(u) == (g.Nx, g.Ny, g.Nz) || throw(DimensionMismatch("u must be $(g.Nx) × $(g.Ny) × $(g.Nz)"))
+    uh = Array(u)
+    if method === :fragment
+        f = prob.immersed.flow
+        total = zero(eltype(uh)) * zero(eltype(f.A))
+        for l in eachindex(f.A), i in 1:g.Nx
+            total += f.A[l] * f.w[l] * uh[i, f.j[l], f.k[l]]
+        end
+        return total / (g.Nx * f.total)
+    end
+    method === :centre || throw(ArgumentError("method must be :fragment or :centre"))
     tag = Array(prob.tag)
     area = prob.immersed.area
-    total = zero(eltype(u)) * zero(eltype(area))
+    total = zero(eltype(uh)) * zero(eltype(area))
     for k in 1:g.Nz, j in 1:g.Ny, i in 1:g.Nx
         tag[i, j, k] == FV_CELL_SOLID && continue
-        total += u[i, j, k] * area[j, k]
+        total += uh[i, j, k] * area[j, k]
     end
     return total / (g.Nx * sum(area))
 end
-fv_immersed_mean_velocity(prob::_FVImmersedProblem3D, U::AbstractVector) =
-    fv_immersed_mean_velocity(prob, fv_fields(prob, U)[1])
+fv_immersed_mean_velocity(prob::_FVImmersedProblem3D, U::AbstractVector; method::Symbol = :fragment) =
+    fv_immersed_mean_velocity(prob, fv_fields(prob, U)[1]; method)
 
 """
     fv_force_secant(mean_velocity, F0, F1; target = 1.0, tol = 1e-8, maxit = 20)
