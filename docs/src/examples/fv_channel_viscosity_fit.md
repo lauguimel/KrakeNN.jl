@@ -9,8 +9,9 @@ The whole fit runs on a CPU.
 
 Left: the velocity across the channel (points: the measurement with its noise level,
 dashed: the hidden law, dotted: the start, solid: the fitted network). Right: the
-viscosity against shear rate. The shaded band is the range of
-shear rates present in the flow: the law is learned there, and only there.
+viscosity against shear rate. The shaded band is the range of shear rates present in
+the flow. The fitted profile passes through the points, but the law is recovered only
+in the upper part of the band; the last section explains why.
 
 ## The case
 
@@ -24,8 +25,9 @@ shear rates present in the flow: the law is learned there, and only there.
   a function of the shear rate. Its output is an exponential, so the viscosity stays
   positive.
 - Start: a Newtonian law with twice the true low-shear viscosity.
-- Result: misfit TODO, law error over the band TODO, number of
-  iterations TODO.
+- Result: after 300 iterations (the cap), the misfit per point is 1.6, close to the
+  noise level. The fitted viscosity is within 20 % of the hidden law for shear rates
+  between about 1.5 and 28, and up to five times too high below 1.
 
 ## How the fit works
 
@@ -72,5 +74,13 @@ from Julia.
 
 - The measurement is synthetic and made with the same solver and grid as the fit. It
   shows how the method works, not how it behaves on a real experiment.
-- The law is constrained only over the shear rates the flow contains. Outside the
-  shaded band, the network is free and its curve means nothing.
+- The data fix the law only where the viscosity changes the measured velocity. Low
+  shear rates occur near the centre line, where the stress goes to zero: there the
+  viscosity barely changes the profile, and a change hides inside the 1 % noise. The
+  network is then free, which is why it drifts at the low end of the band. More points
+  near the centre, less noise, or a second run with a weaker drive (which moves the low
+  shear rates out to the walls) would constrain that end.
+- Outside the shaded band the network is not constrained at all and its curve means
+  nothing.
+- The script checks the adjoint gradient against finite differences before the fit;
+  in this run the two agree to about one part in a billion.
