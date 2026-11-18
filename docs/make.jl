@@ -165,23 +165,18 @@ makedocs(;
         ],
         "Examples" => [
             # Two groups only: the top menu renders one level of grouping.
-            "Classical flows" => [
-                "Poiseuille (2D)" => "examples/01_poiseuille_2d.md",
-                "Couette (2D)" => "examples/02_couette_2d.md",
-                "Taylor–Green (2D)" => "examples/03_taylor_green_2d.md",
-                "Lid-driven cavity (2D & 3D)" => "examples/04_cavity_2d.md",
-                "Lid-driven cavity from a .krk file" => "users/tutorials/cartesian-cavity.md",
-                "Cylinder (2D)" => "examples/06_cylinder_2d.md",
-                "Hagen–Poiseuille" => "examples/09_hagen_poiseuille.md",
-                "Heat conduction" => "examples/07_heat_conduction.md",
-                "Rayleigh–Bénard" => "examples/08_rayleigh_benard.md",
-                "Natural convection in a cavity" => "users/tutorials/thermal-natural-convection.md",
-                "Viscoelastic cylinder" => "users/tutorials/viscoelastic-cylinder.md",
-                "Sphere drag 3D (STL)" => "users/tutorials/sphere-drag-3d.md",
-                "Configuration (.krk)" => "examples/10_krk_config.md",
-            ],
-            "Neural-network-enhanced flows" => [
+            "Fit and gradient examples" => [
                 "Viscosity law from PIV (3D duct)" => "examples/nn_piv_viscosity_3d.md",
+                "Gradient of a viscosity law" => "examples/viscosity_law_gradient.md",
+                "Sensitivity to a shape" => "examples/shape_sensitivity.md",
+            ],
+            "Classical flows" => [
+                "Poiseuille channel" => "examples/01_poiseuille_2d.md",
+                "Lid-driven cavity" => "examples/04_cavity_2d.md",
+                "Flow past a cylinder" => "examples/06_cylinder_2d.md",
+                "Rayleigh–Bénard convection" => "examples/08_rayleigh_benard.md",
+                "Viscoelastic cylinder" => "users/tutorials/viscoelastic-cylinder.md",
+                "Sphere from an STL file (3D)" => "users/tutorials/sphere-drag-3d.md",
             ],
         ],
         "Methods" => [
@@ -207,26 +202,12 @@ makedocs(;
             ],
         ],
         "Validation" => [
-            "Validation matrix" => "users/benchmarks/validation-matrix.md",
-            "Lattice Boltzmann" => [
-                "Cartesian cavity" => "users/benchmarks/cartesian-cavity.md",
-                "Thermal natural convection" => "users/benchmarks/thermal-natural-convection.md",
-                "Generalised Newtonian natural convection" => "users/benchmarks/gnf-natural-convection.md",
-                "Generalised-Newtonian channel (3D)" => "users/benchmarks/gnf3d-channel-convergence.md",
-                "Sphere drag 3D" => "users/benchmarks/sphere-drag-3d.md",
-                "Viscoelastic cylinder (Oldroyd-B)" => "users/benchmarks/viscoelastic-cylinder.md",
-                "Viscoelastic constitutive models" => "users/benchmarks/ve-constitutive-models.md",
-                "Electroconvection (EHD)" => "users/benchmarks/electroconvection.md",
-                "Accuracy" => "benchmarks/accuracy.md",
-            ],
-            "Finite volumes" => [
-                "Viscoelastic Poiseuille (FVFD 3D)" => "users/benchmarks/ve3d-poiseuille-convergence.md",
-            ],
-            "Gradients" => [
-                "Steady shape sensitivity (AD)" => "users/benchmarks/ad-shape-sensitivity.md",
-                "Steady shape sensitivity — viscoelastic (AD)" => "users/benchmarks/ad-shape-sensitivity-viscoelastic.md",
-                "GNF adjoint gradient" => "users/benchmarks/gnf-adjoint-gradient.md",
-            ],
+            # One page per solver family; the per-case pages are reached from
+            # these pages and kept through VITEPRESS_KEEP_HIDDEN.
+            "Overview" => "users/benchmarks/validation-matrix.md",
+            "Lattice Boltzmann" => "users/benchmarks/lbm.md",
+            "Finite volumes" => "users/benchmarks/fv.md",
+            "Gradients" => "users/benchmarks/gradients.md",
             "Execution and performance" => [
                 "GPU certification" => "users/benchmarks/gpu-certification.md",
                 "Performance" => "benchmarks/performance.md",
@@ -292,6 +273,30 @@ makedocs(;
 # pages link to, so Vitepress dead-link checks stay useful.
 const VITEPRESS_KEEP_HIDDEN = Set{String}([
     "benchmarks/mlups_cpu_gpu.md",
+    # Validation cases: out of the sidebar, linked from the Validation pages.
+    "benchmarks/accuracy.md",
+    "examples/02_couette_2d.md",
+    "examples/03_taylor_green_2d.md",
+    "examples/07_heat_conduction.md",
+    "examples/09_hagen_poiseuille.md",
+    "users/benchmarks/ad-shape-sensitivity.md",
+    "users/benchmarks/ad-shape-sensitivity-viscoelastic.md",
+    "users/benchmarks/cartesian-cavity.md",
+    "users/benchmarks/cylinder-2d.md",
+    "users/benchmarks/electroconvection.md",
+    "users/benchmarks/gnf-adjoint-gradient.md",
+    "users/benchmarks/gnf-natural-convection.md",
+    "users/benchmarks/gnf3d-channel-convergence.md",
+    "users/benchmarks/sphere-drag-3d.md",
+    "users/benchmarks/thermal-natural-convection.md",
+    "users/benchmarks/ve-constitutive-models.md",
+    "users/benchmarks/ve3d-poiseuille-convergence.md",
+    "users/benchmarks/viscoelastic-cylinder.md",
+    # Old addresses: the .krk configuration page and the two dissolved
+    # tutorials (now one-line pages pointing to their new place).
+    "examples/10_krk_config.md",
+    "users/tutorials/cartesian-cavity.md",
+    "users/tutorials/thermal-natural-convection.md",
 ])
 
 function generated_sidebar_pages(config_path::AbstractString)

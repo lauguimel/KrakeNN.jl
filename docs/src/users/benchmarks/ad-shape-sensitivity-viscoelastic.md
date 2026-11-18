@@ -1,123 +1,95 @@
 # Steady Shape Sensitivity — Viscoelastic (AD)
 
-KrakeNN can compute a cheap steady shape sensitivity of the polymeric drag on a
-confined Oldroyd-B cylinder, `d(Cd_polymer)/dR`, with respect to the cylinder
-radius. This extends the validated CPU Float64 AD track (cylinder drag `dCd/dR`
-and thermal Nusselt `dNu/dL`, documented on the
-[Steady Shape Sensitivity (AD)](ad-shape-sensitivity.md) page) to the coupled
-viscoelastic solver. The public entry point is the same
-`steady_shape_sensitivity`; the new validated pair is
-`qoi=:polymer_drag, wrt=:radius`. The `.krk` surface is the same
-`Sensitivity { ... }` block with `qoi = polymer_drag`.
+This page checks the derivative of the polymer drag on a confined Oldroyd-B cylinder
+with respect to its radius, `d(Cd_polymer)/dR`. It extends the Newtonian
+[shape sensitivity](ad-shape-sensitivity.md); how to call it is on
+[Drag and heat-transfer sensitivity to a shape](../../examples/shape_sensitivity.md)
+(same function, `qoi=:polymer_drag`).
 
-The result is a derivative of KrakeNN's own discrete log-conformation operator at
-a residual-converged steady state, not a transient tape. The forward solve first
-converges the coupled fixed point on the stacked state `w = (f, psi)`, where `f`
-is the D2Q9 flow distribution and `psi` is the log-conformation tensor,
+**Reference**: central finite difference of KrakeNN's own converged forward solve, with
+the geometry rebuilt at `R ± h` and the cut-link topology checked unchanged.
 
-```text
-w* = G(w*, R)
-```
+**Setup**:
 
-and the adjoint then solves the open-BC system
+- D2Q9 flow coupled to a log-conformation polymer stress, 32×32 nodes, R = 8.130.
+- Wi = 0.5, β = 0.5, velocity inlet, pressure outlet.
+- CPU Float64 only, Enzyme for the reverse products.
+- Forward converged to `fwd_tol = 1e-13`.
 
-```text
-(I - dG/dw)^T lambda = dJ/dw
-```
+| Check | Quantity | Agreement | Target |
+|---|---|---|---|
+| Confined cylinder | d(Cd_polymer)/dR vs central FD | 0.63 % | < 1 % |
+| Same, forward at 1e-11 | d(Cd_polymer)/dR vs central FD | 53.3 % | (shows the tolerance trap) |
 
-with one-step reverse-mode vector-Jacobian products. Each VJP re-linearises the
-same single coupled `(f, psi)` step at `w*`, so memory is O(1) in the number of
-forward steps: there is no unrolled trajectory and no tape of the transient
-history. The polymeric drag QoI `J = Fx_polymer` is differentiated wrt the `psi`
-block, since the polymer stress `tau_p = (nu_p/Wi)(C - I)` is recovered from the
-log-conformation field at the cut points.
+**Verdict**: the adjoint derivative agrees with finite differences to 0.63 % when the
+forward is converged to 1e-13. The net derivative is a near cancellation of two large
+terms, so a looser forward tolerance spoils the finite-difference reference. Validated
+for Wi ≤ 1 and β ≥ 0.5.
 
-## Shape Chain
+::: details How this is tested
 
-The radius enters through both the FVFD cut-cell geometry and the LBM cut links,
+**What is differentiated.** A derivative of KrakeNN's own discrete log-conformation
+operator at a residual-converged steady state, not a transient tape. The forward
+converges the coupled fixed point on `w = (f, psi)` (D2Q9 distribution and
+log-conformation tensor), `w* = G(w*, R)`; the adjoint solves the open-boundary system
+`(I - dG/dw)^T λ = dJ/dw` with one-step reverse-mode vector-Jacobian products (VJP),
+each re-linearising the coupled step at `w*` (memory independent of the number of
+forward steps). The quantity `J = Fx_polymer` is differentiated with respect to the
+`psi` block, since `tau_p = (nu_p/Wi)(C - I)` is recovered from the log-conformation at
+the cut points.
 
-```text
-R -> { geom(R), q_wall(R) } -> { G, J }
-```
+**Shape chain.** `R -> { geom(R), q_wall(R) } -> { G, J }`, with `is_solid` fixed inside
+one smooth cut-set interval: `dJ/dR = (∂J/∂R)|geom + λ^T (dG/dR)`. The explicit term is
+the only finite difference in the gradient (central difference of the quantity over the
+geometry at frozen `w*`). The state-response term contracts `λ` with the analytic
+`dG/dR`, built from `d(geom)/dR` and `dq_wall/dR` through one forward JVP of the coupled
+step. `dG/dR` must be exact because the net derivative is a catastrophic cancellation; a
+finite-differenced `dG/dR` would inject truncation noise.
 
-with the Boolean `is_solid` mask held fixed inside one smooth cut-set interval.
-The gradient is assembled as the explicit geometry partial plus the implicit
-state response,
+**CPU differentiable path.** The AD steps in `src/ad/ad_ve_*.jl` are unfused plain-Julia
+copies of the production viscoelastic coupled step: pull-stream plus interpolated
+bounce-back cut links plus TRT-Guo collision for `f`; the embedded finite-volume
+log-conformation advection, constitutive substeps and polymer-force divergence for
+`psi`; the west-velocity / east-pressure Zou–He rebuild. A permanent anti-drift check
+compares the inline polymer drag with `compute_polymeric_drag_2d` on the same
+`(tau, q_wall)` to machine zero. Enzyme is a weak dependency; `using Enzyme` activates
+`ext/KrakeNNADExt.jl` (`dJ/dw`, coupled `dG^T v`, the `dG/dR` forward JVP).
 
-```text
-dJ/dR = (partial J / partial R)|geom  +  lambda^T . (dG/dR)
-```
+**Ladder.**
 
-The explicit term is the only finite difference in the production gradient: a
-central difference of the QoI over the geometry (cut points and embedded `g`) at
-a frozen state `w*`. The state-response term is finite-difference-free — it
-contracts the adjoint `lambda` with the analytic `dG/dR`, built from the analytic
-field derivatives `d(geom)/dR` and `dq_wall/dR` through a single forward-JVP of
-the coupled step. The analytic `dG/dR` must be exact because the net derivative
-is a catastrophic cancellation (see Validation): a finite-differenced `dG/dR`
-would inject truncation noise into the cancelling terms.
+| Rung | Check | Gate |
+|---|---|---|
+| C0 | one-step coupled VJP on the stacked `(f, psi)` state | Enzyme VJP matches the discrete step |
+| C1 | steady fixed-point adjoint on the coupled map | adjoint solve and finite-difference derivative agree |
+| C2 | per-channel `λ^T (dG/dR)` against frozen-solid finite difference | analytic geometry seed validated through the operator |
+| C3 | confined-cylinder `d(Cd_polymer)/dR` | central FD agreement `0.63%` |
 
-## CPU AD, GPU Production
+The 0.63 % was re-measured after the TRT Guo forcing fix (0.42 % before). The tight
+`fwd_tol=1e-13` is the default in `ad_ve_forward_solve` and in the API. A finite-volume
+tool can give a polymer drag value but cannot differentiate KrakeNN's cut-link operator
+with respect to `R`, so the reference is KrakeNN's own forward solve.
 
-The differentiated path is deliberately CPU Float64 and separate from the GPU
-production forward. The AD steps in `src/ad/ad_ve_*.jl` are unfused, plain-Julia
-mirrors of the production M8 viscoelastic coupled step: pull-stream plus LI-BB
-cut links plus TRT-Guo collide for `f`, the embedded FVFD log-conformation
-advection / constitutive substeps / polymer-force divergence for `psi`, and the
-fused west-velocity / east-pressure Zou-He rebuild. These mirrors are kept bit-
-exact to the production operator per step, guarded by a permanent anti-drift
-check that compares the inline polymeric-drag QoI against the production
-`compute_polymeric_drag_2d` on the same `(tau, q_wall)` to machine zero.
-
-Enzyme is a weak dependency: `using KrakeNN` loads the core AD stubs without
-Enzyme, and `using Enzyme` activates `ext/KrakeNNADExt.jl`, which supplies the
-reverse passes (`dJ/dw`, the coupled `dG^T . v`, and the `dG/dR` forward-JVP).
-Calling the sensitivity API without loading Enzyme raises a clear error.
-
-## Julia Example
+**Julia and `.krk`:**
 
 ```julia
 using KrakeNN
 using Enzyme
 
 result = steady_shape_sensitivity(;
-    qoi=:polymer_drag,
-    wrt=:radius,
-    Nx=32,
-    Ny=32,
-    radius=8.130,
-    cx=16.350,
-    cy=15.650,
-    Wi=0.5,
-    beta=0.5,
-    nu_p=0.02,
-    nu_s=0.08,
-    Fx_body=2e-4,
-    fwd_tol=1e-13,
-    bc=:open,
-    fd_check=false,
+    qoi=:polymer_drag, wrt=:radius,
+    Nx=32, Ny=32, radius=8.130, cx=16.350, cy=15.650,
+    Wi=0.5, beta=0.5, nu_p=0.02, nu_s=0.08, Fx_body=2e-4,
+    fwd_tol=1e-13, bc=:open, fd_check=false,
 )
-
 result.gradient        # d(Cd_polymer)/dR
-result.qoi_value       # Cd_polymer at the converged state
-result.value           # alias of the Cd_polymer value
 result.terms           # explicit geometry + implicit state-response pieces
-result.terms.bc        # :open
 result.solver.gauge    # :ungauged for the open cylinder
-result.fd_check.relerr # populated only when fd_check=true
 ```
 
 `Wi` sets the relaxation time (`lambda = Wi`); the polymer stress prefactor is
-`nu_p/Wi`. The solvent viscosity `nu_s` sets the TRT relaxation rates and
-`Fx_body` is the frozen driving body force (used as the inlet mean by default).
-The forward reconverges to `fwd_tol=1e-13`; do not loosen this floor (see
-Validation).
-
-## .krk Example
-
-`examples/sensitivity_cylinder_polymer.krk` issues the same request
-declaratively. The `qoi=polymer_drag` dispatch requires `Module viscoelastic`,
-D2Q9, and an `oldroyd_b` rheology block:
+`nu_p/Wi`; `nu_s` sets the TRT rates; `Fx_body` is the frozen driving force (inlet mean
+by default). `examples/sensitivity_cylinder_polymer.krk` (needs `Module viscoelastic`,
+D2Q9 and an `oldroyd_b` rheology block):
 
 ```krk
 Simulation sensitivity_cylinder_polymer D2Q9
@@ -146,63 +118,19 @@ Run 60000 steps
 Sensitivity { qoi = polymer_drag, wrt = radius }
 ```
 
-Running this file through `run_simulation` dispatches to the same AD API:
+Run with `run_simulation("examples/sensitivity_cylinder_polymer.krk")` after
+`using Enzyme`.
 
-```julia
-using KrakeNN
-using Enzyme
+**Caveats.**
 
-result = run_simulation("examples/sensitivity_cylinder_polymer.krk")
-result.gradient
-```
+- CPU Float64 only; forward simulations use the GPU production path.
+- Validated pair `qoi=:polymer_drag, wrt=:radius`; any other pair throws `ArgumentError`.
+- The forward must reach `fwd_tol=1e-13`; a looser floor silently spoils the
+  finite-difference check (53.3 % at `1e-11`) even when the adjoint is correct.
+- Smooth-piece derivative: avoid radii where a cut link or cut cell enters or leaves the
+  mask when comparing with finite differences.
+- The open inlet/outlet pins the `rho = 1` mass mode, so the adjoint is solved ungauged
+  (`solver.gauge == :ungauged`); the mass-gauged path is for closed or periodic cases.
+- Validated envelope `Wi ≤ 1`, `β ≥ 0.5`.
 
-## Validation
-
-The standalone adjoint `dJ/dR` matches a central finite difference of the
-converged forward to **0.63%** (under the 1% target; re-measured on 2026-10-12 after
-the TRT Guo forcing fix; it was 0.42% before). The finite-difference
-reference rebuilds the matched geometry at `R ± h`, reconverges each forward
-tightly, and central-differences the inline polymeric drag at the perturbed
-converged states; it also asserts the cut-link topology (cut count and solid
-count) is unchanged across `±h`.
-
-| Rung | Check | Gate |
-|---|---|---|
-| C0 | one-step coupled VJP on the stacked `(f, psi)` state | Enzyme VJP matches the discrete step |
-| C1 | steady fixed-point adjoint on the coupled VE map | adjoint solve and finite-difference derivative agree |
-| C2 | per-channel `lambda^T (dG/dR)` against frozen-solid finite difference | analytic geometry seed validated through the operator |
-| C3 | confined-cylinder `d(Cd_polymer)/dR` | central finite difference agreement to `0.63%` |
-
-The single most important practical caveat is the forward tolerance. The net
-`d(Cd_polymer)/dR` is a **catastrophic cancellation** between the
-explicit geometry partial and the implicit state response. The forward must
-reconverge to `fwd_tol=1e-13`; a looser `1e-11` patience floor poisons the
-finite-difference reference, blowing the agreement out to **53.3%**. The tight
-floor is therefore the default in `ad_ve_forward_solve` and in the API.
-
-The validated envelope is `Wi <= 1` and `beta >= 0.5`. As with the Newtonian
-cut-link derivative, the reference for differentiating this discrete operator is
-a central finite difference of KrakeNN's own residual-converged forward solve, not
-an external code: a finite-volume tool can produce a polymeric drag value but
-cannot differentiate KrakeNN's LBM/FVFD cut-link operator with respect to `R`.
-
-## Caveats
-
-- Only CPU Float64 is supported on the AD path. The GPU production path remains
-  the path for forward simulations; this is the separate differentiable path,
-  kept bit-exact per step and guarded by the anti-drift check.
-- The validated pair is `qoi=:polymer_drag, wrt=:radius`. Any other pair throws
-  `ArgumentError`.
-- `using Enzyme` is required before calling the API.
-- The forward must reach `fwd_tol=1e-13`. A looser floor silently poisons the
-  finite-difference cross-check (53.3% at `1e-11`) even when the adjoint itself
-  is correct.
-- The derivative is a smooth-piece cut-link / cut-cell derivative; avoid radius
-  values where a cut link or cut cell enters or leaves the mask when comparing to
-  finite differences.
-- The cylinder uses an open inlet/outlet boundary condition (west velocity
-  inlet, east pressure outlet). The open BC pins the `rho = 1` mass mode, so the
-  adjoint is solved ungauged (`solver.gauge == :ungauged`); the mass-gauged path
-  is reserved for the closed / periodic boundary conditions.
-- The validated envelope is `Wi <= 1`, `beta >= 0.5`. Higher `Wi` or lower
-  `beta` is outside the validated range.
+:::
