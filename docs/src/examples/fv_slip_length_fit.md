@@ -27,7 +27,8 @@ fit and the hidden value.
 - Unknown: the slip length, one number, fitted through its logarithm so that it stays
   positive.
 - Start: 0.005 channel heights, almost no slip.
-- Result: TODO (filled from the run).
+- Result: after 11 iterations the fitted slip length is 0.0797 channel heights, 0.4 %
+  from the hidden value, with a misfit per point of 2.0.
 
 ## How the fit works
 

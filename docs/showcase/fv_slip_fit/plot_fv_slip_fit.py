@@ -118,7 +118,7 @@ def main():
     ax1.set_xlim(0, 1.6 * umax)
     ax1.set_title(tex("Velocity across the channel"))
     grid(ax1)
-    legend(ax1, loc="center right", fontsize=10).set_zorder(10)
+    legend(ax1, loc="lower right", fontsize=10).set_zorder(10)
 
     # ---- misfit against slip length
     ax2.plot(scan["ell"], scan["misfit_per_obs"], "-", color=LIGHT, lw=1.6, label="misfit per point")

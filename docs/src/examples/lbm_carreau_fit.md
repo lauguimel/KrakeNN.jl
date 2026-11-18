@@ -27,7 +27,10 @@ three flows.
 - Unknowns: the high-shear viscosity, the time constant and the power index of the
   law, three numbers.
 - Start: each number 30 to 50 % away from its hidden value.
-- Result: TODO (filled from the run).
+- Result: after 21 iterations the misfit per value is 0.97, at the noise level. Over
+  the shear rates of the flows, the fitted viscosity is within 0.5 % of the hidden
+  law. The time constant and the power index are within about 1 %; the high-shear
+  viscosity is 50 % off (see below).
 
 ## How the fit works
 
@@ -72,6 +75,9 @@ driven from Julia.
   shows how the method works, not how it behaves on a real experiment.
 - The law is fixed only where the flows have shear rates: outside the shaded band
   the curve follows from the Carreau formula, not from the data.
+- The high-shear viscosity only matters at shear rates far above those of the three
+  flows, so the data barely constrain it: it comes out 50 % off while the curve over
+  the band is right. A stronger force would be needed to fix it.
 - The viscosity at rest is not fitted: it sets the relaxation time of the lattice
   Boltzmann solver and is taken as known.
 - Only flows periodic along the channel and driven by a body force are covered, in

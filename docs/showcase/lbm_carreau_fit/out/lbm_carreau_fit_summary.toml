@@ -1,0 +1,67 @@
+julia = "1.12.5"
+threads = 4
+
+[band]
+gamma_star_hi = 5.1260243719033145
+gamma_star_lo = 0.0370017927417398
+
+[case]
+Nx = 32
+Ny = 16
+g_star = [0.5, 1.0, 1.5]
+m = 4
+n_fluid = 400
+n_obs = 2400
+noise_rel = 0.01
+noise_sigma_lattice = [0.00014945362273801797, 0.00036315722398610475, 0.0006218133686877917]
+nu0_lattice = 0.17
+profile_column = 1
+seed = 1
+
+[fit]
+eta_inf_star = 0.03055448141280433
+forward_steps = 131860
+iterations = 21
+k_star = 5.0566706591734825
+law_err_max = 0.00423719228167041
+law_err_rms = 0.001657219580915847
+misfit_final = 0.96598543056032
+misfit_start = 42.79635941437004
+n = 0.696888858666781
+n_adj_unconverged = 0
+n_domain = 0
+n_eval = 66
+n_fail = 0
+n_grad = 23
+optimizer = "BFGS (gc_bfgs)"
+stop = "linesearch"
+theta = [-3.4882439130324605, 1.6207082942451143, 0.696888858666781]
+
+    [fit.rel_err]
+    eta_inf_star = 0.5277240706402164
+    k_star = 0.01133413183469667
+    n = -0.004444487618884274
+
+[grad_check]
+directions = 3
+rel_diff = [9.174299455084442e-8, 7.303616301777864e-7, 2.6044584252143447e-7]
+step = 0.001
+
+[start]
+eta_inf_star = 0.029999999999999995
+factors = [1.5, 0.6, 1.3]
+k_star = 2.9999999999999996
+n = 0.9099999999999999
+
+[timings]
+adjoint = 18.50843818100001
+fit = 16.495657920837402
+forward = 8.587453499000004
+truth = 0.861026154
+wall_total = 29.473160982131958
+
+[truth]
+a = 2.0
+eta_inf_star = 0.02
+k_star = 4.999999999999999
+n = 0.7

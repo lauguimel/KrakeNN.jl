@@ -112,9 +112,11 @@ def main():
     ax1.axhline(meas["Cd_measured"], color="0.6", ls=":", lw=1.3, label="measured drag")
     ax1.plot(its["R"], its["Cd"], "s-", color=ACCENT, ms=6, lw=1.0, mec="0.92", mew=0.6,
              label="KrakeNN, Newton iterates", zorder=6)
+    last = None
     for k, (r, c) in enumerate(zip(its["R"], its["Cd"])):
-        if k < 4:
+        if k < 4 and (last is None or abs(r - last) > 0.02):  # skip labels of iterates that overlap
             ax1.annotate(str(k), xy=(r, c), xytext=(4, -12), textcoords="offset points", color=ACCENT, fontsize=9)
+            last = r
     ax1.set_xlabel(r"radius $R$ (lattice nodes)")
     ax1.set_ylabel(r"drag coefficient $C_d$")
     ax1.set_title(tex("Drag against radius"))
