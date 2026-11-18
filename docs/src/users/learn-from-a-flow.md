@@ -21,14 +21,14 @@ solver, run to a steady state.
 <table class="kraken-matrix">
   <thead><tr><th scope="col">Parameter</th><th scope="col">FV 2D</th><th scope="col">FV 3D</th><th scope="col">LBM 2D</th><th scope="col">LBM 3D</th></tr></thead>
   <tbody>
-  <tr><th scope="row">Formula law</th><td><a class="test" href="https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_adjoint.jl" title="Test: law parameter gradient">○</a></td><td><a class="test" href="https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv3d_adjoint_test.jl" title="Test: Carreau parameter gradient">○</a></td><td><a class="yes" href="../users/benchmarks/gnf-adjoint-gradient#Example" title="Carreau–Yasuda parameter gradient">✓</a></td><td class="no" aria-label="not available"></td></tr>
+  <tr><th scope="row">Formula law</th><td><a class="test" href="https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_adjoint.jl" title="Test: law parameter gradient">○</a></td><td><a class="test" href="https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv3d_adjoint_test.jl" title="Test: Carreau parameter gradient">○</a></td><td><a class="yes" href="../examples/lbm_carreau_fit" title="Carreau law fitted with lattice Boltzmann">✓</a></td><td class="no" aria-label="not available"></td></tr>
   <tr><th scope="row">Network law</th><td><a class="test" href="https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_densenet_test.jl" title="Test: network weight gradient">○</a></td><td><a class="yes" href="../examples/nn_piv_viscosity_3d" title="Network law fitted to PIV planes">✓</a></td><td><a class="test" href="https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/lbm_law_test.jl" title="Test: network weight gradient">○</a></td><td><a class="test" href="https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/lbm3d_law_test.jl" title="Test: network weight gradient">○</a></td></tr>
   <tr><th scope="row">Law with temperature</th><td><a class="test" href="https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_thermal_adjoint_test.jl" title="Test: gradient through the temperature">○</a></td><td class="no" aria-label="not available"></td><td class="no" aria-label="not available"></td><td class="no" aria-label="not available"></td></tr>
   <tr><th scope="row">Viscosity per cell</th><td><a class="test" href="https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_adjoint.jl" title="Test: viscosity field gradient">○</a></td><td><a class="test" href="https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv3d_adjoint_test.jl" title="Test: per-cell viscosity gradient">○</a></td><td class="no" aria-label="not available"></td><td class="no" aria-label="not available"></td></tr>
   <tr><th scope="row">Wall or inlet speed</th><td><a class="test" href="https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_adjoint.jl" title="Test: lid and inlet amplitude">○</a></td><td><a class="test" href="https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv3d_adjoint_test.jl" title="Test: side velocity">○</a></td><td class="no" aria-label="not available"></td><td class="no" aria-label="not available"></td></tr>
   <tr><th scope="row">Driving force</th><td><a class="test" href="https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_adjoint.jl" title="Test: residual derivative only">○</a></td><td><a class="test" href="https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv3d_adjoint_test.jl" title="Test: uniform source">○</a></td><td class="no" aria-label="not available"></td><td class="no" aria-label="not available"></td></tr>
-  <tr><th scope="row">Wall slip</th><td><a class="test" href="https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_slip_derivatives.jl" title="Test: slip-length gradient">○</a></td><td class="no" aria-label="not available"></td><td class="no" aria-label="not available"></td><td class="no" aria-label="not available"></td></tr>
-  <tr><th scope="row">Body shape</th><td><a class="test" href="https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_immersed_shape.jl" title="Test: annulus radius and position">○</a></td><td class="no" aria-label="not available"></td><td><a class="yes" href="../users/benchmarks/ad-shape-sensitivity#Julia-Example" title="Drag against cylinder radius">✓</a></td><td class="no" aria-label="not available"></td></tr>
+  <tr><th scope="row">Wall slip</th><td><a class="yes" href="../examples/fv_slip_length_fit" title="Wall slip length fitted">✓</a></td><td class="no" aria-label="not available"></td><td class="no" aria-label="not available"></td><td class="no" aria-label="not available"></td></tr>
+  <tr><th scope="row">Body shape</th><td><a class="test" href="https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_immersed_shape.jl" title="Test: annulus radius and position">○</a></td><td class="no" aria-label="not available"></td><td><a class="yes" href="../examples/krk_cylinder_radius_fit" title="Cylinder radius from its drag">✓</a></td><td class="no" aria-label="not available"></td></tr>
   </tbody>
 </table>
 <p class="kraken-matrix-legend">✓ opens a page where it runs · ○ opens the test that checks it (no page yet) · blank: not available.</p>
@@ -77,7 +77,7 @@ other combination is in development.
       <p>A uniform body force, that is a mean pressure gradient, or a uniform mass source.</p>
     </div>
   </a>
-  <a class="kraken-card text" href="https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_slip_derivatives.jl">
+  <a class="kraken-card text" href="../examples/fv_slip_length_fit">
     <div class="kraken-card-body">
       <h3>Wall slip</h3>
       <p>The parameters of a slip law on chosen walls, such as the Navier slip length.</p>
@@ -117,7 +117,8 @@ problem, passed as `fv_steady_gradient(solver, U, θ, objective; params = map)`.
 The `.krk` case file requests one kind of gradient only, the lattice Boltzmann shape
 sensitivity, through its `Sensitivity { qoi = drag, wrt = radius }` block (see
 [steady shape sensitivity](benchmarks/ad-shape-sensitivity.md); the block is not yet in
-the `.krk` reference pages). Everything else is driven from Julia.
+the `.krk` reference pages). [Cylinder radius from its drag](../examples/krk_cylinder_radius_fit.md)
+uses it inside a short Julia loop. Everything else is driven from Julia.
 
 ## Where the data comes from
 
