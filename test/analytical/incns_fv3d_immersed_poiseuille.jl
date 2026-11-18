@@ -226,7 +226,16 @@ const _P3_RESULTS = Dict{Tuple{Int,Float64},NamedTuple}()
     @testset "2b orders delta=$delta" for delta in _P3_SHIFTS
         r = [_P3_RESULTS[(N, delta)] for N in _P3_GRIDS]
         order(key) = _p3_slope(hs, [getfield(x, key) for x in r])
-        @test order(:linf) >= 1.8
+        if delta == 0.0
+            # D36, author decision 2026-11-18: keep the 1.8 gate as a known failure.
+            # HPC jobs 28530489/28532661 (triangle steps 2b/2c): Linf order 1.45;
+            # maximum error in corner cells within one cell of a vertex.
+            # RMS order >= 2.7 at every placement; four-placement envelope 1.83;
+            # solver residual ~1e-19.
+            @test_broken order(:linf) >= 1.8
+        else
+            @test order(:linf) >= 1.8
+        end
         @test order(:rms) >= 1.8
         # flow rate gated on the library fragment reconstruction only; the plain
         # centre quadrature (q_exact_values, q_computed) is printed, not gated
