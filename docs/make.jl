@@ -167,6 +167,8 @@ makedocs(;
             # Two groups only: the top menu renders one level of grouping.
             "Fit and gradient examples" => [
                 "Viscosity law from PIV (3D duct)" => "examples/nn_piv_viscosity_3d.md",
+                "Hidden obstacles from the flow" => "examples/hidden_obstacles.md",
+                "Viscosity law fitted in a 2D channel" => "examples/fv_channel_viscosity_fit.md",
                 "Gradient of a viscosity law" => "examples/viscosity_law_gradient.md",
                 "Sensitivity to a shape" => "examples/shape_sensitivity.md",
             ],
