@@ -28,8 +28,7 @@ Pkg.activate("/path/to/KrakeNN")
 Pkg.instantiate()
 ```
 
-See [Installation](installation.md) for GPU setup (Metal on Apple
-Silicon, CUDA on NVIDIA).
+See [Installation](installation.md) for GPU setup (CUDA on NVIDIA GPUs).
 
 ## 2. Your first simulation
 
@@ -49,7 +48,7 @@ println("Lattice: ", setup.lattice,
         "  grid: ", setup.domain.Nx, "×", setup.domain.Ny,
         "  steps: ", setup.max_steps)
 
-# Run on CPU (default). On Apple Silicon / NVIDIA, pass a GPU backend.
+# Run on CPU (default). On an NVIDIA GPU, pass the CUDA backend (below).
 result = run_simulation(setup)
 
 # A quick diagnostic: peak speed in the cavity
@@ -64,8 +63,8 @@ working.
 To run on a GPU instead, pass the backend explicitly:
 
 ```julia
-using Metal                 # or: using CUDA
-run_simulation(setup; backend=MetalBackend())   # CUDABackend() for NVIDIA
+using CUDA
+run_simulation(setup; backend=CUDABackend())
 ```
 
 ## 3. Visualize the result

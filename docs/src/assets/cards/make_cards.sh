@@ -29,3 +29,13 @@ magick $B/thermal-natural-convection-field.png -crop 896x896+222+116 +repage \
 for v in vortex_street rayleigh_benard lid_cavity taylor_green; do
   ffmpeg -v error -y -sseof -0.5 -i $v.mp4 -frames:v 1 -q:v 4 ${v}_poster.jpg
 done
+
+# Cards cut from the PIV-fit animation: the viscosity-law panel (animated, the
+# network converging) and the 3D duct (last frame).
+P=$S/piv_fit_3d.gif
+ffmpeg -v error -y -i $P \
+  -vf "crop=485:303:605:445,scale=960:-2:flags=lanczos,format=yuv420p" \
+  -c:v libx264 -preset slow -crf 23 -movflags +faststart -an network_law.mp4
+ffmpeg -v error -y -sseof -0.3 -i network_law.mp4 -frames:v 1 -q:v 4 network_law_poster.jpg
+magick "$P" -coalesce -delete 0--2 -crop 420x280+672+118 +repage \
+  -resize 960x -quality 82 nn_duct.webp

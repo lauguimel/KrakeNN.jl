@@ -23,16 +23,6 @@ hero:
       text: Cite
       link: /#Citing-KrakeNN
 
-features:
-  - title: Gradients of steady flows
-    details: One adjoint solve on the converged flow gives the derivative of a misfit with respect to every free parameter. Each gradient is checked against finite differences in the tests.
-    link: /users/learn-from-a-flow
-  - title: Every flow parameter, not only the law
-    details: The same gradient reaches the constitutive law, the driving force, a wall or inlet speed, the wall slip and the shape of an immersed body. A law whose form is unknown, such as the viscosity of a fluid or the sliding of ice on its bed, can be a small network.
-    link: /users/learn-from-a-flow
-  - title: Solvers on CPU and GPU
-    details: Steady finite volumes (Newton) in 2D and 3D, lattice Boltzmann in 2D and 3D, from one kernel source for CPU, CUDA and Apple Metal.
-    link: /capabilities
 ---
 ```
 
@@ -42,47 +32,72 @@ features:
   <p class="kraken-showcase-caption">A network viscosity law recovered from synthetic particle-image velocimetry of a 3D duct flow: a steady finite-volume solve and an adjoint gradient at every iteration, on GPU. <a href="./examples/nn_piv_viscosity_3d">The case in detail</a>.</p>
 </div>
 
+<div class="kraken-cards kraken-features">
+  <a class="kraken-card text" href="./users/networks-as-laws">
+    <div class="kraken-card-body">
+      <h3>Flow parameters as neural networks</h3>
+      <p>Where a law of the flow is unknown, a small network takes its place: today the viscosity of a fluid and the sliding of ice on its bed. The other parameters (driving force, wall or inlet speed, wall slip, shape of a body) are fitted with the same gradient.</p>
+    </div>
+  </a>
+  <a class="kraken-card text" href="./users/learn-from-a-flow">
+    <div class="kraken-card-body">
+      <h3>Gradients of steady flows</h3>
+      <p>One adjoint solve on the converged flow gives the derivative of a misfit with respect to every free parameter, network weights included. Each gradient is checked against finite differences in the tests.</p>
+    </div>
+  </a>
+  <a class="kraken-card text" href="./capabilities">
+    <div class="kraken-card-body">
+      <h3>Solvers on CPU and GPU</h3>
+      <p>Steady finite volumes solved by Newton's method, and lattice Boltzmann for time-dependent flows, in 2D and 3D, from one kernel source for CPU and NVIDIA GPUs.</p>
+    </div>
+  </a>
+</div>
+```
+
+## What is in this documentation
+
+```@raw html
 <div class="kraken-cards">
+  <a class="kraken-card" href="./users/networks-as-laws">
+    <div class="kraken-card-media"><video autoplay loop muted playsinline preload="metadata" poster="./assets/cards/network_law_poster.jpg"><source src="./assets/cards/network_law.mp4" type="video/mp4"/></video></div>
+    <div class="kraken-card-body">
+      <h3>Networks as laws</h3>
+      <p>A small neural network in place of the viscosity formula: how it is built, how it enters the solver, and how each of its weights gets a gradient.</p>
+    </div>
+  </a>
   <a class="kraken-card" href="./users/learn-from-a-flow">
     <div class="kraken-card-media"><img src="./assets/cards/hidden_obstacles.webp" alt="Three cylinders whose positions and sizes were fitted from the flow" loading="lazy"/></div>
     <div class="kraken-card-body">
-      <h3>Shapes found from the flow</h3>
-      <p>The centres and radii of three hidden cylinders are fitted to the velocity field they leave behind, with the adjoint gradient of the steady solver.</p>
+      <h3>Learning from a flow</h3>
+      <p>What can be left free (a law, a force, a wall speed, a shape), with which solver, and how a fit runs. Here, three hidden cylinders located from the flow they leave behind.</p>
+    </div>
+  </a>
+  <a class="kraken-card" href="./examples/nn_piv_viscosity_3d">
+    <div class="kraken-card-media"><img src="./assets/cards/nn_duct.webp" alt="Velocity on a plane of a 3D duct flow past a bar" loading="lazy"/></div>
+    <div class="kraken-card-body">
+      <h3>Neural-network-enhanced flows</h3>
+      <p>Worked cases where a network is fitted inside a flow, starting with a viscosity law read from PIV planes of a 3D duct.</p>
     </div>
   </a>
   <a class="kraken-card" href="./examples/06_cylinder_2d">
     <div class="kraken-card-media contain"><video autoplay loop muted playsinline preload="metadata" poster="./assets/cards/vortex_street_poster.jpg"><source src="./assets/cards/vortex_street.mp4" type="video/mp4"/></video></div>
     <div class="kraken-card-body">
-      <h3>Unsteady flows</h3>
-      <p>Lattice Boltzmann for time-dependent flows: the vortex street behind a cylinder at Reynolds number 200.</p>
+      <h3>Classical flows</h3>
+      <p>Channels, cavities, the vortex street behind a cylinder, convection and viscoelastic flows, each written in Julia and, where it can be, in a .krk case file.</p>
     </div>
   </a>
-  <a class="kraken-card" href="./examples/08_rayleigh_benard">
+  <a class="kraken-card" href="./users/incompressible-navier-stokes">
     <div class="kraken-card-media"><video autoplay loop muted playsinline preload="metadata" poster="./assets/cards/rayleigh_benard_poster.jpg"><source src="./assets/cards/rayleigh_benard.mp4" type="video/mp4"/></video></div>
     <div class="kraken-card-body">
-      <h3>Heat and buoyancy</h3>
-      <p>Temperature carried by the flow and driving it: Rayleigh–Bénard convection rolls forming from a fluid heated from below.</p>
+      <h3>Methods</h3>
+      <p>How the solvers work: finite volumes for steady flows, lattice Boltzmann for time-dependent ones, and the modules for heat, axisymmetric flows and non-Newtonian fluids.</p>
     </div>
   </a>
-  <a class="kraken-card" href="./users/benchmarks/thermal-natural-convection">
+  <a class="kraken-card" href="./users/benchmarks/validation-matrix">
     <div class="kraken-card-media"><img src="./assets/cards/heated_cavity.webp" alt="Temperature and streamlines in a differentially heated cavity" loading="lazy"/></div>
     <div class="kraken-card-body">
-      <h3>Checked against references</h3>
-      <p>A cavity heated on one side: the heat flux matches the de Vahl Davis benchmark within 1 % and agrees with OpenFOAM.</p>
-    </div>
-  </a>
-  <a class="kraken-card" href="./examples/04_cavity_2d">
-    <div class="kraken-card-media"><video autoplay loop muted playsinline preload="metadata" poster="./assets/cards/lid_cavity_poster.jpg"><source src="./assets/cards/lid_cavity.mp4" type="video/mp4"/></video></div>
-    <div class="kraken-card-body">
-      <h3>Lid-driven cavity</h3>
-      <p>The classic test of incompressible solvers, here at Reynolds number 1000 on a 256 × 256 grid.</p>
-    </div>
-  </a>
-  <a class="kraken-card" href="./users/benchmarks/gpu-certification">
-    <div class="kraken-card-media"><video autoplay loop muted playsinline preload="metadata" poster="./assets/cards/taylor_green_poster.jpg"><source src="./assets/cards/taylor_green.mp4" type="video/mp4"/></video></div>
-    <div class="kraken-card-body">
-      <h3>One code, CPU and GPU</h3>
-      <p>The same kernels run on a laptop processor or an NVIDIA GPU; the decaying Taylor–Green vortices are the throughput test.</p>
+      <h3>Validation</h3>
+      <p>Each solver compared with analytical solutions, published benchmarks and other codes, case by case. Here, a cavity heated on one side against de Vahl Davis.</p>
     </div>
   </a>
 </div>
@@ -107,26 +122,32 @@ free, and with which solver: [What can be learned from a flow](users/learn-from-
 
 ## What KrakeNN does
 
-| Capability | In short |
-|---|---|
-| Hardware | CPU and NVIDIA GPU from one kernel source; Apple GPU for lattice Boltzmann, without a test in the suite |
-| Lattice Boltzmann | 2D and 3D, time-dependent and steady flows, axisymmetric |
-| Finite volumes | steady 2D and 3D flows, solved by Newton's method |
-| Gradients | adjoint gradients of steady flows with respect to laws, forces, wall speeds and shapes |
-| Fluids | Newtonian, generalised-Newtonian, viscoelastic |
-| Thermal | heat transport coupled to the flow, temperature-dependent viscosity |
-| Electrohydrodynamics | charge transport and electric field coupled to the flow |
-| Networks as laws | a neural network in place of the viscosity formula, or read from an ONNX file |
+KrakeNN has two families of solvers. Each row below says which flows a solver
+computes, which parameters its gradient reaches, and where a network can take the
+place of a law.
 
-Each row in detail, with the test behind it: [Capabilities](capabilities.md).
+| Solver | Flows it computes | Parameters the gradient reaches | Network in place of a law |
+|---|---|---|---|
+| Finite volumes, steady, 2D | incompressible Newtonian and generalised-Newtonian flows; walls, inlets, outlets, curved immersed walls; heat carried by the flow, with a temperature-dependent viscosity | viscosity (uniform or per cell), law parameters, shape of immersed walls, through the temperature when heat is on | viscosity as a function of shear rate, temperature or another prescribed field; a network can also be read from an ONNX file |
+| Finite volumes, steady, 3D | the same flows in 3D, with solid blocks and an imposed flow rate | viscosity, wall speed, driving force, law parameters; measured as PIV planes, a flow rate or a wall force | viscosity law |
+| Lattice Boltzmann, 2D | time-dependent and steady flows: Newtonian, generalised-Newtonian, viscoelastic, heat, axisymmetric, electric charge | law parameters of a steady flow; shape of a body (drag against cylinder radius) | viscosity as a function of shear rate |
+| Lattice Boltzmann, 3D | Newtonian flows past a sphere, generalised-Newtonian channels | law parameters of a steady flow | viscosity as a function of shear rate |
+
+All four run on CPU and NVIDIA GPUs from the same kernels. The 3D finite-volume
+solver runs on GPU (the duct case above) but has no CPU–GPU comparison test yet.
+A `.krk` case file drives the lattice Boltzmann solvers only; the finite-volume
+solvers, the networks and the fits are written in Julia. Each cell with the test
+behind it: [Capabilities](capabilities.md).
 
 ## Quick start
 
 ### A first gradient
 
-A network viscosity law in a channel driven by a body force, the steady flow, and the
-gradient of the mean velocity with respect to every network weight. Taken from
-[Networks as laws](users/networks-as-laws.md), which links the tests behind it.
+A channel between two walls, driven by a uniform body force, filled with a fluid
+whose viscosity is given by a small neural network. The script computes the steady
+flow, then the gradient of the mean velocity with respect to every weight of the
+network. Taken from [Networks as laws](users/networks-as-laws.md), which links the
+tests behind it.
 
 :::tabs
 
@@ -135,23 +156,32 @@ gradient of the mean velocity with respect to every network weight. Taken from
 ```julia
 using KrakeNN, Random
 
-net   = DenseNet(1, (8, 8); activation=:tanh, output=:exp, scale=(5.0,))  # ν = exp(NN(γ̇))
-theta = law_init(net; rng=MersenneTwister(3))
+# 1. The law: a network with one input (the shear rate γ̇), two hidden layers of
+#    8 neurons, and an exponential output so that the viscosity stays positive.
+law     = DenseNet(1, (8, 8); activation=:tanh, output=:exp, scale=(5.0,))
+weights = law_init(law; rng=MersenneTwister(3))   # random initial weights
 
+# 2. The flow: a 4 × 16 grid, periodic along the channel (W, E), walls at the
+#    bottom and top (S, N), a body force of 1 along x.
 Ny = 16
-p = fv_steady_problem(4, Ny; h=1/Ny, bc=(W=:periodic, E=:periodic, S=:wall, N=:wall),
-                      source=(x, y) -> (1.0, 0.0, 0.0),
-                      viscosity=FVLawViscosity(net, theta; eps=1e-3))
-s = fv_newton_solver(p)
-U = zeros(fv_nunknowns(p))
-fv_newton!(s, U; atol=1e-13, rtol=0.0, maxit=30)          # steady flow
+problem = fv_steady_problem(4, Ny; h=1/Ny,
+              bc=(W=:periodic, E=:periodic, S=:wall, N=:wall),
+              source=(x, y) -> (1.0, 0.0, 0.0),
+              viscosity=FVLawViscosity(law, weights; eps=1e-3))
+solver = fv_newton_solver(problem)
+state  = zeros(fv_nunknowns(problem))             # velocities and pressure, all cells
+fv_newton!(solver, state; atol=1e-13, rtol=0.0, maxit=30)   # steady flow
 
-nc  = 4 * Ny
-map = FVLawParameters(length(theta))
-obj = FVLinearFunctional([fv_index(p.grid, i, j, 1) for i in 1:4 for j in 1:Ny],
-                         fill(1 / nc, nc))                 # mean streamwise velocity
-g = fv_steady_gradient(s, U, theta, obj; params=map, ws=fv_adjoint_workspace(s, map))
-g.grad                                                     # one entry per weight
+# 3. The quantity to differentiate: the mean of the x-velocity over all cells.
+ncells    = 4 * Ny
+unknowns  = FVLawParameters(length(weights))      # differentiate with respect to the weights
+mean_ux   = FVLinearFunctional([fv_index(problem.grid, i, j, 1) for i in 1:4 for j in 1:Ny],
+                               fill(1 / ncells, ncells))
+
+# 4. The gradient: one adjoint solve on the converged flow.
+g = fv_steady_gradient(solver, state, weights, mean_ux;
+                       params=unknowns, ws=fv_adjoint_workspace(solver, unknowns))
+g.grad                                            # one entry per network weight
 ```
 
 == .krk
