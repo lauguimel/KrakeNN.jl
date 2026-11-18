@@ -2,7 +2,7 @@
 
 This page documents the temperature part of the steady colocated finite-volume
 (FV) solver: the Newton solver `fv_newton!` of the steady residual (see
-[Incompressible steady Navier–Stokes](incompressible-navier-stokes.md) for the
+[Newton's method](../methods/fv-newton.md) for the
 flow part), extended with an energy equation, a viscosity that depends on the
 temperature, and a discrete adjoint that differentiates through the
 temperature. Everything here is 2D, steady, Float64 on CPU and on CUDA (through

@@ -180,7 +180,16 @@ makedocs(;
             ],
         ],
         "Methods" => [
-            "Finite volumes (FVFD/SIMPLE)" => "users/incompressible-navier-stokes.md",
+            "Overview" => "methods/index.md",
+            "Finite volumes" => [
+                "Overview" => "users/incompressible-navier-stokes.md",
+                "Cells and residual" => "methods/fv-concepts.md",
+                "Newton's method" => "methods/fv-newton.md",
+                "Linear solvers" => "methods/fv-linear-solvers.md",
+                "SIMPLE" => "methods/fv-simple.md",
+            ],
+            "Gradients" => "methods/gradients.md",
+            "Network slot" => "methods/network-slot.md",
             "Lattice Boltzmann" => [
                 "Concepts" => "concepts_index.md",
                 "theory/01_lbm_fundamentals.md",
@@ -210,6 +219,7 @@ makedocs(;
             "Gradients" => "users/benchmarks/gradients.md",
             "Execution and performance" => [
                 "GPU certification" => "users/benchmarks/gpu-certification.md",
+                "SIMPLE on GPU" => "users/benchmarks/incns-simple-gpu.md",
                 "Performance" => "benchmarks/performance.md",
                 "External comparisons" => "benchmarks/external.md",
                 "Hardware" => "benchmarks/hardware.md",
@@ -275,6 +285,7 @@ const VITEPRESS_KEEP_HIDDEN = Set{String}([
     "benchmarks/mlups_cpu_gpu.md",
     # Validation cases: out of the sidebar, linked from the Validation pages.
     "benchmarks/accuracy.md",
+    "users/benchmarks/incns-simple-validation.md",
     "examples/02_couette_2d.md",
     "examples/03_taylor_green_2d.md",
     "examples/07_heat_conduction.md",

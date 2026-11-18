@@ -86,7 +86,7 @@ hero:
       <p>Channels, cavities, the vortex street behind a cylinder and convection, in Julia and in .krk case files.</p>
     </div>
   </a>
-  <a class="kraken-card" href="./users/incompressible-navier-stokes">
+  <a class="kraken-card" href="./methods/">
     <div class="kraken-card-media"><video autoplay loop muted playsinline preload="metadata" poster="./assets/cards/rayleigh_benard_poster.jpg"><source src="./assets/cards/rayleigh_benard.mp4" type="video/mp4"/></video></div>
     <div class="kraken-card-body">
       <h3>Methods</h3>

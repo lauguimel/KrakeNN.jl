@@ -58,6 +58,7 @@ const sectionedSidebar: Record<string, any[]> = {
   '/examples/': section('Examples'),
   // Methods (finite volumes, lattice Boltzmann theory, physics modules)
   '/users/incompressible-navier-stokes': section('Methods'),
+  '/methods/': section('Methods'),
   '/concepts_index': section('Methods'),
   '/theory/': section('Methods'),
   // Validation (overview, one page per solver family, execution; hidden case pages)

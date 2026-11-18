@@ -16,6 +16,12 @@ a CUDA GPU.
 | Four constitutive models | shear and extension fixed points | closed form, RheoTool | [models](ve-constitutive-models.md) |
 | Oldroyd-B channel | conformation profile, order | exact channel profile | [Poiseuille](ve3d-poiseuille-convergence.md) |
 
+## SIMPLE solver
+
+The pressure-correction solver is checked on a channel and a lid-driven cavity:
+[SIMPLE: channel and cavity](incns-simple-validation.md). Its GPU timings are on
+[SIMPLE on GPU](incns-simple-gpu.md).
+
 ## Newton solver: tests
 
 ::: details Residual, Newton and Jacobian (7 files)
