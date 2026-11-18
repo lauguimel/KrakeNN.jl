@@ -261,6 +261,7 @@ makedocs(;
                 "Backend" => "api/backend.md",
                 "KRK I/O" => "api/io-krk.md",
                 "Platform state & checkpoints" => "api/platform.md",
+                "Network laws" => "api/network-laws.md",
             ],
             "Julia API" => [
                 "api/lattice.md",

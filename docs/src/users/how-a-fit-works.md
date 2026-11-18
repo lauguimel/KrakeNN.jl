@@ -1,10 +1,8 @@
 # How a fit works
 
-This page explains how flow parameters are fitted to flow data in KrakeNN: a viscosity
-law, a driving force, a wall speed or a body shape, from measured velocities or any
-other quantity computed from the flow.
-
-How it works: four pieces, used in a loop.
+A fit adjusts flow parameters (a viscosity law, a driving force, a wall speed, a body
+shape) until the computed flow matches flow data. KrakeNN runs it as a loop of four
+steps.
 
 ```@raw html
 <div align="center">
@@ -12,58 +10,39 @@ How it works: four pieces, used in a loop.
 </div>
 ```
 
-1. **Forward solve.** The steady flow is computed for the current parameters `θ`.
-2. **Data term.** An objective `J` compares the solved flow with the data.
-3. **Adjoint.** One linear solve with the transposed Jacobian (the matrix of
-   derivatives of the discrete equations, already factorised by the forward solve)
-   gives `dJ/dθ` for all parameters at once, whatever their number.
-4. **Optimiser.** Your optimiser uses `J` and `dJ/dθ` to choose the next `θ`.
-
 What you need: Julia and KrakeNN. The sketch below runs on a laptop CPU; on CUDA, load
 `CUDA` and `CUDSS` and build the solver with
 `fv_newton_solver(p; to=CuArray, linsolve=CUDABackendTag())`.
 
 ## 1. Solve the flow
 
-The steady finite-volume solver finds the flow with Newton's method:
-`fv_steady_problem` describes the case, `fv_newton_solver` builds the solver and
-`fv_newton!` converges the state vector `U` (velocities and pressure in every cell).
-The viscosity law enters through `FVLawViscosity`; here it is a small network, the
-example followed in [Networks as laws](networks-as-laws.md).
+`fv_newton!` computes the steady flow for the current parameters `θ` with Newton's
+method: `U` holds the velocities and pressure in every cell. A map says which
+parameters are free (`FVLawParameters(n)` for a law; the others are in
+[What can be learned from a flow](learn-from-a-flow.md)). `fv_set_params!` writes new
+values into the solver and keeps its sparsity pattern and symbolic analysis, so the
+loop does not redo them.
 
-## 2. Say what is free: the parameter map
+## 2. Compare with the data
 
-A map tells the adjoint how `θ` enters the problem. `FVLawParameters(n)` frees the `n`
-parameters of the law; the other maps (wall or inlet speed, driving force, viscosity
-field, shape) are listed in [What can be learned from a flow](learn-from-a-flow.md).
-To free several kinds of parameter together, write one function `f(prob, θ)` that
-returns the problem at `θ` and wrap it in `FVProblemMap(f, length(θ))`.
+An objective `J` compares the solved flow with the data.
+`FVStateObs(prob, LineProfile(:u, cells), target)` observes the streamwise velocity in
+a list of cells and gives `J = ½ Σ (u − target)²`. Flow rates, pressure drops, wall
+forces and PIV planes are listed in
+[Where the data comes from](learn-from-a-flow.md#Where-the-data-comes-from).
 
-`fv_set_params!(solver, map, θ)` writes new parameter values into the solver. It keeps
-the sparsity pattern and the symbolic analysis of the linear solver, so an optimisation
-loop does not redo them at every step.
+## 3. Get the gradient
 
-## 3. Compare with the data
+`fv_steady_gradient(solver, U, θ, objective; params = map, ws)` returns `J` and its
+gradient `grad`. It costs one linear solve with the transposed Jacobian (the matrix of
+derivatives of the discrete equations, already factorised by the forward solve),
+whatever the number of parameters.
 
-The objective is built from the data. `FVStateObs(prob, LineProfile(:u, cells), target)`
-observes the streamwise velocity in a list of cells and gives
-`J = ½ Σ (u − target)²`. Other objectives: flow rate and pressure drop
-(`FVLinearFunctional`, `fv_flow_rate`, `fv_pressure_drop`), wall force and torque
-(`FVWallForce`, `FVWallTorque`), and plane velocimetry samples in 3D (`FVPIVObjective`).
+## 4. Update the parameters
 
-## 4. Get the gradient and update
-
-`fv_steady_gradient(solver, U, θ, objective; params = map, ws)` returns a named tuple
-with the objective value `J` and the gradient `grad`. It needs the converged `U` of the
-current `θ`.
-
-The sketch below puts the four pieces together on a periodic channel driven by a body
-force. Synthetic data are made with one set of network weights; the fit starts from
-other weights. It is assembled from the calls used in
-[`incns_fv_densenet_test.jl`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_densenet_test.jl)
-and
-[`incns_fv_adjoint.jl`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_adjoint.jl);
-the loop itself is not run by a test.
+Your optimiser uses `J` and `grad` to choose the next `θ`. The sketch uses a plain
+gradient step on a periodic channel driven by a body force: synthetic data are made
+with one set of network weights, and the fit starts from other weights.
 
 :::tabs
 
@@ -112,29 +91,35 @@ network or a gradient request.
 
 :::
 
-The plain gradient step stands for any optimiser. KrakeNN returns `J` and `dJ/dθ`; it
-does not ship a training loop for network weights. A quasi-Newton method such as
-L-BFGS from Optim.jl takes the same two quantities through a callback that solves the
-flow and calls `fv_steady_gradient`. For the lattice Boltzmann solver, one fitting
-loop is included: `fit(problem, LBM(), data, p0, pspace; observables)` fits a
-viscosity (one value, or one value per grid row) to a velocity profile or a drag
-coefficient, by projected gradient descent, or by L-BFGS with `method = :lbfgs` once
-Optim.jl is loaded.
 
-A worked benchmark is planned: fitting a Carreau–Yasuda law and the driving force
-together from the velocities in a curved constriction.
+KrakeNN does not ship a training loop for network weights. A quasi-Newton method such
+as L-BFGS from Optim.jl takes `J` and `grad` through a callback that solves the flow and
+calls `fv_steady_gradient`. For the lattice Boltzmann solver one loop is included:
+`fit(problem, LBM(), data, p0, pspace; observables)` fits a viscosity (one value, or
+one per grid row) to a velocity profile or a drag coefficient, by projected gradient
+descent, or by L-BFGS with `method = :lbfgs` once Optim.jl is loaded.
+
+See it run: [Viscosity law from PIV in a 3D duct](../examples/nn_piv_viscosity_3d.md).
 
 ## Limits
 
 - Every adjoint is steady: it differentiates the converged flow, not a time history.
 - One velocity profile does not, in general, determine a whole viscosity law; the data
   must cover the range of shear rates where the law is wanted.
-- The gradient is that of the discrete solution on the grid used; it is checked against
-  finite differences in the tests linked from the
-  [parameter catalogue](learn-from-a-flow.md).
+- The gradient is that of the discrete solution on the grid used.
 - The lattice Boltzmann solvers have their own entry points (`gnf_steady_gradient`,
-  `gnf_steady_law_gradient`, `gnf3d_steady_law_gradient`) with a different call; see
-  [Networks as laws](networks-as-laws.md), section 2.
+  `gnf_steady_law_gradient`, `gnf3d_steady_law_gradient`); see
+  [Networks as laws](networks-as-laws.md).
+
+::: details How this is tested
+
+The sketch is assembled from the calls used in
+[`incns_fv_densenet_test.jl`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_densenet_test.jl) and
+[`incns_fv_adjoint.jl`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_adjoint.jl); the loop itself is not run
+by a test. Each gradient is checked against finite differences in the tests listed on
+[What can be learned from a flow](learn-from-a-flow.md).
+
+:::
 
 Reference: [Networks as laws](networks-as-laws.md) ·
 [Capabilities](../capabilities.md) ·

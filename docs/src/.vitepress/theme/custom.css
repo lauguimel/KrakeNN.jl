@@ -286,3 +286,66 @@
 .vp-doc table td[style*="text-align:right"] {
   text-align: left !important;
 }
+
+/* Capability tick matrix (home page, "What KrakeNN does"; also the parameter
+   tables of "What can be learned"): a compact table of symbols that fits the
+   text column at any width. ✓ links to a page, ○ links to a test, an empty
+   cell means not available. VitePress makes every .vp-doc table a scrolling
+   block; this one is a real full-width table with fixed columns instead. */
+.vp-doc table.kraken-matrix {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+  margin: 16px 0 8px;
+  font-size: 14px;
+}
+.vp-doc table.kraken-matrix th,
+.vp-doc table.kraken-matrix td {
+  padding: 8px 4px;
+  text-align: center;
+  vertical-align: middle;
+  line-height: 1.3;
+}
+.vp-doc table.kraken-matrix thead th {
+  font-size: 13px;
+  font-weight: 600;
+}
+.vp-doc table.kraken-matrix th:first-child {
+  width: 30%;
+  text-align: left;
+  padding-left: 12px;
+}
+.vp-doc table.kraken-matrix tbody th small {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--vp-c-text-2);
+}
+.vp-doc table.kraken-matrix td a {
+  display: inline-block;
+  min-width: 32px;
+  font-size: 18px;
+  line-height: 32px;
+  border-radius: 6px;
+  text-decoration: none;
+}
+.vp-doc table.kraken-matrix td a.yes {
+  color: var(--vp-c-brand-1);
+  font-weight: 700;
+}
+.vp-doc table.kraken-matrix td a.test {
+  color: var(--vp-c-text-2);
+}
+.vp-doc table.kraken-matrix td a:hover {
+  background: var(--vp-c-default-soft);
+}
+.vp-doc .kraken-matrix-legend {
+  margin: 0 0 16px;
+  font-size: 13px;
+  color: var(--vp-c-text-2);
+}
+@media (max-width: 480px) {
+  .vp-doc table.kraken-matrix thead th { font-size: 11px; }
+  .vp-doc table.kraken-matrix th:first-child { width: 26%; padding-left: 6px; }
+  .vp-doc table.kraken-matrix tbody th small { font-size: 10px; }
+}
