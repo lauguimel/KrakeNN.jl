@@ -171,12 +171,7 @@ Source: `benchmarks/validation/gnf_adjoint/results/gnf_adjoint_gpu.csv` (and
 `gnf_adjoint_gpu.log`), produced on
 2026-11-02 by `benchmarks/validation/gnf_adjoint/run_gnf_adjoint_gpu.jl` on
 `CUDABackend()`: NVIDIA A100-SXM4-40GB, Float64, Julia 1.12.5, CUDA.jl 5.11.3, driver
-610.57.4. The run exited 0 and all gated checks passed. The code that ran is identical
-to the branch commit `12fd5d3ba` (checked file by file), which is kept reachable by the
-tag `archive/gnf-adjoint-gpu-check`. The branch was later rebased onto `dev/platform`
-660b8e871; the only source changes that brought in (the `.krk` `Backend` directive, in
-`src/io/krk/directives.jl`, `src/io/krk/parser.jl` and `src/simulation_runner.jl`) are
-not used by this script. Provenance details are in the README of that directory. The case is the 32×16 channel of the CPU tests.
+610.57.4. The run exited 0 and all gated checks passed. Provenance details are in the README of that directory. The case is the 32×16 channel of the CPU tests.
 
 - **GPU against CPU operators.** The Jacobian-vector and transposed products on the
   device differ from the CPU ones by a relative 1.2e-16 and 8.7e-17 (bound 1e-14). The
@@ -260,8 +255,7 @@ channel (6000-step perturbed runs); LBM vs FV gradient gap 6.7e-3 (N = 16, 53 GM
 iterations) and 1.7e-3 (N = 32, 121 iterations), ratio 3.97 (second order).
 GPU parity: `test/analytical/gnf3d_adjoint_gpu.jl` (forward, products, GMRES and
 K-step gradients, Float64); cost: `benchmarks/lbm3d_law/cost_gnf3d_adjoint.jl`
-(32³ and 64³). Recorded runs, on commits of the feature branch before its squash
-merge (#138): the GPU parity test passed 20/20 on an H100 MIG slice (4×6×3 and
+(32³ and 64³). Recorded runs, before the feature was merged: the GPU parity test passed 20/20 on an H100 MIG slice (4×6×3 and
 12×10×8 channel with a voxel sphere; CPU/GPU gradient gaps at most 5.8e-15), and the
 cost script at 64³ on a full H100 (`DenseNet` 1-8-8-1, channel with a sphere) gave a
 forward run of 20.7 s, a K-step adjoint of 17 iterations in 18.9 s, a GMRES adjoint of

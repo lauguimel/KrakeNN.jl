@@ -12,8 +12,6 @@
 #
 # **Download:** [`hagen_poiseuille.krk`](../assets/krk/hagen_poiseuille.krk)
 #
-# **Hardware:** Apple M3 Max, ~10s wall-clock at Nz = 4, Nr = 32
-#
 # ![Hagen-Poiseuille profile](../assets/figures/hagen_poiseuille_profile.png)
 #
 # ---
@@ -112,7 +110,7 @@
 # | Domain    | ``N_z = 8``, ``N_r = 32`` |
 # | Axis      | Specular reflection at ``j = 1`` |
 # | Wall      | Half-way bounce-back at ``j = N_r`` |
-# | Forcing   | Axisymmetric Guo scheme, Li (2010) source terms |
+# | Forcing   | Axisymmetric Guo scheme, [Li (2010)](@cite li2010improved) source terms |
 # | Collision | BGK, ``\omega = 1/(3\nu + 0.5)`` |
 # | ``\nu``   | 0.1 |
 # | ``F_z``   | ``10^{-5}`` |
@@ -195,7 +193,7 @@ end
 #
 # | Component | Validated? |
 # |-----------|:----------:|
-# | Axisymmetric source terms (Li 2010) | yes |
+# | Axisymmetric source terms ([Li 2010](@cite li2010improved)) | yes |
 # | Specular reflection at the axis | yes |
 # | Half-way bounce-back at the wall | yes |
 # | Second-order spatial convergence | yes |

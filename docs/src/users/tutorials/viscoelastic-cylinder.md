@@ -49,8 +49,8 @@ fine-mesh **rheoTool** (OpenFOAM-based, Oldroyd-B log-conformation) reference ru
 This is the benchmark gate. At cylinder resolution `R = 50` (the production mesh),
 KrakeNN's drag matches the rheoTool fine-mesh references to **≤ 1 %** across the
 validated Weissenberg range (`β = 0.59`), with the default wall treatment (half-way
-bounce-back on the channel walls, interpolated bounce-back on the cylinder), in Float64 (values re-measured on 2026-10-14 after the TRT Guo forcing fix,
-#67; see the [Viscoelastic cylinder benchmark](../benchmarks/viscoelastic-cylinder.md)):
+bounce-back on the channel walls, interpolated bounce-back on the cylinder), in Float64 (values re-measured on 2026-10-14 after the TRT Guo forcing fix;
+see the [Viscoelastic cylinder benchmark](../benchmarks/viscoelastic-cylinder.md)):
 
 | Wi  | rheoTool fine-mesh `C_d` | KrakeNN `C_d` vs reference |
 |-----|--------------------------|---------------------------|
@@ -69,7 +69,7 @@ At `β = 0.3` (`R = 50`) KrakeNN's `C_d` is −1.33 % from rheoTool at `Wi = 0.5
 `β = 0.3`, `Wi = 1` reference is not steady at `t = 20` (`C_d` 109.7 → 106.8 → 107.3
 over `t = 15–20`), so that cell is not a validation point. At `β ≤ 0.1` rheoTool
 aborts. KrakeNN no longer returns NaN there (an anti-damped period-2 mode at the outlet
-corner was fixed in #121), but no grid study exists for these runs, so their `C_d` values
+corner has been fixed), but no grid study exists for these runs, so their `C_d` values
 are not validated.
 
 ### Stability is not the same as convergence

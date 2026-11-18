@@ -4,7 +4,7 @@ This tutorial adds heat to the cavity: a **differentially-heated square cavity**
 where a hot wall and a cold wall drive a buoyant circulation. It is the hands-on
 companion to the
 [thermal natural-convection benchmark page](../benchmarks/thermal-natural-convection.md),
-which carries the quantitative validation against the de Vahl Davis (1983)
+which carries the quantitative validation against the [de Vahl Davis (1983)](@cite devahldavis1983)
 reference.
 
 ```@contents
@@ -71,15 +71,15 @@ underflows Float32 for `N ≥ 320`). The validated settings are:
 | Ra   | Mesh  | Backend     | Steps to steady |
 |------|-------|-------------|-----------------|
 | 10³  | 192²  | CPU F64     | 270 000         |
-| 10⁴  | 320²  | Metal F32   | 500 000         |
-| 10⁵  | 384²  | Metal F32   | 2 160 000       |
+| 10⁴  | 320²  | GPU F32     | 500 000         |
+| 10⁵  | 384²  | GPU F32     | 2 160 000       |
 
 Match the `Domain N`, the backend, and the `Run` length to the row you want to
 reproduce.
 
 !!! note "Settings measured before the wall change"
     This table was measured when the hot and cold walls sat on the first and last
-    nodes, one lattice spacing closer together than the no-slip walls (issue #97).
+    nodes, one lattice spacing closer together than the no-slip walls.
     They now sit half a spacing outside those nodes, like the no-slip walls, and the
     first-order error this caused is gone. Since v0.7 the adiabatic walls also
     reflect the thermal populations specularly and `Nu` is averaged over all
@@ -101,7 +101,7 @@ the thermal plume and the convection cell.
 
 !!! note "Reproducing exact benchmark numbers"
     The benchmark page reproduces its table with the driver settings above (CPU
-    Float64 at `Ra = 10³`; Metal Float32 at `Ra = 10⁴/10⁵`). Run the longer step
+    Float64 at `Ra = 10³`; GPU Float32 at `Ra = 10⁴/10⁵`). Run the longer step
     counts and the matching backend to land on the published Nusselt values.
 
 ## A qualitative variant: Rayleigh–Bénard
@@ -133,14 +133,14 @@ number** `Nu` on the hot wall (the dimensionless wall heat flux). As reported on
 Nu error of **+0.79 % / +0.93 % / +0.79 %** at `Ra = 10³ / 10⁴ / 10⁵` (measured
 with the former on-node thermal walls; with the current half-way walls and
 the v0.7 adiabatic walls, `N = 64` gives +0.05 % and +0.23 % at `Ra = 10³` and
-`10⁴`) versus de
-Vahl Davis 1983, with both mid-plane velocity extrema under 1 %. OpenFOAM
+`10⁴`) versus [de
+Vahl Davis 1983](@cite devahldavis1983), with both mid-plane velocity extrema under 1 %. OpenFOAM
 `buoyantBoussinesqSimpleFoam` independently corroborates the reference at the
 flanking `Ra = 10³` (−0.56 %) and `Ra = 10⁵` (−0.60 %).
 
 The same double-distribution method extends to a **3D cubic cavity** (`D3Q19` flow
 + `D3Q19` temperature, driver `run_natural_convection_3d`); the benchmark page
-tabulates its monotone mesh convergence toward the Tric et al. (2000) spectral
+tabulates its monotone mesh convergence toward the [Tric et al. (2000)](@cite tric2000first) spectral
 reference.
 
 ## Where to go next

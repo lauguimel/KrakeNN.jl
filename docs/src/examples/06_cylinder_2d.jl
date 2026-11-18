@@ -7,12 +7,10 @@
 # **Concepts:** [Boundary conditions](../theory/05_boundary_conditions.md) ·
 # immersed solid via inline geometry predicate
 #
-# **Validates against:** Schäfer & Turek (1996) benchmark 2D-1
+# **Validates against:** [Schäfer & Turek (1996)](@cite schafer1996benchmark) benchmark 2D-1
 # [`10.1007/978-3-322-89849-4_39`](https://doi.org/10.1007/978-3-322-89849-4_39)
 #
 # **Download:** [`cylinder.krk`](../assets/krk/cylinder.krk)
-#
-# **Hardware:** Apple M3 Max, ~45s wall-clock at 200×50
 #
 # ![Cylinder velocity magnitude](../assets/figures/cylinder_umag.png)
 #
@@ -172,13 +170,13 @@ err    = abs(Cd - Cd_ref) / Cd_ref * 100   ## percent error
 #
 # ## Results --- Drag Coefficient
 #
-# The computed drag coefficient is compared with the Schafer--Turek (1996)
+# The computed drag coefficient is compared with the [Schafer--Turek (1996)](@cite schafer1996benchmark)
 # reference value.
 #
 # | Source | ``C_d`` |
 # |--------|---------|
 # | KrakeNN (LBM, MEA) | computed from simulation |
-# | Schafer--Turek (1996) | 5.58 |
+# | [Schafer--Turek (1996)](@cite schafer1996benchmark) | 5.58 |
 #
 # At ``N_y = 100`` (5 nodes per radius), the agreement is typically within
 # 2--5%.  Increasing the resolution improves the drag prediction because

@@ -81,7 +81,7 @@ are velocity magnitude and pressure.
 ![Cavity centerline profiles](assets/figures/cavity_centerlines.png)
 
 The figure above compares KrakeNN's centerline velocity profiles
-against the reference data of Ghia et al. (1982).
+against the reference data of [Ghia et al. (1982)](@cite ghia1982high).
 
 ## 4. What just happened?
 

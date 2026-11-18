@@ -323,7 +323,7 @@ one `Backend` directive is allowed per file.
 3. Otherwise, `KernelAbstractions.CPU()` (unchanged historical default).
 
 Only the backend *name* is checked at parse time (fail fast on a typo — same
-`ArgumentError` style as an unknown lattice). Whether `cuda`/`metal` is
+`ArgumentError` style as an unknown lattice). Whether a GPU backend is
 actually usable (package loads, `functional()` returns `true`) is checked
 lazily at run time in `_backend_from_krk_symbol`: a non-functional or
 unloadable GPU backend raises a clear `ArgumentError` naming the backend and

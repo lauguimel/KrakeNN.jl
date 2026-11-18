@@ -14,10 +14,9 @@ sibling), [Thermal coupling](users/fv-thermal.md) and
 [Networks as laws](users/networks-as-laws.md). For what is shipped and what is planned,
 see the [architecture overview](architecture.md).
 
-Rows were last checked against the code on `dev/platform` in November 2026 (at
-5779fb898, after v0.6.0). The FV Newton solver, its energy equation, the network laws,
-the ONNX reader and the 3D LBM adjoint are on `dev/platform` and listed under
-*Unreleased* in the CHANGELOG.
+Rows were last checked against the code in November 2026, after v0.6.0. The FV Newton
+solver, its energy equation, the network laws, the ONNX reader and the 3D LBM adjoint
+are not in a release yet; they are listed under *Unreleased* in the CHANGELOG.
 
 ## 0. Capability matrix
 
@@ -29,11 +28,11 @@ network-law gradients (H100), and for the FV energy GPU test (H100, 2026-11-14).
 
 | Solver | Physics | Gradient (what, how) | Network as law | GPU |
 |---|---|---|---|---|
-| LBM 2D (D2Q9) | Newtonian BGK / MRT / TRT, thermal DDF, generalised-Newtonian and viscoelastic models, axisymmetric ([cavity](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/test_cavity.jl), [thermal](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/test_thermal.jl), [rheology](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/test_rheology.jl), [viscoelastic](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/test_viscoelastic.jl), [axisymmetric](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/test_axisymmetric.jl)) | GNF law parameters, steady fixed-point adjoint, matrix-free ([gnf_adjoint_test](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/ad/gnf_adjoint_test.jl)); shape and parameter sensitivities (e.g. drag vs cylinder radius) by Enzyme reverse mode, CPU ([test_ad_sensitivity](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/ad/test_ad_sensitivity.jl)) | `DenseNet` through `LBMLawViscosity`, shear-rate input only; weight gradient by the steady adjoint ([lbm_law_test](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/lbm_law_test.jl)) | KernelAbstractions (CPU, CUDA, Metal); CUDA parity of the network forward run and weight gradient ([nn_law_lbm_gpu](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/nn_law_lbm_gpu.jl)); see also [GPU certification](users/benchmarks/gpu-certification.md) |
+| LBM 2D (D2Q9) | Newtonian BGK / MRT / TRT, thermal DDF, generalised-Newtonian and viscoelastic models, axisymmetric ([cavity](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/test_cavity.jl), [thermal](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/test_thermal.jl), [rheology](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/test_rheology.jl), [viscoelastic](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/test_viscoelastic.jl), [axisymmetric](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/test_axisymmetric.jl)) | GNF law parameters, steady fixed-point adjoint, matrix-free ([gnf_adjoint_test](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/ad/gnf_adjoint_test.jl)); shape and parameter sensitivities (e.g. drag vs cylinder radius) by Enzyme reverse mode, CPU ([test_ad_sensitivity](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/ad/test_ad_sensitivity.jl)) | `DenseNet` through `LBMLawViscosity`, shear-rate input only; weight gradient by the steady adjoint ([lbm_law_test](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/lbm_law_test.jl)) | KernelAbstractions (CPU, CUDA); CUDA parity of the network forward run and weight gradient ([nn_law_lbm_gpu](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/nn_law_lbm_gpu.jl)); see also [GPU certification](users/benchmarks/gpu-certification.md) |
 | LBM 3D (D3Q19) | Newtonian BGK / TRT, cut-link sphere, generalised-Newtonian channel (Julia API) ([cavity 3D](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/test_cavity_3d.jl), [sphere](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/test_sphere_libb.jl), [GNF channel order](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/gnf3d_channel_order.jl)) | law parameters, steady fixed-point adjoint (K-step or GMRES); halfway bounce-back on voxel solids, body force, periodic box ([gnf3d_adjoint_test](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/ad/gnf3d_adjoint_test.jl)) | `DenseNet` through `LBMLawViscosity`, shear-rate input only ([lbm3d_law_test](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/lbm3d_law_test.jl)) | CUDA parity of forward run, adjoint products and gradients ([gnf3d_adjoint_gpu](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/gnf3d_adjoint_gpu.jl)) |
 | FV Newton 2D (steady) | incompressible Navier–Stokes, colocated, exact Jacobian; Newtonian, generalised-Newtonian; walls, periodic, inlet/outlet, immersed curved walls ([newton](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_newton.jl), [GNF](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_gnf.jl), [immersed](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_immersed.jl)) | discrete adjoint on the Newton factors (one refactorisation, one transposed solve): viscosity (uniform or per cell), law parameters ([adjoint](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_adjoint.jl)), immersed-wall shape parameters ([shape](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_immersed_shape.jl)) | `DenseNet` through `FVLawViscosity`, inputs shear rate and prescribed fields; weight gradient checked against duals and finite differences ([densenet](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_densenet_test.jl)); ONNX import ([onnx_law_test](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/platform/onnx_law_test.jl), not run by CI) | CUDA with cuDSS: Newton ([newton GPU](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_newton_gpu.jl)), adjoint ([adjoint GPU](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_adjoint_gpu.jl)), network law and its gradient ([nn_law_gpu](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/nn_law_gpu.jl)) |
 | FV + energy (2D, steady) | temperature as fourth Newton unknown, convection–diffusion, viscous heating, temperature-dependent viscosity; walls, periodic, voxel solids ([energy](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_energy_test.jl), [coupling](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_thermal_coupling_test.jl)) | same adjoint through the temperature, viscous heating included ([thermal adjoint](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_thermal_adjoint_test.jl)) | network law with inputs shear rate and temperature (`LearnedViscosity`, `FVStateTemperature`), weight gradient checked ([thermal adjoint](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_thermal_adjoint_test.jl)) | CUDA parity, one recorded run on H100, 80 of 80 checks ([energy GPU](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_energy_gpu.jl)) |
-| FV Newton 3D (steady, on dev/platform since #141) | incompressible Navier–Stokes in 3D, Newtonian and generalised-Newtonian, optional energy equation (temperature as fifth unknown), voxel solids, imposed flow rate; checked by reduction to the 2D rows and coloured = dense Jacobian ([fv3d](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv3d_test.jl), [energy](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv3d_thermal_test.jl)) | discrete adjoint against centred finite differences: uniform and per-cell viscosity, side velocity, source, Carreau and network-law parameters; objectives plane PIV, flow rate, wall force ([adjoint](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv3d_adjoint_test.jl)); same gradients through GMRES + ILU(0) ([krylov](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv3d_krylov_test.jl)) | network-law parameters in the 3D adjoint test ([adjoint](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv3d_adjoint_test.jl)) | KernelAbstractions residual kernel; the test files above run on CPU, no CUDA parity test file yet |
+| FV Newton 3D (steady) | incompressible Navier–Stokes in 3D, Newtonian and generalised-Newtonian, optional energy equation (temperature as fifth unknown), voxel solids, imposed flow rate; checked by reduction to the 2D rows and coloured = dense Jacobian ([fv3d](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv3d_test.jl), [energy](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv3d_thermal_test.jl)) | discrete adjoint against centred finite differences: uniform and per-cell viscosity, side velocity, source, Carreau and network-law parameters; objectives plane PIV, flow rate, wall force ([adjoint](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv3d_adjoint_test.jl)); same gradients through GMRES + ILU(0) ([krylov](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv3d_krylov_test.jl)) | network-law parameters in the 3D adjoint test ([adjoint](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv3d_adjoint_test.jl)) | KernelAbstractions residual kernel; the test files above run on CPU, no CUDA parity test file yet |
 
 What the matrix does not say: the `.krk` case file drives the LBM cases only (and the
 LBM shape sensitivities through its `Sensitivity` block); the FV solvers, the network
@@ -77,7 +76,7 @@ sphere drivers and is called from Julia, not selected from `.krk`. D3Q27 is not 
 |---|:-:|:-:|:-:|:-:|---|
 | Wall (bounce-back) | ✓ | ✓ | — | — | `Boundary north wall` |
 | Velocity (Zou-He) | ✓ | ✓ | ✓ | ✓ | `Boundary west velocity(ux=4*U*y*(H-y)/H^2)` |
-| Pressure/density outlet | ✓ (west, east) | ~ (east and top faces only; one no-NaN smoke test; see issue #20) | ~ | ✓ | `Boundary east pressure(rho=1.0)` |
+| Pressure/density outlet | ✓ (west, east) | ~ (east and top faces only; one no-NaN smoke test) | ~ | ✓ | `Boundary east pressure(rho=1.0)` |
 | Periodic | ✓ | ✓ | — | — | `Boundary x periodic` |
 | Fixed temperature (Dirichlet) | ✓ | ✓ | ✗ | ✗ | `Boundary west wall(T=1.0)`; from `.krk`, read only by `heat_conduction` cases (see the note below) |
 | Adiabatic (zero-flux) | ✓ | ✓ | — | — | default when no `T=` specified |
@@ -193,7 +192,7 @@ automatically — covers the following:
 | **Greek letters** (ν/nu, ρ/rho, σ/sigma, τ/tau …) | ✓ | [aliases](krk/aliases.md) |
 | ASCII aliases (`nu` → `ν`) | ✓ | [aliases](krk/aliases.md) |
 | **CLI wrapper** (`kraken run sim.krk`) | ✓ | `bin/kraken` (also `kraken info sim.krk`) |
-| `Backend <cpu\|cuda\|metal>` directive | ✓ | [directives](krk/directives.md) |
+| `Backend` directive | ✓ | [directives](krk/directives.md) |
 | Preset templates (cavity_2d, etc.) | ✓ | [presets](krk/presets.md) |
 | Setup helpers (`Setup reynolds = 100`) | ✓ | [helpers](krk/helpers.md) |
 | Sweep (parametric studies) | ✓ | [directives](krk/directives.md) |
@@ -208,20 +207,17 @@ automatically — covers the following:
 | Backend | Status | File type | Notes |
 |---|:-:|---|---|
 | CPU (KernelAbstractions) | ✓ | Float32/Float64 | reference |
-| Metal (Apple Silicon) | ~ | Float32 recommended | run on an M3 Max (throughput CSV only); no Metal test in the suite |
 | CUDA (NVIDIA) | ~ | Float32/Float64 | run on A100 and H100 on the QUT Aqua cluster (certification CSV for A100 only); CUDA tests in the suite self-skip without a GPU, and CI has no GPU runner |
 | ROCm (AMD) | ✗ | — | KA supports it, not tested |
 | oneAPI (Intel) | ✗ | — | — |
 
 - All kernels use `KernelAbstractions.@kernel` → single source, multi-backend.
-- **Fix a82957c:** `unsafe_trunc` instead of `trunc(Int, ...)` in all
-  refinement and dualgrid kernels (required for Metal; allocated on GPU).
 
 **Performance reference:** the one committed CUDA throughput measurement is 3461 MLUPS
 (BGK D2Q9, Float64, `N = 2048`, A100-40GB), 0.32 of that GPU's bandwidth ceiling
 (`benchmarks/results/certification_a100.csv`; see
 [GPU certification](users/benchmarks/gpu-certification.md)). No H100 LBM throughput
-number is published. Apple M3 Max throughput is in [Performance](benchmarks/performance.md).
+number is published.
 
 ## 9. Rheology
 
@@ -261,8 +257,8 @@ exponential) run in 3D in log-conformation form on the FVFD path only
 (`run_viscoelastic_fvfd_poiseuille_3d`, `run_viscoelastic_fvfd_extensional_3d`). Oldroyd-B
 is validated against analytic solutions and RheoTool on periodic Poiseuille and, with the
 velocity imposed, planar extension. The coupled planar-extension mode is not validated: two
-known defects of its driver (a velocity read-back after collision, issue #68, and Zou-He face
-rebuilds that skip the periodic z planes, issue #69) are open and recorded as broken tests.
+known defects of its driver (a velocity read-back after collision, and Zou-He face
+rebuilds that skip the periodic z planes) are open and recorded as broken tests.
 FENE-P, Giesekus and PTT against their closed-form simple-shear fixed points
 (FENE-P also against its transcendental planar-extension fixed point), and in the coupled
 flows through their Oldroyd-B limit and qualitative trends — see

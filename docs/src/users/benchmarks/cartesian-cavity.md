@@ -1,10 +1,10 @@
 # Lid-Driven Cavity (Cartesian)
 
 Steady 2D lid-driven cavity at Re = 100, 400, 1000. KrakeNN (D2Q9 BGK) matches the
-canonical **Ghia, Ghia & Shin (1982)** centreline data to **rel-L2 < 1 %** on the
+canonical **[Ghia, Ghia & Shin (1982)](@cite ghia1982high)** centreline data to **rel-L2 < 1 %** on the
 u-centreline at every Re, cross-checked against OpenFOAM `icoFoam`.
 
-KrakeNN (solid), icoFoam (dashed), Ghia 1982 (markers); `u(y)` left, `v(x)` right.
+KrakeNN (solid), icoFoam (dashed), [Ghia 1982](@cite ghia1982high) (markers); `u(y)` left, `v(x)` right.
 
 ![Cavity Re=100](cartesian-cavity-re100.png)
 
@@ -42,8 +42,8 @@ Full machine-readable data: `benchmarks/results/rheotool_compare/newtonian/error
 
 **KrakeNN (LBM, D2Q9 BGK).** Top-lid Zou–He velocity BC, no-slip halfway bounce-back
 on the three remaining walls. Diffusive scaling with `u_lid = 0.1` (lattice units),
-`ν = u_lid · N / Re`, iterated to `max|Δu_centreline| / max|u| < 1e-5`. Backend Metal
-Float32 (M3 Max); the Re = 1000 case re-run on CPU Float64 matched to < 0.01 %, so the
+`ν = u_lid · N / Re`, iterated to `max|Δu_centreline| / max|u| < 1e-5`. Backend GPU
+Float32; the Re = 1000 case re-run on CPU Float64 matched to < 0.01 %, so the
 residual is resolution, not single precision. Meshes 128² / 256² / 256².
 
 **OpenFOAM `icoFoam` (FVM cross-check).** v2412 (local Docker), transient solver to

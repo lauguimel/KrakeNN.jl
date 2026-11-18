@@ -35,7 +35,7 @@ designed or scoped but not shipped.
 | Boundary conditions | Stable | spatial, Zou-He, bounce-back, periodic |
 | Geometry | Stable | STL + voxelization, embedded boundaries |
 | Units & DSL | Stable | units system; `.krk` DSL + CLI |
-| Backends | Stable | CPU, CUDA, Metal via KernelAbstractions |
+| Backends | Stable | CPU, CUDA via KernelAbstractions |
 | Output | Stable | VTK / PNG / GIF |
 | Steady incompressible Navier–Stokes, SIMPLE | Stable | structured FV/FD, SIMPLE coupling, CPU and CUDA; see [Incompressible Navier–Stokes](users/incompressible-navier-stokes.md) |
 | Shared linear-solve service | Stable | `lin_factorize` / `lin_solve!`: CHOLMOD / UMFPACK on CPU, cuDSS on CUDA through the `CUDSS` extension; transposed solves and refactorisation, used by the FV adjoint, are on `dev/platform` |
@@ -45,7 +45,7 @@ designed or scoped but not shipped.
 | Capability | Status | Notes |
 |---|---|---|
 | Steady FV Newton solver (2D) | Tested on CPU in CI, CUDA tests outside CI | colocated FV residual with its exact Jacobian, solved by Newton through the linear-solve service; Newtonian, generalised-Newtonian and network viscosity laws; walls, periodic, inlet/outlet, immersed curved walls |
-| Steady FV Newton solver (3D) | Tested on CPU in CI | 3D residual, Jacobian and discrete adjoint (#141), optional energy equation, plane-PIV objective, GMRES + ILU(0) branch; no CUDA parity test file yet |
+| Steady FV Newton solver (3D) | Tested on CPU in CI | 3D residual, Jacobian and discrete adjoint, optional energy equation, plane-PIV objective, GMRES + ILU(0) branch; no CUDA parity test file yet |
 | FV energy equation | Tested on CPU in CI | temperature as a fourth Newton unknown with viscous heating and temperature-dependent viscosity; see [Thermal coupling](users/fv-thermal.md) |
 | Steady adjoints | Tested on CPU in CI, CUDA tests outside CI | FV: discrete adjoint on the Newton factors (`fv_steady_gradient`) for viscosity, law parameters and immersed-wall shape; LBM 2D and 3D: steady fixed-point adjoint for law parameters (`gnf_steady_law_gradient`, `gnf3d_steady_law_gradient`) |
 | Network laws | Tested on CPU in CI | `DenseNet` in the law slot of the FV and LBM solvers; ONNX import (`load_onnx_law`, test outside CI); see [Networks as laws](users/networks-as-laws.md) |

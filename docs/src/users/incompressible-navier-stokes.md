@@ -105,7 +105,7 @@ spatial convergence.
 
 Centreline velocity profiles — `u(y)` on the vertical centreline `x = 0.5` and
 `v(x)` on the horizontal centreline `y = 0.5` — against the canonical reference
-data of Ghia, Ghia & Shin (1982), *J. Comput. Phys.* 48, 387–411.
+data of [Ghia, Ghia & Shin (1982)](@cite ghia1982high), *J. Comput. Phys.* 48, 387–411.
 
 **Re = 100, 128²** — maximum centreline deviation **0.689 %** of `U_lid`
 (u-profile 0.572 %, v-profile 0.689 %; validation gate ≤ 5 %,

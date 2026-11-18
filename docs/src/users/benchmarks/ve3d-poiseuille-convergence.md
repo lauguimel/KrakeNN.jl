@@ -55,7 +55,7 @@ Where `C(y)` is curved — strongest at the wall, where `∂²C_xy/∂y²` is la
 smears the profile, flattening the near-wall conformation and feeding a too-large polymer
 stress back into the momentum equation (hence the +13 % velocity over-shoot). The
 **FVFD finite-volume log-conformation** path has **no such diffusive term**: it advects the
-matrix-logarithm `Ψ = log C` (Fattal–Kupferman 2004) with a flux-limited MUSCL–superbee
+matrix-logarithm `Ψ = log C` ([Fattal–Kupferman 2004](@cite fattal2004constitutive)) with a flux-limited MUSCL–superbee
 scheme and reconstructs `C = exp Ψ`, preserving positive-definiteness and the sharp
 near-wall curvature exactly.
 
@@ -115,7 +115,7 @@ conda run -n kraken-v0-3-figures python \
 
 ## References
 
-- R. Fattal, R. Kupferman (2004), *Constitutive laws for the matrix-logarithm of the
+- [R. Fattal, R. Kupferman (2004)](@cite fattal2004constitutive), *Constitutive laws for the matrix-logarithm of the
   conformation tensor*, J. Non-Newtonian Fluid Mech. **123**, 281–285 — the
   log-conformation representation that keeps `C` positive-definite and the near-wall
   curvature sharp.

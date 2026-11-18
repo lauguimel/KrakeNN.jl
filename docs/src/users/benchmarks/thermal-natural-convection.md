@@ -2,10 +2,10 @@
 
 Steady 2D natural convection in a differentially-heated square cavity at
 Ra = 10³, 10⁴, 10⁵ (Pr = 0.71). KrakeNN's double-distribution thermal LBM matches the
-canonical **de Vahl Davis (1983)** benchmark to **Nu err < 1 %** at every Ra (velocity
+canonical **[de Vahl Davis (1983)](@cite devahldavis1983)** benchmark to **Nu err < 1 %** at every Ra (velocity
 extrema < 1 %), cross-checked against OpenFOAM `buoyantBoussinesqSimpleFoam`.
 
-de Vahl Davis 1983 (black markers), KrakeNN LBM (blue squares), OpenFOAM (orange
+[de Vahl Davis 1983](@cite devahldavis1983) (black markers), KrakeNN LBM (blue squares), OpenFOAM (orange
 triangles); the OF Ra = 10⁴ point is omitted as under-converged.
 
 ![Nu vs Ra](thermal-natural-convection-nu.png)
@@ -20,10 +20,10 @@ and the crossing of the 1 % gate at N ≈ 384.
 | Ra   | Backend   | Mesh | Nu (KrakeNN) | Nu (dVD) | Nu err      |
 |------|-----------|------|-------------|----------|-------------|
 | 10³  | CPU F64   | 192² | 1.126       | 1.117    | **+0.79 %** |
-| 10⁴  | Metal F32 | 320² | 2.259       | 2.238    | **+0.93 %** |
-| 10⁵  | Metal F32 | 384² | 4.544       | 4.509    | **+0.79 %** |
+| 10⁴  | GPU F32   | 320² | 2.259       | 2.238    | **+0.93 %** |
+| 10⁵  | GPU F32   | 384² | 4.544       | 4.509    | **+0.79 %** |
 
-!!! warning "Measured before the thermal walls moved (issue #97)"
+!!! warning "Measured before the thermal walls moved"
     The rows above, the convergence plot and the 3D numbers below were measured
     when the thermal Dirichlet walls sat on the first and last nodes (cavity width
     `N − 1`) while the no-slip walls sat half a spacing outside them (width `N`).
@@ -46,7 +46,7 @@ the Nu error descends monotonically and only crosses below 1 % at **N ≈ 384** 
 convergence plot). At the opposite end, **Ra = 10³ must run in Float64**: its buoyancy
 force `β g ∝ 1/N³ ≈ 10⁻⁹` LU sinks below the Float32 epsilon for `N ≥ 320` and the
 convection cell collapses toward conduction. Where both precisions are valid
-(Ra = 10⁴/10⁵ at N=128) **Metal-F32 and CPU-F64 agree on Nu to 0.07–0.09 %**.
+(Ra = 10⁴/10⁵ at N=128) **GPU F32 and CPU F64 agree on Nu to 0.07–0.09 %**.
 
 ## Wall position (re-measured on CPU)
 
@@ -107,16 +107,16 @@ Driver `run_natural_convection_2d`, iterated to a steady Nusselt residual.
 steady SIMPLE, laminar; Ra set by fixing `ν = 10⁻³`, `α = ν/Pr`, `β ΔT = 1`, varying
 `g`. Nu from `snGrad(T)` on the hot patch. Meshes 128² (Ra = 10³), 192² (Ra = 10⁵).
 
-**Reference.** de Vahl Davis, G. (1983), *Natural convection of air in a square cavity:
+**Reference.** [de Vahl Davis, G. (1983)](@cite devahldavis1983), *Natural convection of air in a square cavity:
 a bench mark numerical solution*, Int. J. Numer. Methods Fluids 3, 249–264 — Pr = 0.71,
 hot-wall Nu₀ = 1.117 / 2.238 / 4.509 at Ra = 10³ / 10⁴ / 10⁵ (Table V; his cavity average Nu̅ is 1.118 / 2.243 / 4.519). KrakeNN computes a hot-wall mean, so this page compares with Nu₀.
 
 ## 3D — cubic cavity
 
 The same double-distribution thermal LBM extends to a **cubic** cavity (D3Q19 flow +
-D3Q19 temperature, driver `run_natural_convection_3d`), referenced to Tric et al. (2000)
-and cross-checked against Fusegi et al. (1991). A single-mesh exploratory run at 96³
-(Metal F32) gives Nu errors of **+1.45 % / +3.36 % / +6.29 %** at Ra = 10³ / 10⁴ / 10⁵
+D3Q19 temperature, driver `run_natural_convection_3d`), referenced to [Tric et al. (2000)](@cite tric2000first)
+and cross-checked against [Fusegi et al. (1991)](@cite fusegi1991numerical). A single-mesh exploratory run at 96³
+(GPU F32) gives Nu errors of **+1.45 % / +3.36 % / +6.29 %** at Ra = 10³ / 10⁴ / 10⁵
 vs Tric — the boundary layer thins as Ra^(1/4), so the residual grows with Ra as
 expected. These three points are tabulated in
 `benchmarks/results/repro/thermal/kraken_natconv_3d_results.csv`.
@@ -128,9 +128,9 @@ expected. These three points are tabulated in
 > [validation matrix](validation-matrix.md), the quantitative 3D thermal benchmark is a
 > **future item**; the 3D driver is wired and smoke-validated today.
 
-References: Tric, E., Labrosse,
-G. & Betrouni, M. (2000), Int. J. Heat Mass Transfer 43, 4043–4056; Fusegi, T., Hyun,
-J.M., Kuwahara, K. & Farouk, B. (1991), Int. J. Heat Mass Transfer 34, 1543–1557.
+References: [Tric, E., Labrosse,
+G. & Betrouni, M. (2000)](@cite tric2000first), Int. J. Heat Mass Transfer 43, 4043–4056; [Fusegi, T., Hyun,
+J.M., Kuwahara, K. & Farouk, B. (1991)](@cite fusegi1991numerical), Int. J. Heat Mass Transfer 34, 1543–1557.
 
 ## Caveats
 
@@ -140,7 +140,7 @@ J.M., Kuwahara, K. & Farouk, B. (1991), Int. J. Heat Mass Transfer 34, 1543–15
   reference, not a KrakeNN issue; KrakeNN's Ra = 10⁴ stands on its independent dVD
   validation (+0.93 %).
 - **Low-Ra precision floor.** Ra = 10³ requires Float64 (the `β g ∝ 1/N³` body force
-  underflows F32 for `N ≥ 320`). Use CPU F64 at low Ra; reserve Metal F32 for Ra ≥ 10⁴.
+  underflows F32 for `N ≥ 320`). Use CPU F64 at low Ra; reserve GPU F32 for Ra ≥ 10⁴.
 - **Rayleigh–Bénard is qualitative only.** The bottom-heated, periodic-side demo
   (`examples/rayleigh_benard.krk`) develops convection rolls above Ra_c ≈ 1708 but
   asserts no quantitative roll-cell reference.
@@ -156,5 +156,5 @@ run_simulation("examples/natural_convection_3d.krk")    # cubic 3D cavity
 
 The presets set `ν`, `Pr`, `Ra`, the thermal module and the cavity walls; set the
 backend and resolution per the precision recipe to reproduce a specific table entry
-(CPU F64 at N=192 for Ra=10³; Metal F32 at N=320/384 for Ra=10⁴/10⁵). Plots are
+(CPU F64 at N=192 for Ra=10³; GPU F32 at N=320/384 for Ra=10⁴/10⁵). Plots are
 regenerated with `bench/scratch/plot_thermal_natconv.jl` (CairoMakie, `--project=docs`).

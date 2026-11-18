@@ -6,7 +6,7 @@ measuring the error against known analytical or reference solutions at
 increasing resolution.
 
 All runs use single-relaxation-time (BGK) collision on a D2Q9 lattice.
-Hardware: Apple M3 Max (CPU); see the [Hardware](@ref) page.
+Runs are on CPU.
 
 ## 1. Poiseuille channel flow
 
@@ -97,7 +97,7 @@ julia --project benchmarks/convergence_thermal.jl
 
 Nusselt number on a differentially heated square cavity at Rayleigh number
 ``\text{Ra} = 10^3``, validated against the reference solution of
-De Vahl Davis (1983).
+[De Vahl Davis (1983)](@cite devahldavis1983).
 
 | ``N`` | ``\text{Nu}_{\text{KrakeNN}}`` | ``\text{Nu}_{\text{ref}}`` | Relative error |
 |------:|------------------------------:|---------------------------:|---------------:|

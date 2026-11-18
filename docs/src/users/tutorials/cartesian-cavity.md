@@ -2,8 +2,8 @@
 
 This tutorial walks through the **lid-driven cavity** — the canonical
 incompressible-flow test case — end to end: the physics, the `.krk` file, how to
-run it, and what result to expect. The quantitative validation against the Ghia,
-Ghia & Shin (1982) reference lives on the
+run it, and what result to expect. The quantitative validation against the [Ghia,
+Ghia & Shin (1982)](@cite ghia1982high) reference lives on the
 [Cartesian cavity benchmark page](../benchmarks/cartesian-cavity.md); this page is
 the hands-on companion to it.
 
@@ -87,8 +87,8 @@ run_simulation("examples/cavity.krk")
 
 The runner parses the file, builds a D2Q9 lattice with the BGK collision, applies
 the BCs, iterates 60 000 steps, and writes `output/cavity_*.vtr`. By default it
-uses the available accelerated backend (Metal Float32 on an Apple M-series; CUDA
-on NVIDIA). Open the `.vtr` snapshots in ParaView to see the primary vortex.
+runs on CPU; add `Backend cuda` to the file to run on an NVIDIA GPU
+(see [Backend](../../krk/directives.md#backend)). Open the `.vtr` snapshots in ParaView to see the primary vortex.
 
 ## Expected result
 
@@ -98,7 +98,7 @@ centre as `Re` grows, with secondary corner vortices appearing at `Re = 1000`.
 
 Quantitatively, the standard check is the **u-velocity along the vertical
 centreline (x = 0.5)** and the **v-velocity along the horizontal centreline
-(y = 0.5)**, compared to Ghia 1982. As reported on the benchmark page, KrakeNN (BGK)
+(y = 0.5)**, compared to [Ghia 1982](@cite ghia1982high). As reported on the benchmark page, KrakeNN (BGK)
 lands at a relative-L2 error on the u-centreline of **0.47 % / 0.41 % / 1.05 %** at
 `Re = 100 / 400 / 1000`, clearing the strict < 1 % gate at `Re = 100` and `400`
 and effectively at `Re = 1000`. OpenFOAM `icoFoam` independently validates the same

@@ -7,12 +7,10 @@
 # **Concepts:** [Thermal DDF](../theory/08_thermal_ddf.md) ·
 # Boussinesq coupling
 #
-# **Validates against:** De Vahl Davis (1983) — Nusselt number vs Rayleigh
+# **Validates against:** [De Vahl Davis (1983)](@cite devahldavis1983) — Nusselt number vs Rayleigh
 # [`10.1002/fld.1650030305`](https://doi.org/10.1002/fld.1650030305)
 #
 # **Download:** [`rayleigh_benard.krk`](../assets/krk/rayleigh_benard.krk)
-#
-# **Hardware:** Apple M3 Max, ~90s wall-clock at 128×64 (Ra = 10⁵)
 #
 # ![Velocity magnitude field for Rayleigh-Benard convection at steady state.  The convection rolls carry fast fluid up the hot plumes and down the cold ones, with quiet cores between the rolls.](rayleigh_benard_velocity.svg)
 #

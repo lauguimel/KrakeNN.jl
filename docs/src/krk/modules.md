@@ -1,7 +1,7 @@
 # Modules
 
-A `Module <name>` directive toggles an optional physics add-on. KrakeNN's
-v0.1.0 DSL recognizes two modules:
+A `Module <name>` directive toggles an optional physics add-on. This page
+documents two modules:
 
 - `thermal` — couple the LBM to a thermal DDF (double-distribution function).
 - `axisymmetric` — rewrite the 2D D2Q9 kernel on an `(r, z)` mesh with an

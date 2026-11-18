@@ -1,7 +1,7 @@
 # Viscoelastic constitutive models — FVFD log-conformation (3D)
 
 KrakeNN ships **four** 3D viscoelastic constitutive closures, all evolved in the
-log-conformation variable `Ψ = log C` (Fattal & Kupferman 2004) by the same
+log-conformation variable `Ψ = log C` ([Fattal & Kupferman 2004](@cite fattal2004constitutive)) by the same
 finite-volume / finite-difference (**FVFD**) polymer transport that the
 [Viscoelastic Poiseuille](ve3d-poiseuille-convergence.md) and
 [Viscoelastic cylinder](viscoelastic-cylinder.md) benchmarks use. They differ
@@ -29,8 +29,8 @@ adds the Peterlin factor). Only the relaxation `R(C)` changes:
 | **PTT** | `LogConfPTT(G, λ, ε, variant)` | `Y(tr C)·(C − I)` | `ε ≥ 0` | `ε = 0` |
 
 For PTT the scalar trace multiplier is `Y(tr C) = 1 + ε(tr C − 3)` (`:linear`,
-Phan-Thien & Tanner 1977) or `Y(tr C) = exp(ε(tr C − 3))` (`:exponential`,
-Phan-Thien 1978). For Giesekus the quadratic mobility acts per-eigenvalue,
+[Phan-Thien & Tanner 1977](@cite phanthien1977new)) or `Y(tr C) = exp(ε(tr C − 3))` (`:exponential`,
+[Phan-Thien 1978](@cite phanthien1978nonlinear)). For Giesekus the quadratic mobility acts per-eigenvalue,
 `(c_i − 1)·(1 + α(c_i − 1))`, enhancing relaxation of stretched modes; for PTT
 the *same* scalar `Y` multiplies every eigenvalue.
 
@@ -225,15 +225,15 @@ The shipped viscoelastic `.krk` presets (sphere, extensional, cylinder) live in
 
 ## References
 
-- R. Fattal, R. Kupferman (2004), *Constitutive laws for the matrix-logarithm of
+- [R. Fattal, R. Kupferman (2004)](@cite fattal2004constitutive), *Constitutive laws for the matrix-logarithm of
   the conformation tensor*, J. Non-Newtonian Fluid Mech. **123**, 281–285 — the
   log-conformation representation shared by all four models.
-- H. Giesekus (1982), *A simple constitutive equation for polymer fluids based on
+- [H. Giesekus (1982)](@cite giesekus1982simple), *A simple constitutive equation for polymer fluids based on
   the concept of deformation-dependent tensorial mobility*, J. Non-Newtonian
   Fluid Mech. **11**, 69–109.
-- N. Phan-Thien, R.I. Tanner (1977), *A new constitutive equation derived from
+- [N. Phan-Thien, R.I. Tanner (1977)](@cite phanthien1977new), *A new constitutive equation derived from
   network theory*, J. Non-Newtonian Fluid Mech. **2**, 353–365.
-- F. Pimenta, M.A. Alves (2017), *Stabilization of an open-source finite-volume
+- [F. Pimenta, M.A. Alves (2017)](@cite pimenta2017stabilization), *Stabilization of an open-source finite-volume
   solver for viscoelastic fluid flows*, J. Non-Newtonian Fluid Mech. **239**,
   85–104 — the RheoTool reference.
 

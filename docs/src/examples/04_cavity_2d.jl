@@ -9,12 +9,10 @@
 # [Boundary conditions](../theory/05_boundary_conditions.md) ·
 # [From 2D to 3D](../theory/06_from_2d_to_3d.md)
 #
-# **Validates against:** Ghia, Ghia, Shin (1982)
+# **Validates against:** [Ghia, Ghia, Shin (1982)](@cite ghia1982high)
 # [`10.1016/0021-9991(82)90058-4`](https://doi.org/10.1016/0021-9991(82)90058-4)
 #
 # **Download:** [`cavity.krk`](../assets/krk/cavity.krk)
-#
-# **Hardware:** Apple M3 Max, ~30s wall-clock at N = 128×128
 #
 # ![Velocity magnitude field for the 2D lid-driven cavity at Re = 100.  The primary recirculation vortex is visible, with the highest velocities near the lid and a quiet core in the centre.](cavity_umag.svg)
 #
@@ -226,13 +224,12 @@ x_norm     = [(i - 0.5) / N for i in 1:N]
 #
 # # 3D --- Lid-driven cavity (D3Q19)
 #
-# **Validates against:** Ku, Hirsh & Taylor (1987) — centerline profiles
+# **Validates against:** [Ku, Hirsh & Taylor (1987)](@cite kuhirshtaylor1987) — centerline profiles
 # [`10.1016/0021-9991(87)90193-8`](https://doi.org/10.1016/0021-9991(87)90193-8)
 #
 # **Download:** [`cavity_3d.krk`](../assets/krk/cavity_3d.krk)
 #
-# **Hardware:** Apple M3 Max, ~5 min wall-clock at N = 64³ (CPU) /
-# NVIDIA H100, ~30s at N = 64³
+# **Hardware:** NVIDIA H100, ~30 s at N = 64³
 #
 # ![Cavity 3D streamlines](../assets/figures/cavity_3d_umag.png)
 #
@@ -393,7 +390,7 @@ y_norm     = [(j - 0.5) / N for j in 1:N]
 # ## References
 #
 # - [Ghia *et al.* (1982)](@cite ghia1982high) --- Benchmark centreline data (2D)
-# - Ku, Hirsh & Taylor (1987)
+# - [Ku, Hirsh & Taylor (1987)](@cite kuhirshtaylor1987)
 #   [`10.1016/0021-9991(87)90193-8`](https://doi.org/10.1016/0021-9991(87)90193-8)
 #   --- 3D centreline profiles
 # - [Zou & He (1997)](@cite zou1997pressure) --- Zou--He velocity BC

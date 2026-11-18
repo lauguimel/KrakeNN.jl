@@ -1,7 +1,7 @@
 # Viscoelastic cylinder (Oldroyd-B)
 
 Viscoelastic flow past a confined cylinder — the standard High-Weissenberg-Number-Problem
-(HWNP) testbed of **Alves, Oliveira & Pinho (2001)**. At the production resolution
+(HWNP) testbed of **[Alves, Pinho & Oliveira (2001)](@cite alves2001flow)**. At the production resolution
 `R = 50`, KrakeNN's TRT-LBM cut-link drag matches **RheoTool** (rheoFoam, OpenFOAM-9,
 log-conformation) to **better than 1 %** on the integrated drag coefficient `Cd` across
 the validated range `Wi ≤ 1` at `β = 0.59` — `−0.75 %` at the most elastic point `Wi = 1`.
@@ -28,16 +28,15 @@ The strict **< 1 % on `Cd`** gate is met across `Wi ≤ 1` (R = 50, β = 0.59, R
 
 !!! note "Re-measured after the TRT Guo forcing fix (2026-10-14)"
     The `Cd` values on this page were re-measured on 2026-10-14 after the fix of the
-    TRT Guo forcing (#67), which injected `g·F` per step instead of `F` (`g = 1.019` at
-    the `ν = 0.15` used here). Same settings as job 22199679 (Aqua A100, CUDA Float64,
-    300 000 steps). Post-fix source `edbc20916`: jobs 26763246/47/48 (`β = 0.59`,
-    `R = 10/30/50`), 26766115 (`β` sweep), 26766116/26766117 (high-`Wi` staircase,
-    `R = 50`/`R = 30`). Pre-fix control at `249146d4d` (job 26763249) gives
+    TRT Guo forcing, which injected `g·F` per step instead of `F` (`g = 1.019` at
+    the `ν = 0.15` used here). The runs used an A100 GPU, CUDA Float64, 300 000 steps,
+    for `β = 0.59` at `R = 10/30/50`, the `β` sweep and the high-`Wi` staircase at
+    `R = 50` and `R = 30`. A control run without the fix gives
     `Cd = 119.2410` at `Wi = 1`, `R = 50`, the published value. At `β = 0.59` the fix
     moves `Cd` by +0.03 % to +0.23 % (`Wi = 0.1` to `1`, `R = 10` to `50`).
 
 KrakeNN reproduces the **characteristic elastic signature** reported across the cylinder
-literature (Alves–Oliveira–Pinho 2001; Hulsen et al. 2005; Claus & Phillips 2013): a
+literature ([Alves–Pinho–Oliveira 2001](@cite alves2001flow); [Hulsen et al. 2005](@cite hulsen2005flow); [Claus & Phillips 2013](@cite claus2013viscoelastic)): a
 shallow minimum near `Wi ≈ 0.5` followed by an elastic upturn — not just a single
 matched value. The agreement improves monotonically as the cylinder is resolved
 (`Wi = 1`: −6.1 % / −1.7 % / −0.75 % at R = 10 / 30 / 50). This does not show that the
@@ -54,7 +53,7 @@ pre-fix forcing; the values above differ from them by +0.03 % to +0.23 %. Full d
 
 **KrakeNN (TRT-LBM + log-conformation finite-volume polymer transport).** A D2Q9 TRT
 collision for the flow; a separate finite-volume solver advects the matrix-logarithm of
-the polymer conformation tensor (Fattal–Kupferman 2004) with MUSCL–superbee advection
+the polymer conformation tensor ([Fattal–Kupferman 2004](@cite fattal2004constitutive)) with MUSCL–superbee advection
 and couples the extra-stress `τ_p = (ν_p/λ)(C − I)` back as a body force. Cylinder on
 the channel centreline. The channel walls are half-way bounce-back; the curved cylinder
 wall is a linearly interpolated (Bouzidi) bounce-back that uses the analytic wall distance
@@ -86,10 +85,10 @@ Until the reference runs are repeated with their logs kept, read the comparison 
 "agreement with the stored `Cd` values", and do not read it as agreement with a run
 verified to be steady.
 
-**Reference.** M. A. Alves, P. J. Oliveira, F. T. Pinho (2001), *The flow of
+**Reference.** [M. A. Alves, F. T. Pinho, P. J. Oliveira (2001)](@cite alves2001flow), *The flow of
 viscoelastic fluids past a cylinder: finite-volume high-resolution methods*,
 J. Non-Newtonian Fluid Mech. **97**, 207–232 — the canonical confined-cylinder HWNP
-benchmark (cross-checked against Hulsen et al. 2005 and Claus & Phillips 2013).
+benchmark (cross-checked against [Hulsen et al. 2005](@cite hulsen2005flow) and [Claus & Phillips 2013](@cite claus2013viscoelastic)).
 
 ## Caveats
 
@@ -101,7 +100,7 @@ benchmark (cross-checked against Hulsen et al. 2005 and Claus & Phillips 2013).
   unit/convention artifact (every candidate reference stress cancels in the ratio). The
   integrated **drag** — the primary gate — matches to < 1 % at `β = 0.59`. See
   `m8_refs/N1_comparison.csv` (pre-fix ratios 0.770 / 0.704 / 0.890 / 1.437; after the
-  #67 fix 0.771 / 0.705 / 0.894 / 1.448).
+  forcing fix 0.771 / 0.705 / 0.894 / 1.448).
 - **β ≤ 0.1 — runs no longer diverge, accuracy not established.** Drag decreases as
   the polymer fraction grows (β = 0.59 → 0.30). Earlier versions returned NaN
   there (RheoTool's PETSc solver aborts at `t ≈ 5`). The cause was the pair of
@@ -152,13 +151,13 @@ reference data, the `.krk`, and `plot.py`):
 
 ## References
 
-- M. A. Alves, P. J. Oliveira, F. T. Pinho (2001), *The flow of viscoelastic fluids
+- [M. A. Alves, F. T. Pinho, P. J. Oliveira (2001)](@cite alves2001flow), *The flow of viscoelastic fluids
   past a cylinder: finite-volume high-resolution methods*, J. Non-Newtonian Fluid
   Mech. **97**, 207–232.
-- M. A. Hulsen, R. Fattal, R. Kupferman (2005), *Flow of viscoelastic fluids past a
+- [M. A. Hulsen, R. Fattal, R. Kupferman (2005)](@cite hulsen2005flow), *Flow of viscoelastic fluids past a
   cylinder at high Weissenberg number: stabilized simulations using matrix
   logarithms*, J. Non-Newtonian Fluid Mech. **127**, 27–39.
-- R. Fattal, R. Kupferman (2004), *Constitutive laws for the matrix-logarithm of the
+- [R. Fattal, R. Kupferman (2004)](@cite fattal2004constitutive), *Constitutive laws for the matrix-logarithm of the
   conformation tensor*, J. Non-Newtonian Fluid Mech. **123**, 281–285.
-- S. Claus, T. N. Phillips (2013), *Viscoelastic flow around a confined cylinder using
+- [S. Claus, T. N. Phillips (2013)](@cite claus2013viscoelastic), *Viscoelastic flow around a confined cylinder using
   spectral/hp element methods*, J. Non-Newtonian Fluid Mech. **200**, 131–146.

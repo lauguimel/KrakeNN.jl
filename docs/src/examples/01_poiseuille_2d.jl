@@ -14,8 +14,6 @@
 #
 # **Download:** [`poiseuille.krk`](../assets/krk/poiseuille.krk)
 #
-# **Hardware:** Apple M3 Max, ~10s wall-clock at N = 4×32
-#
 # ![Velocity magnitude field for the converged Poiseuille flow.  The parabolic profile is visible as horizontal bands: zero at the walls (top and bottom) and maximum along the channel centreline, uniform along the periodic streamwise direction.](poiseuille_umag.svg)
 #
 # ---

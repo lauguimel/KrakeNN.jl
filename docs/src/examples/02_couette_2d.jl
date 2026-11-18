@@ -12,8 +12,6 @@
 #
 # **Download:** [`couette.krk`](../assets/krk/couette.krk)
 #
-# **Hardware:** Apple M3 Max, ~10s wall-clock at N = 4×32
-#
 # ![Velocity magnitude field for the converged Couette flow.  The linear profile appears as smooth horizontal bands: maximum at the moving bottom wall and decreasing to zero at the stationary top wall, uniform along the periodic streamwise direction.](couette_umag.svg)
 #
 # ---

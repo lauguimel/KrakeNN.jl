@@ -8,8 +8,8 @@
 # distributions.
 #
 # **References**:
-# Krüger et al. (2017) [kruger2017lattice](@cite kruger2017lattice) §12,
-# Fattal & Kupferman (2004) [fattal2004constitutive](@cite fattal2004constitutive).
+# [Krüger et al. (2017)](@cite kruger2017lattice) §12,
+# [Fattal & Kupferman (2004)](@cite fattal2004constitutive).
 #
 # ## Total stress decomposition
 #
@@ -79,7 +79,7 @@
 #
 # ## Saramito model
 #
-# The **Saramito (2007)** model extends Oldroyd-B with a yield stress,
+# The **[Saramito (2007)](@cite saramito2007new)** model extends Oldroyd-B with a yield stress,
 # combining viscoelasticity with viscoplasticity.  Below the yield stress
 # ``\tau_y``, the material behaves as a Kelvin-Voigt viscoelastic solid;
 # above it, as an Oldroyd-B fluid.  This is achieved by modifying the

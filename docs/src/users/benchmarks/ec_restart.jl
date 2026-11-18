@@ -1,6 +1,6 @@
 # # Electroconvection restart and controlled continuation
 #
-# This client implements the shared state contract for Issue #22. It does not
+# This client implements the shared simulation-state (checkpoint) contract. It does not
 # establish an electroconvection onset or hysteresis benchmark. The scientific
 # target is Wu et al., Physical Review E 88, 053018 (2013),
 # DOI: 10.1103/PhysRevE.88.053018, Figs. 3--6.

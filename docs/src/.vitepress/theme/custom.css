@@ -277,3 +277,12 @@
 .vp-doc a.kraken-card.text .kraken-card-body {
   padding: 24px;
 }
+
+/* Tables: Documenter writes `style="text-align:right"` on every cell of a
+   Markdown table whose separator row has no colon (`|---|`), so prose cells
+   came out right-aligned. Override that default to left; centred columns
+   (`|:-:|`) keep their alignment. */
+.vp-doc table th[style*="text-align:right"],
+.vp-doc table td[style*="text-align:right"] {
+  text-align: left !important;
+}

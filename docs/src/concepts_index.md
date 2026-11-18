@@ -132,6 +132,5 @@ does not.
 
 ## Limitations
 
-For the honest list of what is and is not in v0.2.0 — including
-multiphase, non-Newtonian, and high density-ratio flows, all of which
-are deferred — see [Limitations](theory/10_limitations.md).
+For what the lattice Boltzmann method cannot do, and how to work within
+it, see [Limitations](theory/10_limitations.md).

@@ -6,17 +6,6 @@ that maps to an entry in
 
 ## Machines used
 
-### `apple_m2` — CPU baseline
-
-| Property | Value |
-|:---------|:------|
-| Model    | Apple M3 Max |
-| Cores    | 8 (4P + 4E) |
-| RAM      | 16 GB unified |
-| OS       | macOS 14 |
-| Julia    | 1.11 |
-| Notes    | Single-thread unless stated otherwise |
-
 ### `aqua_h100` — GPU target
 
 | Property  | Value |

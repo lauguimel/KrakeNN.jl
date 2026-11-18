@@ -240,8 +240,7 @@ weight gradient matches the parameter-dual reference.
 
 Limits:
 
-- this test runs in the full CI job only (Julia 1.11 and 1.12, as a separate step
-  since #144), not on the quick job that every pull request gets. It can be run on its
+- this test runs in the full CI job only (Julia 1.11 and 1.12, as a separate step), not on the quick job that every pull request gets. It can be run on its
   own with `KRAKEN_ONLY=platform/onnx_law_test.jl`. One recorded GPU-node run: 24 of 24
   checks passed on an H100 node (2026-11-14), largest relative error against PyTorch
   1.1e-7;

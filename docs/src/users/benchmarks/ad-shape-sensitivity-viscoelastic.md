@@ -160,7 +160,7 @@ result.gradient
 
 The standalone adjoint `dJ/dR` matches a central finite difference of the
 converged forward to **0.63%** (under the 1% target; re-measured on 2026-10-12 after
-the TRT Guo forcing fix, #67, it was 0.42% before). The finite-difference
+the TRT Guo forcing fix; it was 0.42% before). The finite-difference
 reference rebuilds the matched geometry at `R ± h`, reconverges each forward
 tightly, and central-differences the inline polymeric drag at the perturbed
 converged states; it also asserts the cut-link topology (cut count and solid
