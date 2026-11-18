@@ -1,285 +1,42 @@
-# Incompressible steady Navier–Stokes (FVFD/SIMPLE)
+# Finite volumes
 
-A steady, laminar, Newtonian, **incompressible** Navier–Stokes solver built on
-KrakeNN's FVFD (finite-volume/finite-difference) operators, with **SIMPLE**
-pressure–velocity coupling on a collocated grid (Rhie–Chow face interpolation,
-checkerboard-free pressure). The discretization is **cut-cell-ready**: the
-pressure-Poisson seam is the same one validated on a tilted embedded wall in the
-cut-cell GPU benchmark. The solver is **backend-parametric**: every field is
-allocated through an array type `atype` and every elementwise operation is a
-KernelAbstractions `@kernel`, so the *identical source* runs on the CPU and on
-CUDA (Float64), with bit-identical results (GPU↔CPU parity `‖Δ‖∞ ≈ 1e-16`).
+The finite-volume (FV) solvers compute **steady** incompressible flows: the state the
+flow settles into when nothing changes any more. They cut the domain into cells, write
+one balance per cell, and solve all the balances together.
 
-## When to use it (and when to use LBM instead)
+## When FV, when lattice Boltzmann
 
-The choice is about the **flow regime**, not about raw GPU throughput.
+A steady incompressible flow is an elliptic problem: a pressure change at one point is
+felt everywhere at once. An FV solver can couple the whole domain in each iteration, so
+it reaches the steady state in few iterations. Lattice Boltzmann (LBM) moves information
+by about one cell per time step and has to wait out the transient, which takes many more
+steps. For flows that change in time (vortex shedding, start-up), the time steps are the
+answer itself, and LBM is the right tool.
 
-An incompressible steady problem is **elliptic**: the sound speed is infinite,
-so a pressure perturbation is felt everywhere in the domain instantly. The
-steady solver honours that physics — each pressure-Poisson solve couples the
-whole domain globally — and therefore relaxes to the steady state in roughly
-**10³–10⁴ outer iterations**. An unsteady explicit method such as LBM propagates
-information at most one cell per time step and must *wait out* the physical
-transient, typically **10⁶–10⁷ time steps** to reach the same steady state.
-That three-to-four-order-of-magnitude gap in iteration count — *not*
-per-kernel GPU throughput, where LBM's single fused local kernel is unbeatable —
-is this solver's real advantage for steady cases.
-
-Conversely, for **genuinely unsteady / transient flows** the time steps are not
-overhead but the answer itself, and LBM remains the right tool in KrakeNN.
-
-| Problem | Use |
+| Problem | Solver |
 |---|---|
-| Steady laminar incompressible (cavity, channel, slow flow around obstacles) | this solver |
-| Transient / time-resolved dynamics (vortex shedding, waves, startup flows) | LBM |
+| Steady flow, fit a law or parameter | FV Newton |
+| Steady flow, no gradient needed | FV Newton or SIMPLE |
+| Time-dependent flow | [Lattice Boltzmann](../concepts_index.md) |
 
-## How to run
+## Two FV solvers
 
-The solver stack is **registered in the package API**: `using KrakeNN` exports
-the drivers (`solve_incns_simple`, `solve_incns_cavity`, `solve_incns_cavity_mg`,
-`solve_incns_projection`, `solve_incns_manifold`) plus the platform contract
-`IncNS <: AbstractMethod` — the same call is reachable as
-`solve(params, IncNS(:cavity_mg))`, returning an `IncNSSolution`. There is *no*
-`.krk` seam yet. (The solver files remain standalone-include-able for scripts
-that don't load the package.)
+- **Newton** solves all cell balances at once with their exact derivatives. It returns
+  gradients, accepts a network as viscosity law and has an energy equation. 2D and 3D.
+  It is the FV solver used to learn from a flow.
+- **SIMPLE** solves velocity and pressure one after the other. Cheap per iteration, no
+  gradient. 2D.
 
-**Plane Poiseuille** (body-force-driven periodic channel, direct
-factorize-once linear solves):
+## The pages, in reading order
 
-```julia
-# julia --project=.
-using KrakeNN
+1. [Cells and residual](../methods/fv-concepts.md): grid, unknowns, what "residual" means.
+2. [Newton's method](../methods/fv-newton.md): the Jacobian, line search, pseudo-time.
+3. [Linear solvers](../methods/fv-linear-solvers.md): direct factorisation, GMRES and
+   preconditioners, in 2D and 3D; what was tried and why it fails.
+4. [SIMPLE](../methods/fv-simple.md): the segregated solver.
+5. [Energy equation](fv-thermal.md): temperature, viscous heating, thermal laws.
+6. [Gradients](../methods/gradients.md): the adjoint of the Newton solver.
 
-res = solve_incns_simple(; nx=8, ny=64, H=1.0, mu=1.0, G=1.0,
-                         relax=(u=0.7, p=0.3), tol=1e-10, maxiter=300)
-res.converged          # true (a few outer iterations)
-res.u, res.v, res.p    # converged cell-centred fields
-```
-
-**Lid-driven cavity** (matrix-free multigrid for both the momentum predictor
-and the pressure correction), CPU:
-
-```julia
-# julia --project=.
-using KrakeNN
-
-res = solve_incns_cavity_mg(; nx=128, ny=128, U_lid=1.0, Re=100.0,
-                            relax=(u=0.7, p=0.3), tol=1e-7, vel_tol=1e-6,
-                            maxiter=8000)
-res.converged, res.iters    # (true, ~3.2e3 outer iterations)
-```
-
-The same call on an NVIDIA GPU — same source, two keyword changes:
-
-```julia
-using KrakeNN, CUDA
-res = solve_incns_cavity_mg(; nx=512, ny=512, U_lid=1.0, Re=1000.0,
-                            relax=(u=0.5, p=0.2), tol=1e-7, vel_tol=1e-6,
-                            maxiter=60000,
-                            backend_ka=CUDABackend(), atype=CuArray{Float64})
-```
-
-The latency-oriented defaults (`norm_stride=25, mg_cycles=3, mom_mg_cycles=1`)
-are already the measured fast path; the CUDA-graph executor that completes the
-production GPU configuration (see the
-[ablation below](#gpu-efficiency-ablation-where-the-time-went)) stays
-**manual-load**: `include("src/methods/inc_ns/cavity_mg_cuda.jl")` after
-`using CUDA` (it is deliberately not part of the CPU-only package).
-
-## Validation
-
-All profiles below are regenerated by `docs/generate_incns_figures.jl`
-(CPU runs, CSV output) and plotted dark by `docs/plot_incns_validation.py`.
-
-### Plane Poiseuille — analytic parabola
-
-Body-force-driven periodic channel on an 8×64 grid. The converged x-averaged
-profile matches the analytic parabola `u(y) = (G/2μ) y (H − y)` at
-**0.033 % relative L2 error** (gate ≤ 1 %,
-`test/analytical/incns_poiseuille.jl`), with zero cross-flow and second-order
-spatial convergence.
-
-![Poiseuille profile vs analytic](incns-poiseuille.png)
-
-### Lid-driven cavity — Ghia, Ghia & Shin (1982)
-
-Centreline velocity profiles — `u(y)` on the vertical centreline `x = 0.5` and
-`v(x)` on the horizontal centreline `y = 0.5` — against the canonical reference
-data of [Ghia, Ghia & Shin (1982)](@cite ghia1982high), *J. Comput. Phys.* 48, 387–411.
-
-**Re = 100, 128²** — maximum centreline deviation **0.689 %** of `U_lid`
-(u-profile 0.572 %, v-profile 0.689 %; validation gate ≤ 5 %,
-`test/analytical/incns_cavity_mg_ghia.jl`). Converged in ~3 150 outer
-iterations, about 20 s on a laptop CPU.
-
-![Cavity Re=100 centerlines vs Ghia](incns-cavity-re100.png)
-
-**Re = 1000, 256²** (figure below; ~9 450 outer iterations, ~80 s laptop CPU) —
-maximum centreline deviation **4.11 %** (u) / **4.16 %** (v) of `U_lid`. The
-error is dominated by the first-order upwind advection at the steep-gradient
-peaks and **improves with grid**: the A100 benchmark run of the same case at
-**512² reaches 2.31 %** (`benchmarks/results/cavity_gpu_aqua_a100.md`).
-
-![Cavity Re=1000 centerlines vs Ghia](incns-cavity-re1000.png)
-
-## GPU benchmarks (A100)
-
-All numbers below are measured results from Aqua A100-SXM4-40GB runs, Float64,
-recorded in `benchmarks/results/poisson_gpu_aqua_a100.md`,
-`benchmarks/results/poisson_mg_gpu_aqua_a100.md`,
-`benchmarks/results/cavity_gpu_aqua_a100.md` and
-`benchmarks/results/cavity_gpu_ablation_aqua_a100.md`; the figures are rendered
-by `docs/plot_incns_gpu_benchmarks.py`. They tell one consistent — and honest —
-story: **per-solve GPU speed-ups are large and grow with problem size; the
-segregated SIMPLE loop as first written could not feed them to the end-to-end
-solve — until the orchestration levers measured in the ablation below closed
-the gap.**
-
-### Per-solve speed-up grows with size
-
-Two pressure-Poisson back-ends, same node, GPU vs CPU:
-
-- **cuDSS (assembled sparse, factorize-once)** on the cut-cell Poisson:
-  the per-iteration *solve* (back-substitution) reaches **30× at 1 M DOF**
-  (4.0× → 8.6× → 21× → 30× from 16 k to 1 M), with GPU↔CPU parity ~1e-12.
-  Factorization itself is ~3× *slower* on the GPU, but the Poisson matrix is
-  geometry-only — factorized **once**, reused over every SIMPLE iteration.
-  Amortized over a steady 1 M-DOF cavity (~3 200 outer iterations) that is
-  ≈ 351 s CPU vs ≈ 15 s GPU, **~23× end-to-end on the linear-solve budget**.
-- **Matrix-free multigrid** (red-black Gauss–Seidel V-cycles, the kernels the
-  cavity solver uses): the full-solve speed-up **grows with N** — below
-  break-even at 128², **12.7× at 1 M DOF, 43× at 16.8 M DOF and still rising**.
-  Unlike cuDSS's sequential triangular solves, the stencil smoother saturates
-  the A100 (99 % utilization during the GPU kernels).
-
-![GPU/CPU speedup vs problem size](incns-gpu-speedup.png)
-
-The V-cycle count to a fixed tolerance stays **flat at 10–13 cycles from 16 k
-to 16.8 M DOF** — the multigrid O(N) hallmark: total work scales linearly with
-problem size.
-
-![MG V-cycle counts flat across sizes](incns-mg-vcycles.png)
-
-The two back-ends win in different regimes: for moderate-size 2D steady
-problems (factorization fits in memory) cuDSS's amortized back-substitution is
-still the fastest per solve (4.7 ms vs a 59 ms full MG solve at 1 M DOF);
-matrix-free MG wins at large N and in 3D (direct factorization explodes) and
-for unsteady/changing matrices (no factorize-once amortization).
-
-### End-to-end SIMPLE: the orchestration gap
-
-The full backend-parametric SIMPLE cavity (Re = 1000) on the same A100:
-**0.98× at 256²** (too small — overhead dominates) and **4.26× at 512²**
-(14 min GPU vs 61 min CPU), with **bit-identical** GPU↔CPU fields
-(`‖Δ‖∞ ≈ 1e-16`) and the same 2.31 % Ghia error on both.
-
-![Per-solve vs end-to-end speedup](incns-gpu-endtoend.png)
-
-Why does the end-to-end 4.26× sit so far below the per-solve numbers? Measured
-GPU utilization during the run: **mean 4.5 %, peak 9 %** — the A100 is ~95 %
-idle. This is the structural **few-global-vs-many-local trade-off**: the
-iteration-count advantage over LBM comes from few, globally-coupled solves, but
-a segregated SIMPLE loop fragments them into ~31 000 outer iterations, each a
-chain of *small* kernels (advection, gradients, corrections), several inner MG
-solves, **global reductions** for the residual and velocity-settle norms (each
-forcing a host synchronization), and host-side orchestration. Kernel-launch
-latency and host round-trips dominate; the device is starved. LBM saturates a
-GPU because it is one fused, explicit, local kernel — a steady segregated
-elliptic solver as written cannot be, and the ~20× left on the table (per the
-4.5 % utilization) requires *solver-architecture* work, not just "run it on the
-GPU":
-
-- **kernel fusion** — collapse the many small per-iteration kernels;
-- **batched / fewer global reductions** — the per-iteration norms force host
-  syncs;
-- **fewer outer iterations** — a coupled / Newton–Krylov (JFNK) scheme instead
-  of segregated SIMPLE;
-- **larger grids** (1024²+) where per-iteration compute amortizes launch
-  overhead;
-- **mixed precision** in the inner MG solves.
-
-For calibration against industrial practice: a commercial finite-volume code
-like Fluent reports of the order of **~30–100× per GPU vs a single CPU core**
-on large grids — that is the attainable class for this solver *once the
-efficiency levers above stack* (large grids + fusion + fewer syncs + mixed
-precision). Multi-GPU scaling and all-physics robustness at that speed are
-explicitly out of scope here.
-
-This diagnosis has since been resolved: the measured
-[GPU-efficiency ablation below](#gpu-efficiency-ablation-where-the-time-went)
-stacks these levers one by one and lands at **32.9× at 88.8 % mean
-utilization** — inside the Fluent-class band, exceeding the target.
-
-### GPU-efficiency ablation — where the time went
-
-A cumulative per-change ablation of the efficiency levers on the same 512²
-Re = 1000 cavity (A100, Float64, recorded in
-`benchmarks/results/cavity_gpu_ablation_aqua_a100.md`). The CPU reference is
-the **same improved solver** on the node's CPU — 2 704.13 s, 31 218 iterations,
-Ghia 2.308 % (the kernel fusion helped the CPU too, down from 3 686.92 s), so
-every speed-up below is conservative. GPU utilization is sampled over the
-timed solve window only.
-
-| config | change (cumulative) | wall (s) | speed-up vs CPU | GPU util mean/peak | parity max-rel | Ghia err | step gain |
-|---|---|---|---|---|---|---|---|
-| C0 | legacy kwargs (`norm_stride=1, mg_cycles=0`) | 466.22 | 5.80× | 35.5 % / 42 % | 3.3e-16 | 2.308 % | — |
-| C1 | + `norm_stride=25` | 455.11 | 5.94× | 36.1 % / 44 % | 1.0e-05 | 2.307 % | 1.02× |
-| C2 | + fixed MG cycles (3/1) | 239.64 | 11.28× | 43.9 % / 51 % | 1.0e-05 | 2.307 % | 1.90× |
-| **C3** | **+ CUDA graph** | **82.21** | **32.89×** | **88.8 % / 96 %** | 1.0e-05 | 2.307 % | **2.92×** |
-| C4 | + mixed precision (p+mom) | 94.95 | 28.48× | 81.7 % / 96 % | 1.0e-05 | 2.307 % | 0.87× |
-
-![GPU-efficiency ablation ladder](incns-gpu-ablation.png)
-
-Headline: **865 s → 82 s on the GPU path (10.5×), 4.26× → 32.9× vs CPU,
-utilization 20 % → 88.8 %** — and correctness intact end-to-end: parity vs CPU
-1.0e-5 ≪ the 1e-3 gate (the deviation is the fast path stopping 7 iterations
-later, not numerics), Ghia unchanged at 2.307 %. Reading the ladder:
-
-- **Launch latency, not bandwidth or FLOPs, was the bottleneck.** The CUDA
-  graph (C3) is the dominant lever — **2.92×** in one step, utilization jumping
-  43.9 % → 88.8 %: one graph replay per off-stride outer iteration amortizes
-  ~800 kernel launches into one.
-- **Fixed inner V-cycles (C2, 1.90×)** eliminate *all* inner MG-residual
-  reductions and host syncs (3 pressure + 1 momentum V-cycles per outer
-  iteration, no per-cycle residual check) — this is where the "fewer/batched
-  reductions" lever actually lived.
-- **Norm-stride alone is small (C1, 1.02×)**: at 512² the outer-norm host
-  syncs were already minor next to the inner reductions. Its real value is
-  *enabling* the static launch sequence that C2/C3 require.
-- **Mixed precision is a net loss once graphs amortize launches (C4, 0.87×)**:
-  the F32 V-cycle's bandwidth saving is outweighed by the F64↔F32 conversion
-  kernels and duplicate hierarchy traffic at this size — it stays **default
-  off** (it may still pay in bandwidth-bound regimes, larger grids / 3D, but
-  that is unmeasured).
-- C0 already sits above the earlier 4.26× baseline (5.80×, util ~20 % →
-  35.5 %) because the *unconditional* changes — kernel fusion 18 → 7 and
-  per-launch sync removal — are in every config, including legacy kwargs.
-
-One honest caveat: the single **1024² run did not converge** in its
-80 000-iteration budget (355.8 s, Ghia 5.52 % at stop and still relaxing, GPU
-util 97.5 %/99 %). SIMPLE's outer-iteration count grows with grid; the budget,
-not the throughput, was short — a converged 1024² number needs maxiter ≥ 150 k
-and should use C3 (that run pre-registered C4 as "best config" before the
-ablation showed C3 wins).
-
-**The production GPU path is C3**: the solver's defaults
-(`norm_stride=25, mg_cycles=3, mom_mg_cycles=1`) plus the CUDA-graph executor
-from `cavity_mg_cuda.jl`; mixed precision stays opt-in.
-
-The same ablation re-run unchanged on an **H100** replicates the ladder shape
-(steps 1.01× / 1.90× / **3.19×** / 0.95×): C3 lands at **57.3 s — 44.1× vs its
-node's CPU, 93.8 % utilization** — and mixed precision remains a net loss
-(`benchmarks/results/cavity_gpu_ablation_aqua_h100.md`, job `22307305`). The
-H100/A100 wall ratio at C3 (~1.43×) matches their bandwidth ratio rather than
-their FLOPs ratio — independent confirmation that the solver is
-latency/bandwidth-bound, not compute-bound.
-
-## Reproducing this page
-
-| Artifact | Command |
-|---|---|
-| Validation CSV data | `julia --project=. -t auto docs/generate_incns_figures.jl` |
-| Validation figures | `conda run -n kraken-v0-3-figures python docs/plot_incns_validation.py` |
-| GPU benchmark figures | `conda run -n kraken-v0-3-figures python docs/plot_incns_gpu_benchmarks.py` |
-| Validation tests | `test/analytical/incns_poiseuille.jl`, `test/analytical/incns_cavity_mg_ghia.jl` |
-| A100 benchmark drivers | `benchmarks/krk/inc_ns/{poisson_gpu_bench,poisson_mg_gpu_bench,cavity_gpu_bench}.jl` |
+Validation: [SIMPLE validation](benchmarks/incns-simple-validation.md) ·
+[SIMPLE on GPU, performance](benchmarks/incns-simple-gpu.md) ·
+[Viscosity law from PIV (3D duct)](../examples/nn_piv_viscosity_3d.md).

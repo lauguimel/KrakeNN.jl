@@ -12,7 +12,7 @@ This page only publishes numbers that are traceable to a CSV file in
 hardware is published on this page yet. The only fully-sourced H100 figures in
 `benchmarks/results/` are for the unrelated FVFD/IncNS SIMPLE cavity solver
 (`benchmarks/results/cavity_gpu_ablation_aqua_h100.md`, discussed in
-[Incompressible Navier-Stokes](../users/incompressible-navier-stokes.md)),
+[SIMPLE solver on GPU](../users/benchmarks/incns-simple-gpu.md)),
 not for this LBM BGK benchmark.
 
 ## What is NOT measured here
