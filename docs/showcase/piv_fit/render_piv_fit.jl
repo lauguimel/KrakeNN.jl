@@ -11,7 +11,7 @@
 # The GIF is written by Makie's `record` (FFMPEG_jll artifact, no system ffmpeg).
 #
 # Environment: SHOWCASE_LAST (last iteration shown, default 15), SHOWCASE_FPS (4),
-# SHOWCASE_PX (1: 1600 × 800 px), SHOWCASE_HOLD_START (4), SHOWCASE_HOLD_END (14).
+# SHOWCASE_PX (1: 1600 × 800 px), SHOWCASE_HOLD_START (0), SHOWCASE_HOLD_END (0): no pause at either end of the loop.
 using CairoMakie, TOML, Printf, Random
 
 const RD_BG = parse(CairoMakie.Colorant, "#1b1b1f")
@@ -282,7 +282,7 @@ function render_piv_fit(out; frames = nothing, png = nothing)
         end
         return nothing
     end
-    hs = parse(Int, get(ENV, "SHOWCASE_HOLD_START", "4")); he = parse(Int, get(ENV, "SHOWCASE_HOLD_END", "14"))
+    hs = parse(Int, get(ENV, "SHOWCASE_HOLD_START", "0")); he = parse(Int, get(ENV, "SHOWCASE_HOLD_END", "0"))
     seq = vcat(fill(1, hs), collect(1:length(snaps)), fill(length(snaps), he))
     gif = joinpath(out, "piv_fit_3d.gif")
     CairoMakie.record(update!, fig, gif, seq; framerate = parse(Int, get(ENV, "SHOWCASE_FPS", "4")))
