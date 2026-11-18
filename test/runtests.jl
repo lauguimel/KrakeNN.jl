@@ -190,10 +190,12 @@ function run_incns_testset()
         include("analytical/incns_fv_slip_channel.jl")
         include("analytical/incns_fv_slip_immersed.jl")
         include("analytical/incns_fv_slip_derivatives.jl")
+        include("analytical/incns_fv_slip_neural.jl")
         # Optional central momentum convection: default bit-identical, orders,
         # dual Jacobian, adjoint FD, cell-Peclet check; slip + central on GPU (opt-in)
         include("analytical/incns_fv_convection_central.jl")
         include("analytical/incns_fv_slip_gpu.jl")
+        include("analytical/incns_fv_slip_neural_gpu.jl")
         # Shallow-shelf ice flow (SSA) on the same Newton/adjoint machinery:
         # 1D stream exact solution, coloured Jacobian vs dense, Newton, learned-drag
         # adjoint vs FD, and its opt-in GPU/cuDSS contract (self-gated on CUDA)
