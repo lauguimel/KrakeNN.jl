@@ -1,0 +1,43 @@
+# Benchmark manifest (schema: docs/llm/manifest-schema.md).
+# Facts copied from README.md, plot.py, docs/src/users/benchmarks/gpu-certification.md,
+# bench/certification/ and git history. "unknown" means the fact is written nowhere.
+
+schema = 1
+id = "lbm-gpu-certification"
+what = "Sustained single-GPU throughput (MLUPS) of the Newtonian BGK D2Q9 solver, Taylor-Green driver, 1000 steps after a discarded warm-up, N = 1024 and 2048, compared with the memory-bandwidth roofline."
+status = "current"
+claim_in = [
+  "docs/src/users/benchmarks/gpu-certification.md",
+  "docs/src/users/benchmarks/validation-matrix.md",
+  "docs/src/capabilities.md",
+]
+command = "KRK_BENCH_BACKEND=cuda KRK_BENCH_OUT=<new file>.csv julia --project=. bench/certification/cavity_bgk_cuda/run_certification.jl  (PBS wrapper: bench/certification/cavity_bgk_cuda/certify.pbs)"
+hardware = "NVIDIA A100-40GB, Aqua node gpu0n009; identified after the run from pbsnodes, not from the run log (gpu-certification.md, Caveats)"
+hardware_id = "aqua_a100"
+precision = "Float64"
+date = "2026-06-01"
+date_source = "the CSV has no date; the harness was committed 2026-06-01 10:42 +1000 (49f25541d) and the result 2026-06-01 18:08 +1000 (c6f1413bc)"
+commit = "unknown"
+committed_in = "c6f1413bc"
+figure = "plot.py"
+todo = [
+  "commit: the run log is not in the repository and the CSV has no commit column. The harness exists from 49f25541d; the CSV was first committed at benchmarks/results/certification_a100.csv in c6f1413bc and copied here in 64ea358b8 (reached the release history in 1db65b828, v0.2.0).",
+  "rerun_cost.wall_time: no log; the CSV only holds the measured windows (0.34 s and 1.21 s), not compilation, warm-up or setup.",
+  "hardware: certify.pbs requests gpu_mem=60gb ('so the scheduler lands us on an 80GB A100 / H100'), which contradicts a run on a 40 GB A100; the device should be printed by the run itself.",
+]
+
+[rerun_cost]
+wall_time = "unknown"
+gpus = 1
+
+[[data]]
+file = "certification_a100.csv"
+format = "csv"
+note = "Identical to benchmarks/results/certification_a100.csv. MLUPS = N² · steps / wallclock_s / 1e6."
+[data.columns]
+N = "lattice nodes per side (N x N periodic domain)"
+steps = "time steps in the measured window"
+backend = "compute backend"
+precision = "floating-point type"
+wallclock_s = "s, wall-clock time of the measured run_taylor_green_2d call"
+MLUPS = "million lattice updates per second"

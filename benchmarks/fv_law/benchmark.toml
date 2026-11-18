@@ -1,0 +1,186 @@
+# Benchmark manifest (schema: docs/llm/manifest-schema.md).
+# Facts copied from README.md, validation.md, law_gpu.pbs, the receipts in
+# results/ and git history. "unknown" means the fact is written nowhere.
+
+schema = 1
+id = "fv-law-learned-viscosity"
+what = "GPU validation and cost of a learned viscosity law in the steady FV Newton solver: Newton and complete steady gradient at 512² (periodic Stokes channel), gradient vs central differences, and the parameter-contraction cost with 248 parameters."
+status = "current"
+claim_in = [
+  "CHANGELOG.md",
+  "benchmarks/fv_law/validation.md",
+  "paper:manuscript/numbers.tex#numFvLawGpuRelErr",
+]
+command = "On Aqua, with the code copied to ~/kraken_law/src_law: from ~/kraken_law run `qsub -P <project code> src_law/benchmarks/fv_law/law_gpu.pbs` (the job runs setup_law.sh on the compute node the first time, then law_gpu.jl in full mode at 512² and in contraction-only mode)."
+hardware = "NVIDIA H100 80GB HBM3, Aqua node gpu1n014 (validation.md; log line 1 names the GPU)"
+hardware_id = "aqua_h100"
+precision = "Float64"
+software = "Julia 1.12.5, CUDA.jl 6.4.1, CUDSS.jl 1.0.0, package version 0.6.0 (validation.md and log line 1)"
+date = "2026-11-08"
+date_source = "validation.md; nvidia-smi timestamps are Aqua local time (UTC+10)"
+commit = "2b6dfeadf"
+commit_source = "validation.md ('code at commit 2b6dfeadf'); a feature-branch commit, not an ancestor of dev/platform: the work reached dev/platform in the squash merge 87f6909cd (#134)"
+committed_in = "87f6909cd"
+todo = [
+  "hardware_id: benchmarks/hardware.toml describes aqua_h100 as 'H100 80GB PCIe'; this run's log reports 'H100 80GB HBM3'. hardware.toml needs a second H100 entry or a corrected model.",
+]
+
+[rerun_cost]
+wall_time = "8 min 33 s of job walltime including 179 s of package precompilation on the first run (validation.md); PBS request 2 h"
+gpus = 1
+
+[[data]]
+file = "results/aqua_27746753/law_gpu_27746753.txt"
+format = "text"
+note = "Job log: GPU name, test summaries (6/6, 8/8, 24/24), timing tuples, DONE status=0."
+
+[[data]]
+file = "results/aqua_27746753/law_setup_27746753.txt"
+format = "text"
+note = "Environment setup on the compute node (precompilation 179 s)."
+
+[[data]]
+file = "results/aqua_27746753/law_nvsmi_27746753.csv"
+format = "csv"
+header = false
+[data.columns]
+timestamp = "date-time, Aqua local time, YYYY/MM/DD HH:MM:SS.mmm"
+memory_used = "device memory used, MiB (value followed by the literal text 'MiB')"
+
+[[data]]
+file = "results/aqua_27746753/law_27746753/classical_history.csv"
+format = "csv"
+note = "Newton residual history, ClassicalLaw vs FVGNFViscosity, 512²."
+[data.columns]
+iteration = "Newton iteration index (0 = initial state)"
+gnf = "residual norm with FVGNFViscosity, dimensionless"
+classical = "residual norm with ClassicalLaw, dimensionless"
+difference = "classical - gnf, dimensionless"
+
+[[data]]
+file = "results/aqua_27746753/law_27746753/learned_history.csv"
+format = "csv"
+note = "Newton residual history, LearnedViscosity (17 parameters), 512²."
+[data.columns]
+iteration = "Newton iteration index (0 = initial state)"
+residual = "residual norm, dimensionless"
+
+[[data]]
+file = "results/aqua_27746753/law_27746753/gradient_directions.csv"
+format = "csv"
+note = "Complete steady gradient vs central differences, 2 seeded random directions x 2 steps."
+[data.columns]
+direction = "seeded random direction index"
+step = "finite-difference step in parameter space, dimensionless"
+adjoint = "directional derivative from the adjoint gradient, objective units per unit step"
+central = "central finite-difference derivative, same units as adjoint"
+absolute_error = "|adjoint - central|"
+relative_error = "|adjoint - central| / |central|, dimensionless"
+
+[[data]]
+file = "results/aqua_27746753/law_27746753/law_gpu_timings.csv"
+format = "csv"
+note = "512² Newton and gradient timings; first calls include compilation."
+[data.columns]
+N = "cells per side"
+precision = "floating-point type"
+parameters = "number of law parameters"
+chunk = "dual chunk size"
+gnf_first_newton_s = "s"
+classical_first_newton_s = "s"
+learned_first_newton_s = "s"
+learned_first_newton_host_bytes = "bytes"
+learned_warm_newton_s = "s"
+learned_warm_newton_host_bytes = "bytes"
+learned_warm_newton_device_bytes = "bytes"
+first_gradient_s = "s"
+warm_gradient_s = "s"
+warm_gradient_host_bytes = "bytes"
+warm_gradient_device_bytes = "bytes"
+residual_inf = "max-norm of the final residual, dimensionless"
+
+[[data]]
+file = "results/aqua_27746753/law_27746753/law_gpu_contraction_checks.csv"
+format = "csv"
+note = "Contraction vs parameter duals and GPU vs CPU, 12², three laws, with and without an immersed circle."
+[data.columns]
+kind = "law: classical | monotone | free"
+immersed = "true if an immersed circle is present"
+N = "cells per side"
+parameters = "number of law parameters"
+relative_error = "GPU contraction vs GPU dual path, relative, dimensionless"
+cpu_relative_error = "GPU contraction vs CPU dual path, relative, dimensionless"
+contraction_device_bytes = "bytes allocated on the device by a warm contraction"
+
+[[data]]
+file = "results/aqua_27746753/law_27746753/law_gpu_contraction_timings.csv"
+format = "csv"
+note = "Parameter-contraction cost, 248 parameters; excludes Newton, factorisation, transposed solve and objective derivatives."
+[data.columns]
+N = "cells per side"
+precision = "floating-point type"
+parameters = "number of law parameters"
+path = "contraction | duals"
+chunk = "dual chunk size"
+residual_sweeps = "residual evaluations per contraction"
+setup_s = "s"
+cold_s = "s, first call including compilation"
+cold_compile_s = "s, compilation reported by Julia"
+warm_s = "s"
+warm_host_bytes = "bytes"
+warm_device_bytes = "bytes"
+contraction_norm = "norm of the returned contraction, dimensionless"
+relative_error = "contraction vs duals at the same N, relative; NaN when only one path was run"
+
+[[data]]
+file = "parameter_sweep_cost.csv"
+format = "csv"
+command = "julia --startup-file=no --project=. benchmarks/fv_law/parameter_sweep_cost.jl [destination.csv]"
+hardware = "CPU apple-m3, arm64-apple-darwin24.0.0, 1 thread (columns machine, cpu, threads)"
+precision = "Float64"
+date = "2026-11-07"
+commit = "unknown"
+note = "Isolated CPU parameter-contraction cost at 64², hidden width 1/8/35 (10/59/248 parameters). L2 columns measured 2026-11-07T11:06, l3_ columns 11:33 (measured_utc, l3_measured_utc). Not a full gradient timing."
+[data.columns]
+measured_utc = "UTC date-time of the L2 measurement"
+julia = "Julia version"
+machine = "Sys.MACHINE"
+cpu = "Sys.CPU_NAME"
+threads = "Julia threads"
+backend = "compute backend"
+precision = "floating-point type"
+N = "cells per side"
+inputs = "law inputs"
+width = "hidden width"
+hidden_layers = "hidden layers"
+monotone = "monotone stress constraint"
+parameters = "number of law parameters"
+chunk = "dual chunk size"
+sweeps = "residual sweeps per contraction"
+setup_seconds = "s"
+cold_contraction_seconds = "s"
+cold_compile_seconds = "s"
+cold_recompile_seconds = "s"
+cold_contraction_host_bytes = "bytes"
+warm_contraction_seconds = "s, median of 3 calls"
+warm_contraction_host_bytes = "bytes, minimum of 3 calls"
+amortized_sweep_seconds = "s per sweep (whole contraction / sweeps)"
+amortized_sweep_host_bytes = "bytes per sweep"
+contraction_norm = "dimensionless"
+samples = "warm calls"
+l3_measured_utc = "UTC date-time of the L3 measurement"
+l3_julia = "Julia version"
+l3_machine = "Sys.MACHINE"
+l3_cpu = "Sys.CPU_NAME"
+l3_threads = "Julia threads"
+l3_contraction_cold_seconds = "s"
+l3_contraction_compile_seconds = "s"
+l3_contraction_warm_seconds = "s"
+l3_contraction_host_bytes = "bytes"
+l3_duals_cold_seconds = "s"
+l3_duals_compile_seconds = "s"
+l3_duals_warm_seconds = "s"
+l3_duals_host_bytes = "bytes"
+l3_contraction_norm = "dimensionless"
+l3_relative_error = "contraction vs duals, relative, dimensionless"
+l3_samples = "warm calls"

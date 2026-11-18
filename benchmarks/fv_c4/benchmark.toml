@@ -1,0 +1,102 @@
+# Benchmark manifest (schema: docs/llm/manifest-schema.md).
+# Facts copied from README.md, c4_gpu.pbs, setup_c4.sh, the receipts in
+# results/ and git history. "unknown" means the fact is written nowhere.
+
+schema = 1
+id = "fv-c4-adjoint"
+what = "Cost of one steady discrete-adjoint gradient on the FV Newton factors relative to one Newton solve (lid-driven cavity, Re = 100, 512² and 1024²), after the C4 GPU test files (CPU/GPU gradient parity, zero device allocation)."
+status = "current"
+claim_in = [
+  "CHANGELOG.md",
+  "docs/agent/incns-fv-adjoint-implication.md",
+  "paper:manuscript/numbers.tex#numFvCavityNewtonWall",
+  "paper:manuscript/numbers.tex#numFvCavityIter",
+  "paper:manuscript/numbers.tex#numFvFirstGradMax",
+  "paper:manuscript/numbers.tex#numFvGradOverNewton",
+  "paper:manuscript/numbers.tex#numFvCavityMem",
+  "paper:manuscript/numbers.tex#numFvAdjGpuCpuRelDiff",
+]
+command = "On the Aqua login node: put a git archive of the code in ~/kraken_c4/src_c4, then `bash src_c4/benchmarks/fv_c4/setup_c4.sh` (from ~/kraken_c4); then `qsub -P <project code> src_c4/benchmarks/fv_c4/c4_gpu.pbs`."
+hardware = "NVIDIA A100-SXM4-40GB (log line 8), Aqua; c4_gpu.pbs pins host gpu0n009, the receipt does not print the host"
+hardware_id = "aqua_a100"
+precision = "Float64"
+precision_source = "c4_gpu.jl allocates the state with CUDA.zeros(Float64, n); the log does not print the precision"
+software = "CUDA.jl 6.4.1, CUDSS.jl 1.0.0, package version 0.6.0 (pre-rename name Kraken), 8 threads; Julia version not printed"
+date = "2026-11-06"
+date_source = "nvidia-smi timestamps in c4_nvsmi_27713496.csv (Aqua local time, 07:30:54 to 07:38:21)"
+commit = "unknown"
+committed_in = "e7ae21603"
+todo = [
+  "commit: the job ran on a git archive of feat/fv-c4(-pr) whose hash the log does not record. Last commit on feat/fv-c4-pr before the job start is c061f9a47 (2026-11-05 21:53 +0100; job started 2026-11-05 22:30 +0100); this is inferred, not verified. The receipts reached dev/platform in the squash merge e7ae21603 (#130).",
+  "Julia version of the GPU run is not printed by c4_gpu.jl.",
+]
+
+[rerun_cost]
+wall_time = "about 8 min of GPU job (nvidia-smi samples span 7 min 27 s); PBS request 2 h; login-node setup (precompilation) not timed"
+gpus = 1
+
+[[data]]
+file = "results/aqua_27713496/c4_gpu_27713496.txt"
+format = "text"
+note = "Receipt of the current run: test summary 1222/1222 (lines 55-56), cavity 512² block from line 58, 1024² block from line 130 (Newton 61.74 s, line 131), DONE status=0."
+
+[[data]]
+file = "results/aqua_27713496/c4_nvsmi_27713496.csv"
+format = "csv"
+header = false
+note = "nvidia-smi sample every 2 s over the whole job; peak 23493 MiB."
+[data.columns]
+timestamp = "date-time, Aqua local time, YYYY/MM/DD HH:MM:SS.mmm"
+memory_used = "device memory used, MiB (value followed by the literal text 'MiB')"
+
+[[data]]
+file = "results/aqua_27702259/c4_gpu_27702259.txt"
+format = "text"
+status = "superseded"
+date = "2026-11-05"
+note = "Earlier run (package 0.5.0): 3 errors in incns_fv_adjoint_compiler.jl (Test Summary 187 pass / 3 error), DONE status=1."
+
+[[data]]
+file = "results/aqua_27702259/c4_nvsmi_27702259.csv"
+format = "csv"
+header = false
+status = "superseded"
+[data.columns]
+timestamp = "date-time, Aqua local time, YYYY/MM/DD HH:MM:SS.mmm"
+memory_used = "device memory used, MiB (value followed by the literal text 'MiB')"
+
+[[data]]
+file = "results/aqua_27697062_failed/c4_gpu_27697062.txt"
+format = "text"
+status = "failed"
+date = "2026-11-05"
+note = "First run (package 0.5.0): GPU kernel error in gpu__fv_lambda_dot_kernel! (fv_adjoint.jl:640), DONE status=1."
+
+[[data]]
+file = "results/aqua_27697062_failed/c4_nvsmi_27697062.csv"
+format = "csv"
+header = false
+status = "failed"
+[data.columns]
+timestamp = "date-time, Aqua local time, YYYY/MM/DD HH:MM:SS.mmm"
+memory_used = "device memory used, MiB (value followed by the literal text 'MiB')"
+
+[[data]]
+file = "results/wall_closure_cpu.txt"
+format = "text"
+command = "julia --project benchmarks/fv_c4/wall_closure.jl [Nmax]"
+hardware = "CPU, arm64-apple-darwin24.0.0 (line 1 of the receipt); model not printed"
+precision = "Float64"
+date = "2026-11-05"
+commit = "unknown"
+note = "Wall-closure study, Stokes channel past a square, N = 8..128: J, dJ/dθ, observed orders, Richardson estimates. Date from docs/agent/incns-fv-steady-residual-implication.md and commit 45da2d9df (feature branch) that added the script."
+
+[[data]]
+file = "results/c4_bench_cpu_smoke.txt"
+format = "text"
+command = "C4_BENCH_CPU=1 julia --project benchmarks/fv_c4/c4_gpu.jl"
+hardware = "unknown"
+precision = "Float64"
+date = "unknown"
+commit = "unknown"
+note = "CPU smoke run of the cost benchmark at 32² and 64² (UMFPACK), package 0.5.0, 1 thread. Not a performance figure."
