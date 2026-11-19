@@ -159,13 +159,22 @@ for a gradient request on it.
 Results (the script writes them to `output/gradient_tutorial_results.txt`):
 
 ```text
-RESULTS PENDING (Aqua run)
+# gradient_tutorial results
+grid 4 x 32, nu_true = 0.1, nu = 0.15, noise = 0.01, seed = 1
+J(nu)                         = 1.4752830620e+00
+exact  -(1/nu) sum (u-d) u    = 3.9409587041e+01
+adjoint (fv_steady_gradient)  = 3.9409587041e+01   rel. diff 1.17e-13   1.147 s
+adjoint by hand (lambda)      = 3.9409587041e+01   rel. diff 1.17e-13
+tangent (fv_steady_tangent)   = 3.9409587041e+01   rel. diff 1.16e-13
+central difference, step 1.5e-05 = 3.9409586643e+01   rel. diff 1.01e-08
+adjoint residual |J^T lambda - dJ/du|_inf = 3.24e-16
+|lambda|_inf = 7.4008e+01, nonzero entries 381 of 384
 ```
 
 What to look for: the adjoint, the hand-built adjoint and the tangent agree with the
 exact value to round-off, because they differentiate the same discrete equations. The
-finite difference agrees to a few digits only: it carries its own truncation and
-round-off error, which is why tests use it as a check and not as the method.
+finite difference agrees to about eight digits only: it carries its own truncation
+and round-off error, which is why tests use it as a check and not as the method.
 
 ## What you can differentiate
 
