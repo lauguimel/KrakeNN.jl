@@ -6,6 +6,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 ## [Unreleased]
 
 ### Added
+- Carreau-Yasuda constriction benchmark, `benchmarks/fv_constriction_cy/`:
+  steady finite-volume flow through a channel narrowed by curved immersed
+  profile walls, driven by a body force. The Carreau-Yasuda constants, and
+  optionally the body force, are fitted to a velocity window with the
+  law-parameter adjoint and BFGS, from data on the same grid or on a finer
+  grid with Gaussian noise, and jointly over several flows of one fluid at
+  different body forces (`run_twin_fit.jl`). Test
+  `test/analytical/fv_constriction_cy_test.jl`: geometry builder, plane
+  Poiseuille limit, adjoint against Richardson central differences, twin
+  recovery.
 - Shallow-shelf / shallow-stream approximation (SSA) of glacier ice flow,
   `src/methods/ssa/ssa.jl`: steady 2D depth-averaged velocity on a cell-centred
   finite-volume grid with Glen's law, solved by Newton with the coloured dual

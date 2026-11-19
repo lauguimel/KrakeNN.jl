@@ -188,6 +188,10 @@ function run_incns_testset()
         # dual Jacobian, adjoint FD, cell-Peclet check; slip + central on GPU (opt-in)
         include("analytical/incns_fv_convection_central.jl")
         include("analytical/incns_fv_slip_gpu.jl")
+        # Carreau-Yasuda constriction (benchmarks/fv_constriction_cy): curved
+        # profile walls, law and body-force adjoint vs central differences,
+        # twin recovery, finer-grid noisy data, several flows (~1.5 min CPU)
+        include("analytical/fv_constriction_cy_test.jl")
         # Shallow-shelf ice flow (SSA) on the same Newton/adjoint machinery:
         # 1D stream exact solution, coloured Jacobian vs dense, Newton, learned-drag
         # adjoint vs FD, and its opt-in GPU/cuDSS contract (self-gated on CUDA)
