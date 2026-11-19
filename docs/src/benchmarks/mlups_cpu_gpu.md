@@ -12,7 +12,7 @@ This page measures the throughput of KrakeNN's 2D lid-driven cavity solver in
 ```
 
 We sweep grid sizes from 64 to 512 on CPU, and optionally on GPU when a
-Metal or CUDA backend is available.
+CUDA backend is available.
 
 ## Setup
 
@@ -89,27 +89,20 @@ end
 ## GPU benchmark (optional)
 
 KrakeNN uses KernelAbstractions.jl, so the same `run_cavity_2d` works on
-Metal (Apple Silicon) or CUDA (NVIDIA) backends.  If neither is available
-the GPU section is silently skipped.
+a CUDA (NVIDIA) backend.  If CUDA is not available the GPU section is
+silently skipped.
 
 ```julia
 mlups_gpu = Float64[]
 gpu_available = false
 
 try
-    import Metal
-    gpu_backend = Metal.MetalBackend()
+    import CUDA
+    gpu_backend = CUDA.CUDABackend()
     gpu_available = true
-    @info "Metal backend detected"
+    @info "CUDA backend detected"
 catch
-    try
-        import CUDA
-        gpu_backend = CUDA.CUDABackend()
-        gpu_available = true
-        @info "CUDA backend detected"
-    catch
-        @info "No GPU backend available — skipping GPU benchmark"
-    end
+    @info "No GPU backend available — skipping GPU benchmark"
 end
 
 if gpu_available
