@@ -45,6 +45,7 @@ const sectionedSidebar: Record<string, any[]> = {
   // Learn from a flow (parameter catalogue, fit loop, networks as laws)
   '/users/learn-from-a-flow': section('Learn from a flow'),
   '/users/how-a-fit-works': section('Learn from a flow'),
+  '/users/how-the-gradient-is-computed': section('Learn from a flow'),
   '/users/networks-as-laws': section('Learn from a flow'),
   // Examples (fit and gradient examples, then classical flows; two classical
   // pages live under users/tutorials/). The four former examples below are

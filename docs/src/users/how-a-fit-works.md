@@ -37,6 +37,7 @@ forces and PIV planes are listed in
 gradient `grad`. It costs one linear solve with the transposed Jacobian (the matrix of
 derivatives of the discrete equations, already factorised by the forward solve),
 whatever the number of parameters.
+Why, with a worked check: [How the gradient is computed](how-the-gradient-is-computed.md).
 
 ## 4. Update the parameters
 

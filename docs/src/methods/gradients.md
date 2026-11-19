@@ -26,6 +26,8 @@ J^{\mathsf T} \lambda = \frac{\partial \mathcal{J}}{\partial U}, \qquad
 `λ` says how much the misfit cares about the residual of each cell. KrakeNN uses the
 *discrete* adjoint: it differentiates the discretised equations, so the gradient is the
 exact gradient of the computed flow, checked against finite differences in the tests.
+The derivation step by step, with a channel example checked by hand, is in
+[How the gradient is computed](../users/how-the-gradient-is-computed.md).
 
 ## Finite volumes: one transposed solve on the Newton Jacobian
 

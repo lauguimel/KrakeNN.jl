@@ -22,7 +22,8 @@ answer itself, and LBM is the right tool.
 ## Two FV solvers
 
 - **Newton** solves all cell balances at once with their exact derivatives. It returns
-  gradients, accepts a network as viscosity law and has an energy equation. 2D and 3D.
+  gradients, accepts a network as viscosity law (and, in development, in other
+  terms) and has an energy equation. 2D and 3D.
   It is the FV solver used to learn from a flow.
 - **SIMPLE** solves velocity and pressure one after the other. Cheap per iteration, no
   gradient. 2D.

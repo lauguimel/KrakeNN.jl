@@ -6,7 +6,8 @@ that does it.
 
 KrakeNN has two flow solvers. Finite volumes (FV) solve the steady equations directly.
 Lattice Boltzmann (LBM) marches in time, for flows that change in time. Both can return
-a gradient, and both accept a neural network in place of the viscosity formula.
+a gradient. In both, the viscosity law can be a neural network; the finite-volume
+solver also accepts networks in other terms ([The network slot](network-slot.md)).
 
 ```@raw html
 <div class="kraken-caps">

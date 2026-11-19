@@ -1,9 +1,13 @@
 # Networks as constitutive laws
 
-A small neural network can take the place of the viscosity formula inside a KrakeNN
-solver. The solver then returns the gradient of a measured quantity with respect to
-every weight of the network, which is what fitting the network to flow data needs. A
-network trained elsewhere (PyTorch) can be loaded from an ONNX file.
+A small neural network can take the place of a formula inside a KrakeNN solver. The
+solver then returns the gradient of a measured quantity with respect to every weight
+of the network, which is what fitting the network to flow data needs. A network
+trained elsewhere (PyTorch) can be loaded from an ONNX file.
+
+This page uses the viscosity law, the term every solver accepts. The other terms a
+network can fill, and their status, are listed in
+[The network slot](../methods/network-slot.md#Which-terms-can-be-a-network).
 
 How it works: every law, classical or neural, is an `AbstractScalarLaw`, a function of
 a few inputs (the shear rate first) whose parameters sit in a flat vector `theta`,
@@ -106,7 +110,8 @@ The operators it accepts are listed in the
 
 ## Limits
 
-- The law is a scalar viscosity law; problems are steady; gradient checks use Float64.
+- The adapters on this page give the viscosity; problems are steady; gradient checks
+  use Float64.
 - The lattice Boltzmann solvers take one law input, the shear rate.
 - A `.krk` case file cannot select a network or an ONNX file; networks are handed to
   the solver from Julia.

@@ -8,8 +8,10 @@ place. The parameters and their limits: [What can be learned from a flow](users/
 
 It is built as several solvers on shared pieces, with capabilities added over releases.
 The shared pieces are the
-KernelAbstractions GPU kernels, the `.krk` case file, one law slot
-(`law_value` / `law_pullback!`) that takes a formula or a network, and steady adjoints
+KernelAbstractions GPU kernels, the `.krk` case file, one law interface
+(`law_value` / `law_pullback!`) that takes a formula or a network wherever a solver
+reads a law (the viscosity in every solver; more terms in 3D finite volumes, in
+development), and steady adjoints
 that differentiate through the solve. The solvers are the lattice Boltzmann method
 (LBM, 2D and 3D) and steady finite-volume (FV) solvers in 2D (Newton, with an energy
 equation, and SIMPLE).

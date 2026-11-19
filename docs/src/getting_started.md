@@ -110,7 +110,7 @@ populations.
 - Fit a flow parameter: [What can be learned from a flow](users/learn-from-a-flow.md)
   lists the parameters, and [How a fit works](users/how-a-fit-works.md) walks
   through the loop (solve, compare with data, gradient, update) in Julia.
-- Put a network in place of the viscosity law:
+- Put a network in place of a law of the flow, such as the viscosity:
   [Networks as laws](users/networks-as-laws.md).
 - New to LBM? Read the [Concepts index](concepts_index.md) — it maps
   every theory page to the examples that use it.

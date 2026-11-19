@@ -161,6 +161,7 @@ makedocs(;
         "Learn from a flow" => [
             "What can be learned" => "users/learn-from-a-flow.md",
             "How a fit works" => "users/how-a-fit-works.md",
+            "How the gradient is computed" => "users/how-the-gradient-is-computed.md",
             "Networks as laws" => "users/networks-as-laws.md",
         ],
         "Examples" => [

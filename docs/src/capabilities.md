@@ -6,7 +6,8 @@ wall or inlet speed, wall slip, immersed shape), with the limits of each, are li
 one table in [What can be learned from a flow](users/learn-from-a-flow.md).
 
 KrakeNN has several solvers that share the same pieces: the KernelAbstractions GPU
-kernels, the law slot (`law_value` / `law_pullback!`) and steady adjoints. §0 gives one
+kernels, the law interface (`law_value` / `law_pullback!`, a formula or a network
+wherever a solver reads a law) and steady adjoints. §0 gives one
 row per solver. §1 to §10 detail the lattice Boltzmann (LBM) core. The finite-volume
 (FV) Newton solver is documented in
 [Incompressible Navier–Stokes](users/incompressible-navier-stokes.md) (its SIMPLE
@@ -20,7 +21,22 @@ are not in a release yet; they are listed under *Unreleased* in the CHANGELOG.
 
 ## 0. Capability matrix
 
-Each claim links to the test file that checks it. Tests run on CPU in CI unless stated.
+Each row is a solver; each column is something its gradient can fit.
+
+```@raw html
+<table class="kraken-matrix">
+  <thead><tr><th scope="col">Solver</th><th scope="col">Network law</th><th scope="col">Formula law</th><th scope="col">Force or wall speed</th><th scope="col">Body shape</th><th scope="col">GPU</th></tr></thead>
+  <tbody>
+  <tr><th scope="row">FV 2D<small>finite volumes, steady</small></th><td><a class="dev" href="./examples/fv_channel_viscosity_fit" title="Network law fitted in a 2D channel">✓</a></td><td><a class="dev" href="https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_adjoint.jl" title="Test: law parameter gradient">✓</a></td><td><a class="dev" href="https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_adjoint.jl" title="Test: lid speed and body force">✓</a></td><td><a class="dev" href="./examples/hidden_obstacles" title="Hidden obstacles found from the flow">✓</a></td><td><a class="dev" href="https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_newton_gpu.jl" title="Test: Newton solve on CUDA">✓</a></td></tr>
+  <tr><th scope="row">FV 3D<small>finite volumes, steady</small></th><td><a class="dev" href="./examples/nn_piv_viscosity_3d" title="Network law fitted to PIV planes">✓</a></td><td><a class="dev" href="https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv3d_adjoint_test.jl" title="Test: Carreau parameter gradient">✓</a></td><td><a class="dev" href="https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv3d_adjoint_test.jl" title="Test: side velocity and source">✓</a></td><td class="no" aria-label="not available"></td><td><a class="dev" href="./examples/nn_piv_viscosity_3d" title="The PIV fit runs on GPU; no CPU–GPU comparison test yet">✓</a></td></tr>
+  <tr><th scope="row">LBM 2D<small>lattice Boltzmann, time-dependent</small></th><td><a class="dev" href="https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/lbm_law_test.jl" title="Test: network weight gradient">✓</a></td><td><a class="stable" href="./examples/lbm_carreau_fit" title="Carreau law fitted with lattice Boltzmann">✓</a></td><td class="no" aria-label="not available"></td><td><a class="stable" href="./examples/krk_cylinder_radius_fit" title="Cylinder radius from its drag">✓</a></td><td><a class="stable" href="./users/tutorials/cartesian-cavity#Running-it" title="A lid-driven cavity run on GPU">✓</a></td></tr>
+  <tr><th scope="row">LBM 3D<small>lattice Boltzmann, time-dependent</small></th><td><a class="dev" href="https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/lbm3d_law_test.jl" title="Test: network weight gradient">✓</a></td><td class="no" aria-label="not available"></td><td class="no" aria-label="not available"></td><td class="no" aria-label="not available"></td><td><a class="stable" href="./users/benchmarks/gnf3d-channel-convergence#GPU-results" title="3D channel run on GPU">✓</a></td></tr>
+  </tbody>
+</table>
+<p class="kraken-matrix-legend"><span class="tick stable">✓</span> stable · <span class="tick dev">✓</span> in development (tested, not yet in a release). A tick opens its example or test; an empty cell is not available.</p>
+```
+
+In the table below, each claim links to the test file that checks it. Tests run on CPU in CI unless stated.
 The GPU column links CUDA tests that skip themselves without a GPU; CI has no GPU
 runner, so these run on the cluster, not in CI. Recorded cluster runs exist for the FV
 Newton solver and its network-law gradient (A100, H100) and for the LBM 2D and 3D

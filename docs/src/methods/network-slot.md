@@ -1,8 +1,8 @@
 # The network slot
 
-**What it is for.** One ingredient of the equations, the viscosity law, can be a formula
-or a neural network. This page shows where that law enters each solver and how its
-parameters get a gradient. How to build and train a network is on
+**What it is for.** A term of the equations can be a formula or a neural network. The
+viscosity law is the term every solver accepts. This page lists the terms, shows where
+the viscosity law enters each solver and how its parameters get a gradient. How to build and train a network is on
 [Networks as laws](../users/networks-as-laws.md).
 
 ```@raw html
@@ -26,7 +26,32 @@ parameter value. Available laws: `ClassicalLaw` (formulas such as Carreau–Yasu
 `DenseNet`, `TinyMLP`, `LearnedViscosity`, and networks read from an ONNX file with
 `load_onnx_law` (after `using ProtoBuf`).
 
-## Where the law enters
+## Which terms can be a network
+
+| Term | Solver |
+|---|---|
+| Viscosity | FV 2D and 3D, LBM 2D and 3D |
+| Viscous heating (the viscosity network again) | FV 2D, with temperature |
+| Second normal stress coefficient | FV 3D |
+| Relaxation term of a viscoelastic fluid | FV 3D |
+
+All four are in development; the last two are tested but not yet merged into the
+shared code.
+
+Other terms of the finite-volume solver:
+
+- **Any input built from the parameters.** The FV gradient runs the residual kernel on
+  dual numbers ([Gradients](gradients.md)), so any problem input written as a function
+  of `θ` gets a gradient. `FVProblemMap(f, n)` takes such a function `f(problem, θ)`:
+  a network giving a body-force field or a wall-velocity profile fits there. No test
+  does this with a network yet.
+- **Wall slip.** The shipped slip law is a formula (`FVNavierSlip`). The slip-law
+  interface (`FVSlipLaw`) accepts a law written by the user; no network slip law is
+  shipped.
+
+The lattice Boltzmann solvers take a network for the viscosity only.
+
+## Where the viscosity law enters
 
 - **Finite volumes**: `FVLawViscosity(law, θ, fields)` sets the viscosity at every
   cell face, from the face shear rate plus optional inputs: fixed maps given per cell
@@ -45,8 +70,8 @@ solver this is `law_gradient = :contraction`, the default.
 
 ## Limits
 
-- The law returns one scalar, the viscosity. In the LBM solver it takes one input, the
-  shear rate.
+- A law returns one scalar. In the LBM solver the only network term is the viscosity,
+  with one input, the shear rate.
 - Steady flows only for gradients.
 - A `.krk` file cannot select a network; laws are set from Julia.
 
