@@ -87,7 +87,7 @@
 #
 # For applications requiring better thermodynamic consistency (e.g. high
 # density ratios, controlled surface tension), KrakeNN provides the
-# **phase-field** approach (see [Phase-Field LBM](@ref)) as an
+# **phase-field** approach (see [Phase-Field LBM](11_phasefield.md)) as an
 # alternative.
 #
 # ## Force incorporation: Guo scheme

@@ -65,7 +65,7 @@
 # - ``f_q``: pressure-based MRT (modified equilibrium, ``\rho_\text{lbm} \approx 1``)
 # - ``g_q``: conservative Allen-Cahn for order parameter ``\varphi``
 #
-# See the [Phase-Field Theory](@ref) page for the mathematical formulation.
+# See the [Phase-Field LBM](../theory/11_phasefield.md) page for the mathematical formulation.
 #
 # ### LBM parameter mapping
 #

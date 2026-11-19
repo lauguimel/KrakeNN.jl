@@ -308,7 +308,7 @@ Sweep N  = [64, 128, 256]
 
 ## Backend
 
-**Syntax:** `Backend <cpu|cuda|metal>`
+**Syntax:** `Backend <cpu|cuda>`
 
 Selects the compute backend for `run_simulation`, so the `.krk` file alone
 decides how a case runs — no separate Julia driver script required. At most
@@ -334,7 +334,6 @@ suggesting `Backend cpu` — it is **never** silently downgraded to CPU.
 ```krk
 Backend cpu
 Backend cuda
-Backend metal
 ```
 
 **Parser:** `_parse_backend`.

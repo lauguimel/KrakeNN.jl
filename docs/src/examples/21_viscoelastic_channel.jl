@@ -50,7 +50,7 @@
 # The kernel [`evolve_logconf_2d!`](@ref) advances ``\boldsymbol{\Theta}`` by
 # one time step, and [`compute_stress_from_logconf_2d!`](@ref) recovers the
 # polymeric stress via matrix exponentiation.  See
-# [Theory --- Viscoelastic Flows](@ref) for the full derivation.
+# [Viscoelastic Flows](../theory/15_viscoelastic.md) for the full derivation.
 #
 # ### Why this test matters
 #
@@ -160,7 +160,6 @@ H = Float64(Ny)
 u_analytical = [Fx_val / (2 * ν_total) * (j - 0.5) * (H + 0.5 - j) for j in 1:Ny]
 u_numerical  = ux[2, :]
 
-# ![Oldroyd-B channel velocity profile.  Blue: analytical Poiseuille with total viscosity.  Orange: LBM with log-conformation.  The profiles overlap, confirming that the polymeric stress does not alter the steady-state velocity.](viscoelastic_velocity.svg)
 #
 # ### First normal stress difference
 #
@@ -175,7 +174,6 @@ for j in 1:Ny
     N1_analytical[j] = 2 * ν_p * lambda * γ_dot^2
 end
 
-# ![First normal stress difference N1 across the channel.  Blue: analytical 2 nu_p lambda gamma_dot^2.  Orange: LBM.  N1 is zero at the centreline and maximum near the walls, confirming correct viscoelastic stress computation.](viscoelastic_N1.svg)
 #
 # The numerical ``N_1`` profile closely follows the analytical prediction.
 # At the centreline ``\dot\gamma = 0`` and ``N_1 \approx 0``; near the walls
@@ -186,7 +184,7 @@ end
 #
 # ## References
 #
-# - [Theory --- Viscoelastic Flows](@ref) (page 15)
+# - [Viscoelastic Flows](../theory/15_viscoelastic.md) (page 15)
 # - [Fattal & Kupferman (2004)](@cite fattal2004constitutive) --- Log-conformation method
 # - [Kruger *et al.* (2017)](@cite kruger2017lattice) --- The Lattice Boltzmann Method
 

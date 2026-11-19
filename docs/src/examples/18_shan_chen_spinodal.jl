@@ -41,7 +41,7 @@
 #    process (no sinks or sources).
 #
 # For details on the Shan-Chen model see
-# [Theory --- Shan-Chen Multiphase](@ref).
+# [Shan-Chen Multiphase](../theory/16_shan_chen.md).
 #
 # ---
 #
@@ -83,7 +83,6 @@ result = run_spinodal_2d(;
 #
 # ## Results --- Phase Separation
 #
-# ![Spinodal decomposition density field at t = 5000.  High-density (liquid) domains appear in dark blue; low-density (gas) regions in light yellow.  The two phases are connected by a diffuse interface whose width is set by the lattice discretisation.](spinodal_density.svg)
 #
 # The density histogram shows two sharp peaks at ``\rho_l`` and ``\rho_g``,
 # confirming full phase separation.
@@ -104,7 +103,7 @@ result = run_spinodal_2d(;
 #
 # ## References
 #
-# - [Theory --- Shan-Chen Multiphase](@ref) (page 16)
+# - [Shan-Chen Multiphase](../theory/16_shan_chen.md) (page 16)
 # - [Shan & Chen (1993)](@cite shan1993lattice) --- Pseudo-potential model
 # - [Kruger *et al.* (2017)](@cite kruger2017lattice) --- The Lattice Boltzmann Method
 

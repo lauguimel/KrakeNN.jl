@@ -156,4 +156,11 @@ LBMLawViscosity
 load_onnx_law
 gnf_steady_law_gradient
 gnf3d_steady_law_gradient
+FVGNFViscosity
+law_pullback!
+gnf_law_gradient
+gnf3d_linearise
+gnf3d_adjoint_solve
+gnf3d_law_gradient
+gnf3d_cell_update
 ```

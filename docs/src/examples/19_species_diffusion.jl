@@ -51,7 +51,7 @@
 # 4. **Mesh convergence** --- The error should decrease as ``\mathcal{O}(\Delta x^2)``.
 #
 # For details on the species transport model see
-# [Theory --- Species Transport](@ref).
+# [Species Transport](../theory/17_species.md).
 #
 # ---
 #
@@ -112,7 +112,6 @@ compute_concentration_2d!(C, h_in)
 C_profile    = C[2, :]
 C_analytical = [1.0 - (j - 0.5) / Ny for j in 1:Ny]
 
-# ![Species diffusion concentration profile.  Blue line: analytical linear profile C(y) = 1 - y/H.  Orange dots: LBM species transport.  The numerical solution matches the analytical solution to high accuracy.](species_diffusion_profile.svg)
 #
 # ---
 #
@@ -156,13 +155,12 @@ for Ny_i in Ny_list
     push!(errors, L2)
 end
 
-# ![Convergence of species diffusion.  Log-log plot of L2 error vs Ny.  The errors follow a slope-2 line, confirming second-order convergence.](species_diffusion_convergence.svg)
 #
 # ---
 #
 # ## References
 #
-# - [Theory --- Species Transport](@ref) (page 17)
+# - [Species Transport](../theory/17_species.md) (page 17)
 # - [Kruger *et al.* (2017)](@cite kruger2017lattice) --- The Lattice Boltzmann Method
 
 nothing #hide

@@ -58,7 +58,7 @@ A few conventions hold throughout:
 The parser recognises the following block keywords (see
 `src/io/kraken_parser.jl`). Each is documented below with its keywords and a
 minimal worked example. Two directives — `Preset` and `Sweep` — are pre-expanded
-before the main parse and are documented under [Presets](@ref) and
+before the main parse and are documented under [Presets](../krk/presets.md) and
 [Sweeps](@ref).
 
 | Block         | Multiplicity | Purpose                                            |
