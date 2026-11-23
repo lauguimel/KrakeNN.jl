@@ -28,7 +28,8 @@
 # Unknown ordering: cell c = i + (j-1) Nx + (k-1) Nx Ny,
 # index = nfields (c-1) + {1:u, 2:v, 3:w, 4:p, 5:scalar1, ...}.
 # Direction d: 1 = E (+x), 2 = W (-x), 3 = N (+y), 4 = S (-y), 5 = T (+z), 6 = B (-z).
-# Not available: immersed boundaries (voxel solids only). The adjoint (I2) is
+# Immersed walls: extruded polygon sections only, in fv_immersed_section_3d.jl
+# (a separate kernel; this one is unchanged). The adjoint (I2) is
 # in fv_adjoint_3d.jl, the opt-in energy equation (I3, slot 5) in fv_energy_3d.jl.
 
 """
@@ -106,7 +107,7 @@ cell `(i, j, k)`: `nfields (i - 1 + (j - 1) Nx + (k - 1) Nx Ny) + comp`.
     _fv_cell_index(g, i + (j - 1) * g.Nx + (k - 1) * g.Nx * g.Ny, comp)
 
 """
-    FVSteadyProblem3D(grid, tag, nu, bvel, src, visc, immersed, energy, flowrate)
+    FVSteadyProblem3D(grid, tag, nu, bvel, src, visc, immersed, energy, flowrate[, conformation])
 
 3D counterpart of [`FVSteadyProblem2D`](@ref); build with
 [`fv_steady_problem`](@ref)`(Nx, Ny, Nz; ...)`.
@@ -120,13 +121,17 @@ cell `(i, j, k)`: `nfields (i - 1 + (j - 1) Nx + (k - 1) Nx Ny) + comp`.
   subtract `h³ s`.
 - `visc`: [`FVNewtonianViscosity`](@ref), [`FVGNFViscosity`](@ref) or
   [`FVLawViscosity`](@ref) (prescribed fields as `Nx × Ny × Nz` arrays).
-- `immersed`: `nothing` (not available in 3D).
+- `immersed`: `nothing`, or a lowered [`FVImmersedSection3D`](@ref) (extruded
+  polygon duct; see fv_immersed_section_3d.jl).
 - `energy`: `nothing`, or the lowered [`FVEnergy3D`](@ref) model (temperature
   in slot 5; see fv_energy_3d.jl).
 - `flowrate`: `nothing`, or the lowered mean-x-velocity target with the
   global force unknown Fx (periodic x required), as in 2D.
+- `conformation`: `nothing` (default of the 9-argument form), or the lowered
+  [`FVConformation3D`](@ref) model (six conformation unknowns in the last six
+  scalar slots; see fv_conformation_3d.jl).
 """
-struct FVSteadyProblem3D{G<:FVGrid3D,TA,NA,BA,SA,V,I,E,F} <: FVSteadyProblem
+struct FVSteadyProblem3D{G<:FVGrid3D,TA,NA,BA,SA,V,I,E,F,C} <: FVSteadyProblem
     grid::G
     tag::TA
     nu::NA
@@ -136,7 +141,11 @@ struct FVSteadyProblem3D{G<:FVGrid3D,TA,NA,BA,SA,V,I,E,F} <: FVSteadyProblem
     immersed::I
     energy::E
     flowrate::F
+    conformation::C
 end
+# Problems without conformation (every caller before CONF-1) keep the 9-argument form.
+FVSteadyProblem3D(grid, tag, nu, bvel, src, visc, immersed, energy, flowrate) =
+    FVSteadyProblem3D(grid, tag, nu, bvel, src, visc, immersed, energy, flowrate, nothing)
 
 fv_ncells(p::FVSteadyProblem3D) = p.grid.Nx * p.grid.Ny * p.grid.Nz
 @inline _fv_extra_index(p::FVSteadyProblem3D, k) = fv_nunknowns(p.grid) + k
@@ -299,6 +308,12 @@ end
     return t1, t2, t3
 end
 
+# Extra (non-viscous) face stress added to the traction t = (t1, t2, t3) of
+# face normal n, sign sx, face gradient Gf. Identity by default, so the
+# Newtonian/GNF/law paths are unchanged; see fv_second_normal_3d.jl.
+@inline _fv3_face_stress(v, t, Gf, n, sx, i, j, k, ii, jj, kk) = t
+@inline _fv3_wall_stress(v, t, Gf, n, sx, i, j, k) = t
+
 @inline _fv3_mean9(gP, gN) = ntuple(q -> (gP[q] + gN[q]) / 2, Val(9))
 @inline _fv3_first9(gP) = ntuple(q -> gP[q], Val(9))
 
@@ -345,15 +360,16 @@ differentiable by dual numbers through every branch (upwind written with `abs`).
             dv = (vN - vP) / h + z
             dw = (wN - wP) / h + z
             Gt = _fv3_mean9(gP, gN)
-            nuf = _fv_face_nu3(vf, nuP, nuN, _fv3_face_grad(Gt, n, sx, du, dv, dw),
-                               i, j, k, ii, jj, kk)
+            Gf = _fv3_face_grad(Gt, n, sx, du, dv, dw)
+            nuf = _fv_face_nu3(vf, nuP, nuN, Gf, i, j, k, ii, jj, kk)
             uNn = _fv3_pick3(n, uN, vN, wN)
             F = _fv3_interior_mass_flux(h, g.conv, uPn, uNn, pP, pN,
                                         gP[9 + n], gN[9 + n], nuf, sx)
             Ru += g.conv * (_fv_posp(F) * uP + _fv_negp(F) * uN)
             Rv += g.conv * (_fv_posp(F) * vP + _fv_negp(F) * vN)
             Rw += g.conv * (_fv_posp(F) * wP + _fv_negp(F) * wN)
-            t1, t2, t3 = _fv3_traction(nuf, n, sx, du, dv, dw, Gt)
+            t1, t2, t3 = _fv3_face_stress(vf, _fv3_traction(nuf, n, sx, du, dv, dw, Gt),
+                                          Gf, n, sx, i, j, k, ii, jj, kk)
             Ru -= h2 * t1; Rv -= h2 * t2; Rw -= h2 * t3
             pf = (pP + pN) / 2 + z
             Rc += F
@@ -371,12 +387,14 @@ differentiable by dual numbers through every branch (upwind written with `abs`).
             dv = (vw - vP) * 2 / h
             dw = (ww - wP) * 2 / h
             Gt = _fv3_first9(gP)
-            nuw = _fv_wall_nu3(vf, nuP, _fv3_face_grad(Gt, n, sx, du, dv, dw), i, j, k)
+            Gf = _fv3_face_grad(Gt, n, sx, du, dv, dw)
+            nuw = _fv_wall_nu3(vf, nuP, Gf, i, j, k)
             F = h2 * sx * _fv3_pick3(n, uw, vw, ww)
             Ru += g.conv * (_fv_posp(F) * uP + _fv_negp(F) * uw)
             Rv += g.conv * (_fv_posp(F) * vP + _fv_negp(F) * vw)
             Rw += g.conv * (_fv_posp(F) * wP + _fv_negp(F) * ww)
-            t1, t2, t3 = _fv3_traction(nuw, n, sx, du, dv, dw, Gt)
+            t1, t2, t3 = _fv3_wall_stress(vf, _fv3_traction(nuw, n, sx, du, dv, dw, Gt),
+                                          Gf, n, sx, i, j, k)
             Ru -= h2 * t1; Rv -= h2 * t2; Rw -= h2 * t3
             pf = pP + z
             Rc += F
@@ -551,7 +569,8 @@ end
 
 """
     fv_steady_problem(Nx, Ny, Nz; h, nu, bc, boundary_velocity, solid, source, conv,
-                      T, rheology, gnf_eps, viscosity, u_mean_target, energy) -> FVSteadyProblem3D
+                      T, rheology, gnf_eps, viscosity, u_mean_target, energy,
+                      conformation) -> FVSteadyProblem3D
 
 Host-side 3D steady FV problem (same keywords as the 2D builder, one more
 dimension). `bc` has keys `W, E, S, N, B, T` (x-, x+, y-, y+, z-, z+), values
@@ -565,7 +584,14 @@ passes an explicit model ([`FVLawViscosity`](@ref) with `Nx × Ny × Nz` fields)
 (periodic x). Cell centres are at `((i - 1/2) h, (j - 1/2) h, (k - 1/2) h)`.
 `energy = FVEnergy3D(...)` adds the steady temperature equation (slot 5; wall
 and periodic sides only); `energy = nothing` keeps the isothermal problem.
-Immersed boundaries are not available in 3D.
+`conformation = FVConformation3D(...)` adds the six steady conformation
+unknowns and the polymer stress (wall and periodic sides, Newtonian solvent
+`nu`, no energy); `conformation = nothing` keeps the problem unchanged.
+`immersed`: an [`FVImmersedSection3D`](@ref) (or an [`FVPolygonSection2D`](@ref),
+extruded with the defaults of [`fv_immersed_section_3d`](@ref)) makes a duct of
+that cross-section `(y, z)` along periodic x; it defines the solid cells and
+excludes `solid`, `energy`, `conformation` and `u_mean_target` (drive the flow
+by a fixed x source, see [`fv_force_secant`](@ref)).
 """
 function fv_steady_problem(Nx::Integer, Ny::Integer, Nz::Integer; h::Real = 1 / Ny, nu = 1.0,
                            bc = (W = :wall, E = :wall, S = :wall, N = :wall, B = :wall, T = :wall),
@@ -573,8 +599,11 @@ function fv_steady_problem(Nx::Integer, Ny::Integer, Nz::Integer; h::Real = 1 / 
                            solid = nothing, source = nothing, conv::Bool = true,
                            T::Type{<:Real} = Float64, rheology = nothing, gnf_eps::Real = 0.0,
                            viscosity = nothing, u_mean_target = nothing,
-                           immersed = nothing, energy = nothing)
-    immersed === nothing || throw(ArgumentError("immersed boundaries are not available in the 3D FV residual"))
+                           immersed = nothing, energy = nothing, conformation = nothing)
+    immersed === nothing ||
+        return _fv3_immersed_steady_problem(Int(Nx), Int(Ny), Int(Nz), immersed; h, nu, bc,
+                                            boundary_velocity, solid, source, conv, T, rheology,
+                                            gnf_eps, viscosity, u_mean_target, energy, conformation)
     Nx = Int(Nx); Ny = Int(Ny); Nz = Int(Nz)
     for (a, b) in ((:W, :E), (:S, :N), (:B, :T))
         (_fv_bc_code(getproperty(bc, a)) == FV_BC_PERIODIC) ==
@@ -584,7 +613,8 @@ function fv_steady_problem(Nx::Integer, Ny::Integer, Nz::Integer; h::Real = 1 / 
     g = FVGrid3D(Nx, Ny, Nz, T(h), conv ? one(T) : zero(T),
                  _fv_bc_code(bc.E), _fv_bc_code(bc.W), _fv_bc_code(bc.N), _fv_bc_code(bc.S),
                  _fv_bc_code(bc.T), _fv_bc_code(bc.B),
-                 energy === nothing ? FVFieldLayout3D{0}() : FVFieldLayout3D{1}())
+                 FVFieldLayout3D{(energy === nothing ? 0 : 1) +
+                                 _fv3_conformation_nscalars(conformation)}())
     xc(i) = (i - 0.5) * h
     tag = fill(FV_CELL_FLUID, Nx, Ny, Nz)
     if solid !== nothing
@@ -626,14 +656,14 @@ function fv_steady_problem(Nx::Integer, Ny::Integer, Nz::Integer; h::Real = 1 / 
     elseif source isa AbstractVector
         if length(source) == n
             T.(source)
-        elseif energy !== nothing && length(source) == 4 * Nx * Ny * Nz
+        elseif _fv_nscalars(g.layout) > 0 && length(source) == 4 * Nx * Ny * Nz
             s = zeros(T, n)
             for cell in 1:(Nx * Ny * Nz), c in 1:4
                 s[_fv_cell_index(g, cell, c)] = source[4 * (cell - 1) + c]
             end
             s
         else
-            throw(DimensionMismatch(energy === nothing ? "source must have length $n" :
+            throw(DimensionMismatch(_fv_nscalars(g.layout) == 0 ? "source must have length $n" :
                 "source must have length $n (or $(4 * Nx * Ny * Nz) flow entries with energy)"))
         end
     else
@@ -655,7 +685,8 @@ function fv_steady_problem(Nx::Integer, Ny::Integer, Nz::Integer; h::Real = 1 / 
     _fv_has_state_temperature(visc) && thermal === nothing &&
         throw(ArgumentError("state-temperature viscosity requires an active energy model"))
     flowrate = _fv3_lower_flowrate(u_mean_target, g, tag, srcv, T)
-    return FVSteadyProblem3D(g, tag, nuc, bvel, srcv, visc, nothing, thermal, flowrate)
+    conf = _fv3_lower_conformation(conformation, g, tag, bvel, visc, thermal, T)
+    return FVSteadyProblem3D(g, tag, nuc, bvel, srcv, visc, nothing, thermal, flowrate, conf)
 end
 
 """
@@ -665,14 +696,15 @@ Copy the arrays of `prob` with `to` (e.g. `CuArray`, or `Array` back to host).
 """
 fv_adapt(to, p::FVSteadyProblem3D) =
     FVSteadyProblem3D(p.grid, to(p.tag), to(p.nu), to(p.bvel), to(p.src), _fv_adapt_viscosity(to, p.visc),
-                      nothing, _fv_adapt_energy(to, p.energy), p.flowrate)
+                      nothing, _fv_adapt_energy(to, p.energy), p.flowrate,
+                      _fv3_adapt_conformation(to, p.conformation))
 
 """
     fv_state(prob::FVSteadyProblem3D, u, v, w, p) -> Vector
 
 Pack cell fields (`Nx × Ny × Nz` arrays or `(x, y, z) -> value` functions at
 cell centres) into a host state vector; a controlled Fx starts at the uniform
-x source.
+x source, conformation unknowns (if any) at rest, `c = I` in fluid cells.
 """
 function fv_state(prob::FVSteadyProblem3D, u, v, w, p)
     g = prob.grid
@@ -685,6 +717,7 @@ function fv_state(prob::FVSteadyProblem3D, u, v, w, p)
         end
     end
     _fv_initial_force!(U, prob)
+    _fv3_initial_conformation!(U, prob)
     return U
 end
 

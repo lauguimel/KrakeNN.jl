@@ -79,6 +79,58 @@ FV3D_BACKEND=cpu FV3D_NS=4,6 julia --project benchmarks/fv3d/v0p_energy_mms.jl  
 FV3D_BACKEND=cpu FV3D_NS=4,6 FV3D_EXT_N=8 julia --project benchmarks/fv3d/v4_heated_duct.jl  # CPU smoke not recorded (GPU runs below); (a) above 3 % expected at N = 6
 ```
 
+`ve_adjoint_step_study.jl` (conformation adjoint, step study of the centred-FD
+gate): prints, for Giesekus alpha, FENE-P L2 and one hidden weight of the
+learned relaxation law on the 1 × 8 × 8 slice, the FD of the reconverged
+objective for h = 1e-2 … 1e-6 at Newton atol 1e-14 and 1e-15, the error
+against the adjoint and the Richardson ratio. The GPU run of 2026-11-16 fixed
+the G2 constants of `test/analytical/fv3d_conformation_gate_setup.jl` (Giesekus
+and FENE-P directions; the learned-law direction was added afterwards).
+
+`ve_transpose_measure.jl` (conformation adjoint, transposed solve at 10 fields
+per cell): on a Giesekus square duct N³ (De 0.1 → 0.3), one fresh solver per
+option (cuDSS, GMRES with `precond = :auto`, which was ILU(0) at 10 fields
+when the script was run and is Vanka multigrid since, block LSC, Vanka
+multigrid, used as they are), forward and transposed GMRES iterations at
+rtol 1e-6 / rtol_transpose 1e-10 (at most 500 iterations), set-up and solve
+times, true residual |Jᵀλ − g| / |g|, distance to the cuDSS λ, and the
+measured device memory peak of each option (pool high-water mark and device
+memory sampled on a second thread: run with `julia -t 2`). Measurements only;
+the last lines list the options whose transposed solve converges at each N.
+GPU command: `julia -t 2 …/ve_transpose_measure.jl` (`FV3D_NS=16,24,32`
+default, `FV3D_VE_LARGE=1` adds 48). Run on 2026-11-16 (duct, and duct with
+the rib `FV3D_VE_SOLID=1`); results in `docs/src/users/fv-thermal.md`.
+`FV3D_VE_GEOM=slice` measures the 1 × N × N slice instead (N = 24, 100, 200
+by default, plan F3.1: assembly, factorisation and transposed-solve times,
+device peak); `FV3D_VE_REFINE=k` adds k steps of iterative refinement to the
+direct transposed solve (measurement of the raw `lin_solve!`; the adjoint
+itself, `fv_steady_adjoint`, now does one step by default); both also report the true forward
+residual |J x − g| / |g|.
+
+`ve_adjoint_cases.jl` (conformation adjoint, plan F5). Planar case: a
+periodic array of cylinders between walls, Nz = 1 and Nz = 2. Gates: the
+same state to 1e-12; w, c_xz and c_yz ≤ 1e-13; G1/G2 on Giesekus λ and α.
+3D case: a periodic square duct with a solid constriction, at 24³. Gates:
+G1/G2 on λ and α with block LSC (preconditioner passed explicitly) and with
+cuDSS; it reports adjoint time / Newton time. Run on 2026-11-16 (PASS; results
+in `docs/src/users/fv-thermal.md`). Since then the planar PIV weights use the
+sampled plane, not the 3D field, and J(Nz = 1) vs J(Nz = 2) ≤ 1e-12 and the
+gradient ≤ 1e-10 are gates (not run again yet).
+
+`ve_calibration.jl` (plan F6, slice 1 × N × N, Giesekus α = 0.4, cuDSS /
+UMFPACK passed explicitly). Parts `FV3D_VE_CAL_PARTS=ident,twin,rheotool`:
+`ident` reports singular values of the sensitivity matrix in
+q = (log λ, log ν_p, log ν_s, α/0.5) and in (log λ, α/0.5), for the data sets
+axial / + secondary / + Fx at each De of `FV3D_VE_CAL_DE` (0.1,1.0), and the
+Fisher standard deviations for 1 % and 5 % noise. `twin` (N = 48) gates
+λ and α recovered to 1e-6 from (2λ, 0.1) without noise, and reports bias,
+dispersion against the Laplace value and 2σ coverage over `FV3D_VE_CAL_DRAWS`
+(10) noisy draws. `rheotool` fits λ and α to RheoTool velocities at
+N = 48, 100, 200 (`FV3D_VE_RHEOTOOL_N`), from the CSV files of
+`ve_rheotool_export.py` (`python -I ve_rheotool_export.py <out_dir> De0.1.npz …`,
+numpy only) in the folder `FV3D_VE_RHEOTOOL_DIR`, with Richardson
+extrapolation when the changes with N are monotone. Not run yet.
+
 Notes.
 
 - Memory: the direct factorisation grows like cells^(4/3) (about 25 GB at 48³,
@@ -220,7 +272,7 @@ CSR on the device of the assembler). The Newton and adjoint API is unchanged:
 `fv_newton_solver(p; to, linsolve = KrylovBackendTag())`. That default tag
 (`precond = :auto`) now resolves to the measured setting of each case: Vanka multigrid
 (below, constant prolongation, `vanka_omega = 0.5`) on a 3D problem without
-energy equation, block LSC (4 multigrid cycles per block) on a 3D problem with
+energy equation (also with conformation unknowns, 10 fields per cell), block LSC (4 multigrid cycles per block) on a 3D problem with
 energy equation, ILU(0) on 2D problems; ILU(0) as described here is
 `precond = :ilu0`. GPU methods
 (cuSPARSE `ilu02!`, triangular solves with the analysis kept between
@@ -409,7 +461,9 @@ at less memory than the direct solve.
   `FV3D_VANKA_OMEGA`, `FV3D_VANKA_PROLONG`): gate D2 passes at 32³, 48³ and 64³ in both cases (flow rate and body force). This
   is the V5 default `FV5_PRECOND=p4` (`FV5_VANKA_OMEGA`, default 0.5).
 - Default: `KrylovBackendTag()` (`precond = :auto`) resolves on 3D problems
-  without energy equation to exactly the configuration measured above, Vanka multigrid
+  without energy equation (with or without conformation unknowns; with them,
+  ILU(0) fails from 24³ in `ve_transpose_measure.jl`) to exactly the
+  configuration measured above, Vanka multigrid
   with `vanka_prolong = :constant` and `vanka_omega = 0.5` (0.7 fails D2 on
   the body-force case). An explicit `precond = :vanka` keeps the tag's own
   prolongation default, trilinear (`vanka_prolong = :linear`), which has not

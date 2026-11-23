@@ -150,6 +150,16 @@ function run_incns_testset()
         # adjoint vs centred FD for every map × objective, law contraction vs
         # duals, `abs` convention at zero-flux faces (~25 s CPU)
         include("analytical/incns_fv3d_adjoint_test.jl")
+        # 3D Reiner-Rivlin stress (Psi2 term in the traction): Psi2 = 0 == GNF,
+        # Jacobian vs duals and FD, Psi2 = c eta, adjoint vs FD, Giesekus
+        # 16 x 16 duct slice eight-vortex sign pattern (80 assertions)
+        include("analytical/incns_fv3d_reiner_rivlin_test.jl")
+        # learned Psi2 (NeuralPsi2Law, TinyMLP g(Wi)) in the same slice: law
+        # value and duals, adjoint of a velocity misfit vs centred FD
+        include("analytical/incns_fv3d_psi2_net_test.jl")
+        # Giesekus Psi2 = c eta control law: value and duals, c = 0 residual,
+        # and an 8 x 8 CPU solve reporting the secondary-flow discretisation floor
+        include("analytical/incns_fv3d_psi2_prop_test.jl")
         # 3D branch K (plan I4): GMRES + ILU(0) on the assembled Jacobian vs the
         # direct branch — solves (forward, transposed), Newton state, adjoint
         # gradients (both flow-rate border treatments) and one FD check
@@ -158,6 +168,16 @@ function run_incns_testset()
         # coloured = dense with energy rows, thermal law adjoint vs duals and FD,
         # thermal Newton (branches D and K), heating continuation (~60 s CPU)
         include("analytical/incns_fv3d_thermal_test.jl")
+        # 3D conformation tensor (plan CONF-1): pointwise law, Giesekus closed form,
+        # default path, coloured = dense, Oldroyd-B Poiseuille, Giesekus Couette
+        include("analytical/incns_fv3d_conformation_test.jl")
+        # 3D conformation relaxation-parameter adjoint (plan F1): residual duals vs
+        # FD, fv_set_params! keeps the coefficients, domain errors, transposed
+        # solve, tangent vs adjoint (Giesekus); GPU part opt-in
+        include("analytical/incns_fv3d_conformation_adjoint_test.jl")
+        # 3D conformation derivative gate (plan F2): coverage matrix G1-G3 on CPU,
+        # G4 GPU vs CPU (opt-in), GPU N = 24 Giesekus row with KRAKEN_VE_ADJOINT_FULL=1
+        include("analytical/incns_fv3d_conformation_gate_test.jl")
         include("analytical/incns_fv_gnf_gpu.jl")
         # C4 steady discrete adjoint on the Newton factors: parameter duals vs
         # dense ForwardDiff, adjoint vs FD (Taylor) and vs tangent, one analysis,
@@ -185,6 +205,19 @@ function run_incns_testset()
         # wall heat; circle equivalence, dual Jacobian and law adjoint with energy
         include("analytical/incns_fv_immersed_walls_channel.jl")
         include("analytical/incns_fv_immersed_walls_derivatives.jl")
+        # Closed convex polygon section (triangle-duct plan 1a/1b): geometry invariants,
+        # epsilon cases; hexagon M3 identity, colored Jacobian, rank, pins, small q
+        include("analytical/incns_fv_immersed_polygon.jl")
+        include("analytical/incns_fv_immersed_polygon_mixing.jl")
+        # Extruded polygon section in the 3D residual (triangle-duct plan 2a/2b):
+        # M3 identity, colored Jacobian, rank, pins, small q, 2D guard;
+        # triangle Poiseuille orders, flow rate, fixed-force secant
+        include("analytical/incns_fv3d_immersed_section.jl")
+        include("analytical/incns_fv3d_immersed_poiseuille.jl")
+        # 3b manufactured solution (Giesekus Psi2, N = 50/100/200 per D_h)
+        include("analytical/incns_fv3d_immersed_mms.jl")
+        # CPU/CUDA parity of the section, self-gated on CUDA.functional()
+        include("analytical/incns_fv3d_immersed_gpu.jl")
         # Wall slip laws: Navier/nonlinear/HB channel, inclined immersed channel,
         # dual Jacobian and slip-parameter adjoint
         include("analytical/incns_fv_slip_channel.jl")
