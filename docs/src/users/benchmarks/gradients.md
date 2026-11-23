@@ -18,7 +18,7 @@ discrete equations. How to compute them is in the examples
 
 The forward checks of the same solver are on the [finite-volume page](fv.md).
 
-::: details Adjoint of the Newton solver (12 files)
+::: details Adjoint of the Newton solver (13 files)
 
 | Test | What it checks |
 |---|---|
@@ -34,6 +34,7 @@ The forward checks of the same solver are on the [finite-volume page](fv.md).
 | [`incns_fv_immersed_shape`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_immersed_shape.jl) | shape derivatives against finite differences |
 | [`incns_fv_immersed_walls_derivatives`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_immersed_walls_derivatives.jl) | wall Jacobian; law gradient with energy |
 | [`incns_fv_slip_derivatives`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_slip_derivatives.jl) | slip-parameter gradient |
+| [`fv_die_shape_gradcheck`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/fv_die_shape_gradcheck.jl) | pressure drop and velocity profile derivatives against central differences for a 2D die |
 
 :::
 

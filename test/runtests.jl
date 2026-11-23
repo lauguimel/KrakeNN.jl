@@ -200,6 +200,7 @@ function run_incns_testset()
         # profile walls, law and body-force adjoint vs central differences,
         # twin recovery, finer-grid noisy data, several flows (~1.5 min CPU)
         include("analytical/fv_constriction_cy_test.jl")
+        include("fv_die_shape_gradcheck.jl")   # pressure and velocity-profile shape derivatives
         # Shallow-shelf ice flow (SSA) on the same Newton/adjoint machinery:
         # 1D stream exact solution, coloured Jacobian vs dense, Newton, learned-drag
         # adjoint vs FD, and its opt-in GPU/cuDSS contract (self-gated on CUDA)
