@@ -33,7 +33,7 @@ from matplotlib.lines import Line2D
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 _USETEX = shutil.which("latex") is not None
-DARK = "#1f2424"  # Documenter dark theme background
+DARK = "#1b1b1f"  # Vitepress dark page background
 
 
 def _load(name):
@@ -100,9 +100,9 @@ def main():
 
     handles = [
         Line2D([0], [0], color="0.9", lw=2.2, marker="o", ms=11, mec="0.92",
-               label=fr"Kraken STL, $R=16$ (CUDA F64), fit $R^2={r2:.4f}$"),
+               label=fr"KrakeNN STL, $R=16$ (CUDA F64), fit $R^2={r2:.4f}$"),
         Line2D([0], [0], color="0.7", ls="none", marker="s", mfc="none",
-               ms=10, mew=2.0, label=r"Kraken STL, $R=8$ (resolution probe)"),
+               ms=10, mew=2.0, label=r"KrakeNN STL, $R=8$ (resolution probe)"),
         Line2D([0], [0], color="#ff6b6b", ls="none", marker="D", ms=11,
                mec="0.92", label=fr"extrapolated $\beta\to 0$: $C_d={c0:.2f}$"),
         Line2D([0], [0], color="0.9", ls="--", lw=1.5,

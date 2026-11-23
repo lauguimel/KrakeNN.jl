@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 340" width="900" height="340" font-family="Inter, Helvetica, Arial, sans-serif">
+<!-- message: one FV cell holds the unknowns at its centre; its residual is the sum of what crosses its faces.
+     source: src/methods/inc_ns/fv_steady_residual.jl (header, fv_steady_problem, fv_residual!) -->
+  <defs>
+    <marker id="ac" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4ea1d3"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="900" height="340" rx="10" fill="#1b1b1f"/>
+
+  <!-- 3 x 3 grid of cells -->
+  <g stroke="#55555e" stroke-width="1.5" fill="#22222a">
+    <rect x="60" y="40" width="85" height="85"/><rect x="145" y="40" width="85" height="85"/><rect x="230" y="40" width="85" height="85"/>
+    <rect x="60" y="125" width="85" height="85"/><rect x="230" y="125" width="85" height="85"/>
+    <rect x="60" y="210" width="85" height="85"/><rect x="145" y="210" width="85" height="85"/><rect x="230" y="210" width="85" height="85"/>
+  </g>
+  <rect x="145" y="125" width="85" height="85" fill="#2c2c34" stroke="#f0f0f0" stroke-width="2"/>
+  <g fill="#8a8a94">
+    <circle cx="102" cy="82" r="3"/><circle cx="187" cy="82" r="3"/><circle cx="272" cy="82" r="3"/>
+    <circle cx="102" cy="167" r="3"/><circle cx="272" cy="167" r="3"/>
+    <circle cx="102" cy="252" r="3"/><circle cx="187" cy="252" r="3"/><circle cx="272" cy="252" r="3"/>
+  </g>
+  <circle cx="187" cy="167" r="5" fill="#f0f0f0"/>
+  <text x="187" y="192" text-anchor="middle" fill="#f0f0f0" font-size="13">u, v, p</text>
+
+  <!-- face fluxes -->
+  <g stroke="#4ea1d3" stroke-width="2.5" marker-end="url(#ac)">
+    <line x1="230" y1="167" x2="262" y2="167"/>
+    <line x1="145" y1="167" x2="113" y2="167"/>
+    <line x1="187" y1="125" x2="187" y2="95"/>
+    <line x1="187" y1="210" x2="187" y2="240"/>
+  </g>
+  <text x="187" y="325" text-anchor="middle" fill="#c8c8d0" font-size="13">grid spacing h, unknowns at cell centres</text>
+
+  <!-- explanation -->
+  <text x="370" y="80" fill="#f0f0f0" font-size="16" font-weight="600">Residual of one cell</text>
+  <text x="370" y="108" fill="#c8c8d0" font-size="14">sum over its faces of what crosses them:</text>
+  <text x="390" y="134" fill="#4ea1d3" font-size="14">convection  ·  viscous stress  ·  pressure</text>
+  <text x="370" y="160" fill="#c8c8d0" font-size="14">minus the source inside the cell</text>
+
+  <text x="370" y="208" fill="#f0f0f0" font-size="16" font-weight="600">Steady flow</text>
+  <text x="370" y="236" fill="#c8c8d0" font-size="14">every residual is zero:  R(U) = 0</text>
+  <text x="370" y="262" fill="#c8c8d0" font-size="14">U = all unknowns of all cells in one vector</text>
+  <text x="370" y="296" fill="#8a8a94" font-size="13">3D adds w; the energy equation adds T</text>
+</svg>

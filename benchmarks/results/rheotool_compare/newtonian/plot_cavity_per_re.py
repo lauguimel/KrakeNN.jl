@@ -5,7 +5,7 @@ One 2-panel figure per Reynolds number (Re = 100, 400, 1000), baked on the live
 Vitepress dark page colour (#1b1b1f, ``kd.DARK``) so it sits seamlessly on the
 docs page. Matches the page caption exactly:
 
-    Kraken (solid), icoFoam (dashed), Ghia 1982 (markers); u(y) left, v(x) right.
+    KrakeNN (solid), icoFoam (dashed), Ghia 1982 (markers); u(y) left, v(x) right.
 
 Classic centerline presentation -- the spatial coordinate on the ordinate, the
 velocity on the abscissa:
@@ -14,7 +14,7 @@ velocity on the abscissa:
     right -- v along the horizontal centerline (y = 0.5):  v vs x   (v_horiz rows)
 
 Three series per panel, distinguished by BOTH style and colour:
-    Kraken  = solid line
+    KrakeNN  = solid line
     icoFoam = dashed line
     Ghia    = open-ring markers (no line)
 
@@ -77,7 +77,7 @@ def load(re):
 def _draw(ax, series, c_kraken, c_ico, c_ghia):
     """Three series, velocity on the abscissa, spatial coordinate on the ordinate.
 
-    Kraken = solid line, icoFoam = dashed line, Ghia = open-ring markers.
+    KrakeNN = solid line, icoFoam = dashed line, Ghia = open-ring markers.
     """
     ax.plot(series["kraken"], series["coord"], "-", color=c_kraken, lw=2.6,
             zorder=3)
@@ -96,7 +96,7 @@ def main():
 
     # Reusable legend handles identifying the three solvers (style + colour).
     solver_handles = [
-        Line2D([0], [0], color=c_kraken, lw=2.4, ls="-", label="Kraken (LBM)"),
+        Line2D([0], [0], color=c_kraken, lw=2.4, ls="-", label="KrakeNN (LBM)"),
         Line2D([0], [0], color=c_ico, lw=2.2, ls="--", label="icoFoam"),
         Line2D([0], [0], color=c_ghia, ls="none", marker="o", mfc="none",
                mec=c_ghia, ms=9, mew=2.0, label=kd.tex("Ghia 1982")),

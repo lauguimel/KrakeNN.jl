@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-r"""Reproduce the Kraken.jl example-03 Taylor-Green energy-decay figure.
+r"""Reproduce the KrakeNN.jl example-03 Taylor-Green energy-decay figure.
 
 Reads ``taylor_green.csv`` (columns: step, E_analytic, E_kraken) sitting next to
-this script and plots the analytical exponential decay (line) against the Kraken
+this script and plots the analytical exponential decay (line) against the KrakeNN
 LBM mean kinetic energy (markers), on the dark #1b1b1f Vitepress page background.
 
     python taylor_green.py               # -> taylor_green_repro.png
@@ -13,7 +13,7 @@ Styling: uses the shared ``krakendark`` layer if it can be found (via
 otherwise falls back to a clean self-contained dark matplotlib style, so the
 script is portable for anyone who downloads it.
 
-Env (Kraken docs): conda run -n kraken-v0-3-figures python taylor_green.py
+Env (KrakeNN docs): conda run -n kraken-v0-3-figures python taylor_green.py
 """
 from __future__ import annotations
 
@@ -108,7 +108,7 @@ def main():
 
     ax.plot(step, e_ana, "-", color=line_c, lw=2.0, label="Analytical", zorder=1)
     ax.plot(step, e_num, "o", color=mark_c, mec="0.92", mew=1.0, ms=7,
-            ls="none", label="Kraken", zorder=2)
+            ls="none", label="KrakeNN", zorder=2)
 
     ax.set_xlabel(r"Time step")
     ax.set_ylabel(r"Mean kinetic energy")

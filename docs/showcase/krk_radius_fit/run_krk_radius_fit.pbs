@@ -1,0 +1,47 @@
+#!/bin/bash -l
+#PBS -N krk_krkrad
+#PBS -P UXJFSK0637
+#PBS -l select=1:ncpus=4:mem=16GB
+#PBS -l walltime=02:00:00
+#PBS -j oe
+#PBS -m n
+# .krk cylinder-radius fit of the docs examples (docs/showcase/krk_radius_fit). CPU only.
+# Job folder W holds src/ = the repository tree of branch docs/framework-concept
+# including this folder. Private depot in $W/depot (optional read-only seed depot
+# SEED_DEPOT appended), Pkg instantiate inside the job (never on the login node).
+#   qsub -v W=__JOB_DIR__ run_krk_radius_fit.pbs
+# Other knobs passed with -v: KR_R_TRUE, KR_R_START, KR_NOISE, KR_ITERS, KR_RTOL,
+# KR_MAX_STEP, KR_FD_H, KR_GRAD_CHECK, KR_SWEEP_N, KR_SWEEP_LO, KR_SWEEP_HI, KR_OUT, SEED_DEPOT, JULIA_CPU_FLAGS.
+# Enzyme job: run with --check-bounds=auto (AGENTS.md section 3).
+# JULIA_CPU_FLAGS defaults to "-C x86-64-v3": on Aqua CPUs the native AVX-512
+# target of Julia 1.12 has crashed or returned wrong adjoint gradients. This job
+# computes the adjoint on the CPU, so keep the flag. Pass JULIA_CPU_FLAGS= (empty) to drop it.
+W=${W:-__JOB_DIR__}
+case "$W" in __*) echo "set W to the job folder: qsub -v W=/path/to/job run_krk_radius_fit.pbs"; exit 2 ;; esac
+cd "$W" || exit 2
+TAG=${PBS_JOBID%%.*}; TAG=${TAG:-manual}
+LOG=$W/logs/krkrad_$TAG; mkdir -p "$LOG"
+echo "krk_krkrad job ${PBS_JOBID:-none} on $(hostname -s), start $(date -Is)" | tee "$LOG/status.txt"
+JB=$(ls -d "$HOME"/.julia/juliaup/julia-1.12*/bin/julia 2>/dev/null | sort -V | tail -n 1)
+[ -x "$JB" ] || { echo "no julia 1.12 binary"; exit 6; }
+export JULIA_DEPOT_PATH=$W/depot${SEED_DEPOT:+:$SEED_DEPOT}
+export JULIA_NUM_THREADS=${NCPUS:-4}
+CPUF=${JULIA_CPU_FLAGS--C x86-64-v3}
+ENVD=$W/src/docs/showcase/krk_radius_fit
+[ -f "$ENVD/krk_radius_fit.jl" ] || { echo "missing $ENVD/krk_radius_fit.jl"; exit 3; }
+# shellcheck disable=SC2086
+J="$JB --startup-file=no --check-bounds=auto $CPUF --project=$ENVD"
+echo "julia $JB flags '$CPUF'" | tee -a "$LOG/status.txt"
+$J -e 'using Pkg; isempty(Pkg.Registry.reachable_registries()) && Pkg.Registry.add("General"); Pkg.resolve(); Pkg.instantiate(); Pkg.precompile()' > "$LOG/setup.txt" 2>&1
+st=$?; echo "setup status=$st $(date -Is)" | tee -a "$LOG/status.txt"
+[ "$st" -eq 0 ] || { tail -40 "$LOG/setup.txt"; exit 5; }
+export JULIA_PKG_OFFLINE=true
+export KR_OUT=${KR_OUT:-$W/out_krkrad}
+$J "$ENVD/krk_radius_fit.jl" > "$LOG/run.txt" 2>&1
+st=$?
+echo "run status=$st $(date -Is)" | tee -a "$LOG/status.txt"
+grep -E "^(krk_radius_fit|   truth|   start|   sweep|GRADCHECK|ITER|SUMMARY|TIMINGS|PASS|ERROR|   \[)" "$LOG/run.txt" | tail -150
+[ "$st" -eq 0 ] || tail -40 "$LOG/run.txt"
+ls -la "$KR_OUT" | tee -a "$LOG/status.txt"
+echo "KRKRAD DONE status=$st $(date -Is)" | tee -a "$LOG/status.txt"
+exit "$st"

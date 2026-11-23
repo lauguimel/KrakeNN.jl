@@ -2,14 +2,14 @@
 r"""Temperature field + streamlines for the differentially heated square cavity.
 
 Self-contained: reads ``field_T.csv`` / ``field_ux.csv`` / ``field_uy.csv``
-(the Kraken 2-D temperature and velocity fields on their native regular
+(the KrakeNN 2-D temperature and velocity fields on their native regular
 lattice, one row per x-index) next to this script and renders a publication
 figure -- the temperature scalar background with black streamlines of the
 in-plane flow overlaid, revealing the buoyancy-driven convection roll.
 
 The hot (west) wall is on the left, the cold (east) wall on the right; the
 fluid rises along the hot wall, crosses under the lid and sinks along the cold
-wall. The Kraken lattice is already a regular grid, so no interpolation is
+wall. The KrakeNN lattice is already a regular grid, so no interpolation is
 needed: the CSVs map straight onto ``streamplot`` once transposed to ``[y, x]``.
 
 LaTeX is used when a system ``latex`` is present, otherwise matplotlib mathtext
@@ -29,7 +29,7 @@ import matplotlib.pyplot as plt
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 _USETEX = shutil.which("latex") is not None
-DARK = "#1f2424"  # Documenter dark theme background
+DARK = "#1b1b1f"  # Vitepress dark page background
 
 plt.rcParams.update({
     "text.usetex": _USETEX,
@@ -84,8 +84,8 @@ def main():
         cbar.outline.set_edgecolor("0.55")
 
     fig.suptitle("Differentially heated cavity ($Ra=10^4$) --- temperature "
-                 + ("\\& streamlines (Kraken)" if _USETEX
-                    else "& streamlines (Kraken)"),
+                 + ("\\& streamlines (KrakeNN)" if _USETEX
+                    else "& streamlines (KrakeNN)"),
                  fontsize=15, fontweight="bold")
     out = os.path.join(HERE, "field_streamlines.png")
     fig.savefig(out, dpi=200)

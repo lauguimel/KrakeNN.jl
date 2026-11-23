@@ -123,7 +123,7 @@ u_bad = 0.3
 # | MRT / cumulant collision | Separate physical and ghost relaxation rates | More complex kernel, ~20% slower |
 # | Regularized collision | Filter non-hydrodynamic modes before relaxation | Stable at ``\tau \to 0.5``, same cost |
 #
-# The regularized collision operator (Latt & Chopard 2006) is especially
+# The regularized collision operator ([Latt & Chopard 2006](@cite latt2006lattice)) is especially
 # effective: it reconstructs the non-equilibrium part solely from the
 # physical stress tensor ``\Pi^{(1)}``, discarding the higher-order
 # ghost modes that cause instability. The viscosity relation is unchanged,
@@ -162,7 +162,7 @@ u_bad = 0.3
 # - Filippova--Hänel patch refinement (nested patches with rescaling at the
 #   coarse/fine interface, `.krk` keyword `Refine`). Patch-refined thermal walls
 #   are not half-way: in pure conduction, where the exact Nusselt number is 1.0,
-#   the patch-refined runs give Nu of about 1.3 (see issue #98).
+#   the patch-refined runs give Nu of about 1.3.
 # - Conservative-tree AMR. Its drag coefficient is off by a factor between 1.06
 #   and 5.6 against the reference.
 #

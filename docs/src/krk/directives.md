@@ -308,7 +308,7 @@ Sweep N  = [64, 128, 256]
 
 ## Backend
 
-**Syntax:** `Backend <cpu|cuda|metal>`
+**Syntax:** `Backend <cpu|cuda>`
 
 Selects the compute backend for `run_simulation`, so the `.krk` file alone
 decides how a case runs — no separate Julia driver script required. At most
@@ -323,7 +323,7 @@ one `Backend` directive is allowed per file.
 3. Otherwise, `KernelAbstractions.CPU()` (unchanged historical default).
 
 Only the backend *name* is checked at parse time (fail fast on a typo — same
-`ArgumentError` style as an unknown lattice). Whether `cuda`/`metal` is
+`ArgumentError` style as an unknown lattice). Whether a GPU backend is
 actually usable (package loads, `functional()` returns `true`) is checked
 lazily at run time in `_backend_from_krk_symbol`: a non-functional or
 unloadable GPU backend raises a clear `ArgumentError` naming the backend and
@@ -334,7 +334,6 @@ suggesting `Backend cpu` — it is **never** silently downgraded to CPU.
 ```krk
 Backend cpu
 Backend cuda
-Backend metal
 ```
 
 **Parser:** `_parse_backend`.

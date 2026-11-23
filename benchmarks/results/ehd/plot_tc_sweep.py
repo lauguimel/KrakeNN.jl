@@ -4,7 +4,7 @@ r"""Growth rate sigma(T) for the EHD electroconvection Tc sweep.
 Late-window growth rate (least-squares slope of log(max|u|) over the trailing
 40% of the amplitude history) vs the electric Rayleigh number T, at 197x321,
 MRT + regularized charge + direct Poisson (see benchmarks/results/ehd/README.md).
-Marks the sign change (Kraken) against the reference threshold T_c = 163.5
+Marks the sign change (KrakeNN) against the reference threshold T_c = 163.5
 (Luo, Wu, Yi & Tan, Phys. Rev. E 93, 023309, 2016).
 
 The values below are the validated, cross-checked `growth_rate_late` figures
@@ -58,7 +58,7 @@ def main():
     ax.axvline(T_C_REF, color=kd.COOL, lw=1.6, ls="--", zorder=2,
                label=kd.tex(f"reference T_c = {T_C_REF} (Luo et al. 2016)"))
     ax.axvline(T_C_KRAKEN, color=kd.ACCENT, lw=1.6, ls=":", zorder=2,
-               label=kd.tex(f"Kraken bracket T_c ~ {T_C_KRAKEN}"))
+               label=kd.tex(f"KrakeNN bracket T_c ~ {T_C_KRAKEN}"))
 
     ax.plot(T, SIGMA, "-", color=kd.CONNECT, lw=2.0, zorder=3)
     palette = kd.palette(len(T))

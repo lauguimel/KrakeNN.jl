@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 330" width="900" height="330" font-family="Inter, Helvetica, Arial, sans-serif">
+<!-- message: one Newton iteration = residual, exact Jacobian from the same kernel, one linear solve, a line search.
+     source: src/methods/inc_ns/fv_newton.jl (fv_jacobian_pattern, fv_jacobian_coloring, fv_newton_solver, fv_newton!) -->
+  <defs>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b8b8c0"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="900" height="330" rx="10" fill="#1b1b1f"/>
+
+  <!-- top row -->
+  <rect x="30" y="40" width="190" height="80" rx="8" fill="#26262c" stroke="#55555e" stroke-width="1.5"/>
+  <text x="125" y="72" text-anchor="middle" fill="#f0f0f0" font-size="16" font-weight="600">State U</text>
+  <text x="125" y="96" text-anchor="middle" fill="#c8c8d0" font-size="13">all cell unknowns</text>
+
+  <rect x="270" y="40" width="190" height="80" rx="8" fill="#26262c" stroke="#55555e" stroke-width="1.5"/>
+  <text x="365" y="72" text-anchor="middle" fill="#f0f0f0" font-size="16" font-weight="600">Residual R(U)</text>
+  <text x="365" y="96" text-anchor="middle" fill="#c8c8d0" font-size="13">one kernel, CPU or GPU</text>
+
+  <rect x="510" y="40" width="360" height="80" rx="8" fill="#26262c" stroke="#4ea1d3" stroke-width="2"/>
+  <text x="690" y="68" text-anchor="middle" fill="#f0f0f0" font-size="16" font-weight="600">Jacobian J = ∂R/∂U</text>
+  <text x="690" y="90" text-anchor="middle" fill="#c8c8d0" font-size="13">same kernel on dual numbers,</text>
+  <text x="690" y="108" text-anchor="middle" fill="#c8c8d0" font-size="13">several columns per pass (colouring)</text>
+
+  <!-- bottom row -->
+  <rect x="510" y="200" width="360" height="80" rx="8" fill="#26262c" stroke="#55555e" stroke-width="1.5"/>
+  <text x="690" y="230" text-anchor="middle" fill="#f0f0f0" font-size="16" font-weight="600">Linear solve  J ΔU = −R</text>
+  <text x="690" y="254" text-anchor="middle" fill="#c8c8d0" font-size="13">direct factorisation or GMRES</text>
+
+  <rect x="200" y="200" width="260" height="80" rx="8" fill="#26262c" stroke="#55555e" stroke-width="1.5"/>
+  <text x="330" y="230" text-anchor="middle" fill="#f0f0f0" font-size="16" font-weight="600">Line search</text>
+  <text x="330" y="254" text-anchor="middle" fill="#c8c8d0" font-size="13">U + α ΔU, halve α until ‖R‖ drops</text>
+
+  <!-- arrows -->
+  <g stroke="#b8b8c0" stroke-width="2" fill="none" marker-end="url(#ag)">
+    <line x1="220" y1="80" x2="266" y2="80"/>
+    <line x1="460" y1="80" x2="506" y2="80"/>
+    <line x1="690" y1="120" x2="690" y2="196"/>
+    <line x1="510" y1="240" x2="464" y2="240"/>
+    <path d="M200,240 L125,240 L125,124"/>
+  </g>
+  <text x="40" y="300" fill="#8a8a94" font-size="13">repeat until ‖R‖ is at round-off level</text>
+  <text x="40" y="160" fill="#8a8a94" font-size="13">optional at start: pseudo-time shift on the momentum rows</text>
+</svg>

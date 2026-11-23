@@ -39,8 +39,8 @@ Runtime state for one block lives in
   D3Q19 equivalents). The physical interior occupies indices
   `(Ng + 1 .. Ng + Nξ, Ng + 1 .. Ng + Nη)`.
 - **`allocate_block_state_2d(block; n_ghost=1, backend)`** — allocates
-  the extended arrays on any KrakeNN-supported backend (CPU / CUDA /
-  Metal) and initialises `ρ ≡ 1`, `ux = uy ≡ 0`, `f = 0`.
+  the extended arrays on any KrakeNN-supported backend (CPU or
+  CUDA) and initialises `ρ ≡ 1`, `ux = uy ≡ 0`, `f = 0`.
 - **`interior_f(state)`** — `SubArray` view of the physical interior
   populations for user-facing initialisation, BC application, and
   diagnostic extraction.
@@ -122,7 +122,7 @@ interior-east column `f_A_out[Nξ_A + Ng, :, :]` and B's
 interior-west column `f_B_out[Ng + 1, :, :]` are identical.
 
 The exchange is `view(...) .= view(...)` broadcasts, so it works
-transparently on CPU, CUDA, and Metal backends without a dedicated
+transparently on CPU and CUDA backends without a dedicated
 KernelAbstractions kernel. Post-step, ghost-row contents in `f_out`
 are garbage (the step kernel's halfway-BB fired at the extended
 array's outer ghosts) but are irrelevant — the next iteration's

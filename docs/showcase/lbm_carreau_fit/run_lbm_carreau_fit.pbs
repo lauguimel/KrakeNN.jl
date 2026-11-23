@@ -1,0 +1,46 @@
+#!/bin/bash -l
+#PBS -N krk_lbmcar
+#PBS -P UXJFSK0637
+#PBS -l select=1:ncpus=4:mem=16GB
+#PBS -l walltime=01:00:00
+#PBS -j oe
+#PBS -m n
+# LBM Carreau fit of the docs examples (docs/showcase/lbm_carreau_fit). CPU only.
+# Job folder W holds src/ = the repository tree of branch docs/framework-concept
+# including this folder. Private depot in $W/depot (optional read-only seed depot
+# SEED_DEPOT appended), Pkg instantiate inside the job (never on the login node).
+#   qsub -v W=__JOB_DIR__ run_lbm_carreau_fit.pbs
+# Other knobs passed with -v: LC_M, LC_NOISE, LC_SEED, LC_ITERS, LC_START,
+# LC_PROFILE_I, LC_GRAD_CHECK, LC_OUT, SEED_DEPOT, JULIA_CPU_FLAGS.
+# JULIA_CPU_FLAGS defaults to "-C x86-64-v3": on Aqua CPUs the native AVX-512
+# target of Julia 1.12 has crashed or returned wrong adjoint gradients. This job
+# computes the adjoint on the CPU, so keep the flag. Pass JULIA_CPU_FLAGS= (empty) to drop it.
+W=${W:-__JOB_DIR__}
+case "$W" in __*) echo "set W to the job folder: qsub -v W=/path/to/job run_lbm_carreau_fit.pbs"; exit 2 ;; esac
+cd "$W" || exit 2
+TAG=${PBS_JOBID%%.*}; TAG=${TAG:-manual}
+LOG=$W/logs/lbmcar_$TAG; mkdir -p "$LOG"
+echo "krk_lbmcar job ${PBS_JOBID:-none} on $(hostname -s), start $(date -Is)" | tee "$LOG/status.txt"
+JB=$(ls -d "$HOME"/.julia/juliaup/julia-1.12*/bin/julia 2>/dev/null | sort -V | tail -n 1)
+[ -x "$JB" ] || { echo "no julia 1.12 binary"; exit 6; }
+export JULIA_DEPOT_PATH=$W/depot${SEED_DEPOT:+:$SEED_DEPOT}
+export JULIA_NUM_THREADS=${NCPUS:-4}
+CPUF=${JULIA_CPU_FLAGS--C x86-64-v3}
+ENVD=$W/src/docs/showcase/lbm_carreau_fit
+[ -f "$ENVD/lbm_carreau_fit.jl" ] || { echo "missing $ENVD/lbm_carreau_fit.jl"; exit 3; }
+# shellcheck disable=SC2086
+J="$JB --startup-file=no $CPUF --project=$ENVD"
+echo "julia $JB flags '$CPUF'" | tee -a "$LOG/status.txt"
+$J -e 'using Pkg; isempty(Pkg.Registry.reachable_registries()) && Pkg.Registry.add("General"); Pkg.resolve(); Pkg.instantiate(); Pkg.precompile()' > "$LOG/setup.txt" 2>&1
+st=$?; echo "setup status=$st $(date -Is)" | tee -a "$LOG/status.txt"
+[ "$st" -eq 0 ] || { tail -40 "$LOG/setup.txt"; exit 5; }
+export JULIA_PKG_OFFLINE=true
+export LC_OUT=${LC_OUT:-$W/out_lbmcar}
+$J "$ENVD/lbm_carreau_fit.jl" > "$LOG/run.txt" 2>&1
+st=$?
+echo "run status=$st $(date -Is)" | tee -a "$LOG/status.txt"
+grep -E "^(lbm_carreau_fit|   truth|   start|GRADCHECK|ITER|SUMMARY|TIMINGS|PASS|ERROR|   \[)" "$LOG/run.txt" | tail -150
+[ "$st" -eq 0 ] || tail -40 "$LOG/run.txt"
+ls -la "$LC_OUT" | tee -a "$LOG/status.txt"
+echo "LBMCAR DONE status=$st $(date -Is)" | tee -a "$LOG/status.txt"
+exit "$st"

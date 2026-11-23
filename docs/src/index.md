@@ -4,8 +4,8 @@ layout: home
 
 hero:
   name: "KrakeNN"
-  text: "GPU-native, method-agnostic multiphysics in Julia"
-  tagline: "A method-agnostic PDE framework whose mature core method is Lattice Boltzmann. Write a reproducible .krk case or a direct Julia driver, then run it on CUDA, Metal, or CPU backends."
+  text: "Flow parameters, learned from the flow"
+  tagline: "A GPU fluid-mechanics framework that returns the exact gradient of a steady flow with respect to its parameters (the constitutive law, the driving force, the wall or inlet speed, the wall slip, the shape of an immersed body), so that they can be learned from the flow itself. Where a law is unknown, a network can stand in for it."
   image:
     src: /logo.png
     alt: KrakeNN
@@ -14,51 +14,205 @@ hero:
       text: Get started
       link: /getting_started
     - theme: alt
-      text: KRK reference
-      link: /users/krk-reference
+      text: What can be learned
+      link: /users/learn-from-a-flow
     - theme: alt
-      text: Validation matrix
-      link: /users/benchmarks/validation-matrix
+      text: Networks as laws
+      link: /users/networks-as-laws
     - theme: alt
       text: Cite
-      link: /#citing-kraken
+      link: /#Citing-KrakeNN
 
-features:
-  - title: Reproducible cases
-    details: Canonical flows can be launched from declarative .krk files or direct Julia drivers.
-    link: /examples/04_cavity_2d
-  - title: Validated multiphysics
-    details: Cavity, thermal, sphere-drag, and viscoelastic checks are tracked in the v0.2 validation matrix.
-    link: /users/benchmarks/validation-matrix
-  - title: GPU certification
-    details: Backend checks document CPU, CUDA-class, and Apple Silicon execution paths.
-    link: /users/benchmarks/gpu-certification
 ---
 ```
 
 ```@raw html
-<div align="center">
-  <img src="./assets/showcases/vonkarman_re200.gif" alt="Von Kármán vortex street past a cylinder, simulated with KrakeNN" width="100%"/>
-  <br/><em>Von Kármán vortex street (Re = 200) — D2Q9 LBM on GPU.</em>
+<div class="kraken-showcase">
+  <img src="./assets/showcases/piv_fit_3d.gif" alt="A neural-network viscosity law fitted to PIV of a 3D duct flow with KrakeNN"/>
+  <p class="kraken-showcase-caption">A network viscosity law recovered from synthetic particle-image velocimetry of a 3D duct flow: a steady finite-volume solve and an adjoint gradient at every iteration, on GPU. <a href="./examples/nn_piv_viscosity_3d">The case in detail</a>.</p>
+</div>
+
+<div class="kraken-cards kraken-features">
+  <a class="kraken-card text" href="./users/networks-as-laws">
+    <div class="kraken-card-body">
+      <h3>Flow parameters as neural networks</h3>
+      <p>Where a law of the flow is unknown, a small network takes its place and is fitted to flow data.</p>
+    </div>
+  </a>
+  <a class="kraken-card text" href="./users/learn-from-a-flow">
+    <div class="kraken-card-body">
+      <h3>Gradients of steady flows</h3>
+      <p>One adjoint solve gives the derivative of a misfit with respect to every parameter, network weights included, checked against finite differences.</p>
+    </div>
+  </a>
+  <a class="kraken-card text" href="./capabilities">
+    <div class="kraken-card-body">
+      <h3>Solvers on CPU and GPU</h3>
+      <p>Steady finite volumes by Newton's method and time-dependent lattice Boltzmann, in 2D and 3D, on CPU and NVIDIA GPUs.</p>
+    </div>
+  </a>
 </div>
 ```
 
+## What is in this documentation
+
+```@raw html
+<div class="kraken-cards">
+  <a class="kraken-card" href="./users/networks-as-laws">
+    <div class="kraken-card-media"><video autoplay loop muted playsinline preload="metadata" poster="./assets/cards/network_law_poster.jpg"><source src="./assets/cards/network_law.mp4" type="video/mp4"/></video></div>
+    <div class="kraken-card-body">
+      <h3>Networks as laws</h3>
+      <p>A small network in place of a law of the flow, such as the viscosity: how it is built and how its weights get a gradient.</p>
+    </div>
+  </a>
+  <a class="kraken-card" href="./users/learn-from-a-flow">
+    <div class="kraken-card-media"><img src="./assets/cards/hidden_obstacles.webp" alt="Three cylinders whose positions and sizes were fitted from the flow" loading="lazy"/></div>
+    <div class="kraken-card-body">
+      <h3>Learning from a flow</h3>
+      <p>What can be left free, with which solver, and how a fit runs. Here, three hidden cylinders found from the flow.</p>
+    </div>
+  </a>
+  <a class="kraken-card" href="./examples/nn_piv_viscosity_3d">
+    <div class="kraken-card-media"><img src="./assets/cards/nn_duct.webp" alt="Velocity on a plane of a 3D duct flow past a bar" loading="lazy"/></div>
+    <div class="kraken-card-body">
+      <h3>Neural-network-enhanced flows</h3>
+      <p>Worked cases where a network is fitted inside a flow, starting with a viscosity law read from PIV of a 3D duct.</p>
+    </div>
+  </a>
+  <a class="kraken-card" href="./examples/06_cylinder_2d">
+    <div class="kraken-card-media contain"><video autoplay loop muted playsinline preload="metadata" poster="./assets/cards/vortex_street_poster.jpg"><source src="./assets/cards/vortex_street.mp4" type="video/mp4"/></video></div>
+    <div class="kraken-card-body">
+      <h3>Classical flows</h3>
+      <p>Channels, cavities, the vortex street behind a cylinder and convection, in Julia and in .krk case files.</p>
+    </div>
+  </a>
+  <a class="kraken-card" href="./methods/">
+    <div class="kraken-card-media"><video autoplay loop muted playsinline preload="metadata" poster="./assets/cards/rayleigh_benard_poster.jpg"><source src="./assets/cards/rayleigh_benard.mp4" type="video/mp4"/></video></div>
+    <div class="kraken-card-body">
+      <h3>Methods</h3>
+      <p>How the solvers work: finite volumes for steady flows, lattice Boltzmann for time-dependent ones, and how gradients are computed.</p>
+    </div>
+  </a>
+  <a class="kraken-card" href="./users/benchmarks/validation-matrix">
+    <div class="kraken-card-media"><img src="./assets/cards/heated_cavity.webp" alt="Temperature and streamlines in a differentially heated cavity" loading="lazy"/></div>
+    <div class="kraken-card-body">
+      <h3>Validation</h3>
+      <p>Each solver compared with analytical solutions, published benchmarks and other codes. Here, a heated cavity against de Vahl Davis.</p>
+    </div>
+  </a>
+</div>
+```
+
+## How the framework works
+
+KrakeNN computes a flow on a grid, on CPU or GPU. An ingredient of the equations (the
+viscosity law, a driving force, a wall speed, the shape of a body) can be left free.
+The solver then returns how a measured quantity changes with each free parameter, so
+that the parameters can be fitted to measurements. Where a law is unknown, a small
+neural network can take its place.
+
+```@raw html
+<div align="center">
+  <img src="./assets/figures/fit-loop.svg" alt="Fit loop: flow parameters, steady flow solve, predicted data, misfit with measured data, adjoint gradient, optimiser step back to the parameters" width="100%"/>
+</div>
+```
+
+The loop step by step: [How a fit works](users/how-a-fit-works.md). What can be left
+free, and with which solver: [What can be learned from a flow](users/learn-from-a-flow.md).
+
+## What KrakeNN does
+
+Each row is a solver; each column is something its gradient can fit.
+
+```@raw html
+<table class="kraken-matrix">
+  <thead><tr><th scope="col">Solver</th><th scope="col">Network law</th><th scope="col">Formula law</th><th scope="col">Force or wall speed</th><th scope="col">Body shape</th><th scope="col">GPU</th></tr></thead>
+  <tbody>
+  <tr><th scope="row">FV 2D<small>finite volumes, steady</small></th><td><a class="dev" href="./examples/fv_channel_viscosity_fit" title="Network law fitted in a 2D channel">✓</a></td><td><a class="dev" href="https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_adjoint.jl" title="Test: law parameter gradient">✓</a></td><td><a class="dev" href="https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_adjoint.jl" title="Test: lid speed and body force">✓</a></td><td><a class="dev" href="./examples/hidden_obstacles" title="Hidden obstacles found from the flow">✓</a></td><td><a class="dev" href="https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_newton_gpu.jl" title="Test: Newton solve on CUDA">✓</a></td></tr>
+  <tr><th scope="row">FV 3D<small>finite volumes, steady</small></th><td><a class="dev" href="./examples/nn_piv_viscosity_3d" title="Network law fitted to PIV planes">✓</a></td><td><a class="dev" href="https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv3d_adjoint_test.jl" title="Test: Carreau parameter gradient">✓</a></td><td><a class="dev" href="https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv3d_adjoint_test.jl" title="Test: side velocity and source">✓</a></td><td class="no" aria-label="not available"></td><td><a class="dev" href="./examples/nn_piv_viscosity_3d" title="The PIV fit runs on GPU; no CPU–GPU comparison test yet">✓</a></td></tr>
+  <tr><th scope="row">LBM 2D<small>lattice Boltzmann, time-dependent</small></th><td><a class="dev" href="https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/lbm_law_test.jl" title="Test: network weight gradient">✓</a></td><td><a class="stable" href="./examples/lbm_carreau_fit" title="Carreau law fitted with lattice Boltzmann">✓</a></td><td class="no" aria-label="not available"></td><td><a class="stable" href="./examples/krk_cylinder_radius_fit" title="Cylinder radius from its drag">✓</a></td><td><a class="stable" href="./users/tutorials/cartesian-cavity#Running-it" title="A lid-driven cavity run on GPU">✓</a></td></tr>
+  <tr><th scope="row">LBM 3D<small>lattice Boltzmann, time-dependent</small></th><td><a class="dev" href="https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/lbm3d_law_test.jl" title="Test: network weight gradient">✓</a></td><td class="no" aria-label="not available"></td><td class="no" aria-label="not available"></td><td class="no" aria-label="not available"></td><td><a class="stable" href="./users/benchmarks/gnf3d-channel-convergence#GPU-results" title="3D channel run on GPU">✓</a></td></tr>
+  </tbody>
+</table>
+<p class="kraken-matrix-legend"><span class="tick stable">✓</span> stable · <span class="tick dev">✓</span> in development (tested, not yet in a release). A tick opens its example or test; an empty cell is not available. Every cell with its tests: <a href="./capabilities">Capabilities</a>.</p>
+```
+
+The 3D finite-volume solver runs on GPU but has no CPU–GPU comparison test yet. A
+`.krk` case file drives the lattice Boltzmann solvers only; the rest is written in Julia.
+
 ## Quick start
+
+### A first gradient
+
+A channel between two walls, driven by a uniform body force, filled with a fluid
+whose viscosity is given by a small neural network. The script computes the steady
+flow, then the gradient of the mean velocity with respect to every weight of the
+network. Taken from [Networks as laws](users/networks-as-laws.md), which links the
+tests behind it.
+
+:::tabs
+
+== Julia
+
+```julia
+using KrakeNN, Random
+
+# 1. The law: a network with one input (the shear rate γ̇), two hidden layers of
+#    8 neurons, and an exponential output so that the viscosity stays positive.
+law     = DenseNet(1, (8, 8); activation=:tanh, output=:exp, scale=(5.0,))
+weights = law_init(law; rng=MersenneTwister(3))   # random initial weights
+
+# 2. The flow: a 4 × 16 grid, periodic along the channel (W, E), walls at the
+#    bottom and top (S, N), a body force of 1 along x.
+Ny = 16
+problem = fv_steady_problem(4, Ny; h=1/Ny,
+              bc=(W=:periodic, E=:periodic, S=:wall, N=:wall),
+              source=(x, y) -> (1.0, 0.0, 0.0),
+              viscosity=FVLawViscosity(law, weights; eps=1e-3))
+solver = fv_newton_solver(problem)
+state  = zeros(fv_nunknowns(problem))             # velocities and pressure, all cells
+fv_newton!(solver, state; atol=1e-13, rtol=0.0, maxit=30)   # steady flow
+
+# 3. The quantity to differentiate: the mean of the x-velocity over all cells.
+ncells    = 4 * Ny
+unknowns  = FVLawParameters(length(weights))      # differentiate with respect to the weights
+mean_ux   = FVLinearFunctional([fv_index(problem.grid, i, j, 1) for i in 1:4 for j in 1:Ny],
+                               fill(1 / ncells, ncells))
+
+# 4. The gradient: one adjoint solve on the converged flow.
+g = fv_steady_gradient(solver, state, weights, mean_ux;
+                       params=unknowns, ws=fv_adjoint_workspace(solver, unknowns))
+g.grad                                            # one entry per network weight
+```
+
+== .krk
+
+Not expressible in `.krk`: the case file has no keyword for a finite-volume law, a
+network or a gradient request.
+
+:::
+
+### A flow from a case file
+
+The lattice Boltzmann cases can also be written as a `.krk` text file and run from a
+shell. A lid-driven cavity at Re = 100 on a 128×128 grid:
+
+:::tabs
+
+== Julia
 
 ```julia
 using KrakeNN
 
-# Lid-driven cavity at Re = 100 on a 128×128 grid
 N = 128
 ν = 0.1 * N / 100  # ν = u_lid · N / Re
 config = LBMConfig(D2Q9(); Nx=N, Ny=N, ν=ν, u_lid=0.1, max_steps=30000)
 result = run_cavity_2d(config)
 ```
 
-The same simulation can be written declaratively in a `.krk` file and launched
-from a shell:
+== .krk
 
-```
+```krk
 # cavity.krk — lid-driven cavity at Re = 100
 Simulation cavity D2Q9
 Domain     L = 1.0 x 1.0   N = 128 x 128
@@ -74,72 +228,7 @@ Run        30000 steps
 krk cavity.krk
 ```
 
-## What KrakeNN can do
-
-```@raw html
-<div class="kraken-caps">
-  <a class="kraken-cap" href="/examples/04_cavity_2d">
-    <span class="kraken-cap-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.8 19.6A2 2 0 1 0 14 16H2"/><path d="M17.5 8a2.5 2.5 0 1 1 2 4H2"/><path d="M9.8 4.4A2 2 0 1 1 11 8H2"/></svg></span>
-    <span class="kraken-cap-title">Newtonian flow</span>
-    <span class="kraken-cap-sub">Incompressible 2D · 3D · axisymmetric — BGK &amp; MRT</span>
-  </a>
-  <a class="kraken-cap" href="/examples/08_rayleigh_benard">
-    <span class="kraken-cap-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></svg></span>
-    <span class="kraken-cap-title">Thermal convection</span>
-    <span class="kraken-cap-sub">Boussinesq natural convection, coupled DDF</span>
-  </a>
-  <a class="kraken-cap" href="/users/benchmarks/viscoelastic-cylinder">
-    <span class="kraken-cap-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12q2.5 2 5 0t5 0 5 0 5 0"/><path d="M2 19q2.5 2 5 0t5 0 5 0 5 0"/><path d="M2 5q2.5 2 5 0t5 0 5 0 5 0"/></svg></span>
-    <span class="kraken-cap-title">Viscoelastic</span>
-    <span class="kraken-cap-sub">Oldroyd-B polymer stress, validated vs RheoTool</span>
-  </a>
-  <a class="kraken-cap" href="/capabilities#5-geometry-and-obstacles">
-    <span class="kraken-cap-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg></span>
-    <span class="kraken-cap-title">Complex geometry</span>
-    <span class="kraken-cap-sub">STL import, voxelisation, interpolated bounce-back</span>
-  </a>
-  <a class="kraken-cap" href="/users/benchmarks/gpu-certification">
-    <span class="kraken-cap-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20v2"/><path d="M12 2v2"/><path d="M17 20v2"/><path d="M17 2v2"/><path d="M2 12h2"/><path d="M2 17h2"/><path d="M2 7h2"/><path d="M20 12h2"/><path d="M20 17h2"/><path d="M20 7h2"/><path d="M7 20v2"/><path d="M7 2v2"/><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg></span>
-    <span class="kraken-cap-title">GPU-native</span>
-    <span class="kraken-cap-sub">One kernel layer — CUDA · Apple Metal · CPU</span>
-  </a>
-  <a class="kraken-cap" href="/users/krk-reference">
-    <span class="kraken-cap-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 12.5 8 15l2 2.5"/><path d="m14 12.5 2 2.5-2 2.5"/></svg></span>
-    <span class="kraken-cap-title">.krk language</span>
-    <span class="kraken-cap-sub">Declarative cases, no Julia required</span>
-  </a>
-  <a class="kraken-cap" href="/users/benchmarks/validation-matrix">
-    <span class="kraken-cap-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/></svg></span>
-    <span class="kraken-cap-title">Validated</span>
-    <span class="kraken-cap-sub">Every benchmark tracked against a literature reference</span>
-  </a>
-</div>
-```
-
-These are the capabilities of KrakeNN's mature LBM core. For how LBM fits into the
-broader method-agnostic platform — and what is shipped versus on the roadmap — see
-the [architecture overview](architecture.md). See the
-[full capabilities matrix](capabilities.md) for the complete module breakdown, and
-the [validation matrix](users/benchmarks/validation-matrix.md) for every literature
-reference.
-
-## Showcase gallery
-
-```@raw html
-<div align="center">
-  <img src="./assets/showcases/cavity_re1000.gif" alt="Lid-driven cavity at Re = 1000" width="32%"/>
-  <img src="./assets/showcases/rayleigh_benard_ra1e5.gif" alt="Rayleigh–Bénard convection at Ra = 1e5" width="32%"/>
-  <img src="./assets/showcases/taylor_green_decay.gif" alt="Taylor–Green vortex decay" width="32%"/>
-  <br/>
-  <em>Left: lid-driven cavity at Re = 1000 (primary vortex + corner eddies).
-  Centre: Rayleigh–Bénard convection cells at Ra = 1e5.
-  Right: Taylor–Green vortex decay.</em>
-</div>
-```
-
-Every animation on this page is produced by the validated drivers in the table
-above; reproduce them from the [examples](examples/04_cavity_2d.md) and the
-[validation matrix](users/benchmarks/validation-matrix.md).
+:::
 
 ## Citing KrakeNN
 

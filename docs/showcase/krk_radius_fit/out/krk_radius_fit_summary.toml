@@ -1,0 +1,39 @@
+julia = "1.12.5"
+
+[case]
+Nx = 48
+Ny = 16
+U = 0.05
+cx = 12.0
+cy = 8.0
+krk = "examples/sensitivity_cylinder.krk"
+nu = 0.05
+
+[fit]
+R = 4.400010310938618
+R_rel_err = 2.343395140380622e-6
+R_start = 3.75
+iterations = 3
+method = "Newton on Cd(R) - Cd_measured"
+residual_rel = 4.680382946998924e-6
+stop = "target"
+
+[grad_check]
+R = 3.75
+adjoint = 12.594962904696267
+directions = 1
+fd = 12.63319770535503
+rel_diff = [0.003035721577592486]
+same_cut_links = true
+step = 0.05
+
+[measurement]
+Cd_measured = 67.2585514066941
+Cd_true = 67.2585514066941
+R_true = 4.4
+noise_rel = 0.0
+
+[timings]
+fit = 10.838224172592163
+truth_first_call = 79.512310109
+wall_total = 135.95708084106445

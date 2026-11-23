@@ -7,10 +7,10 @@ next to this script and regenerates ``comparison.png``.
 Two panels, classic differentially-heated-cavity presentation:
 
     left  -- Nusselt number vs Rayleigh number (log Ra):
-             Kraken (LBM) solid line + markers, de Vahl Davis (1983) open
+             KrakeNN (LBM) solid line + markers, de Vahl Davis (1983) open
              circles, OpenFOAM ``buoyantBoussinesqSimpleFoam`` triangles
              (Ra = 10^4 OF point is dropped: under-converged).
-    right -- Ra = 10^5 convergence ladder: Kraken Nu error (%) vs base mesh N,
+    right -- Ra = 10^5 convergence ladder: KrakeNN Nu error (%) vs base mesh N,
              monotone descent across the 1 % gate near N ~ 384.
 
 Colour encodes the Rayleigh number (seaborn ``crest``) on the left panel.
@@ -34,7 +34,7 @@ from matplotlib.lines import Line2D
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 _USETEX = shutil.which("latex") is not None
-DARK = "#1f2424"  # Documenter dark theme background
+DARK = "#1b1b1f"  # Vitepress dark page background
 
 # Rayleigh sweep (ordered) and a human-readable LaTeX exponent label.
 RA = [1e3, 1e4, 1e5]
@@ -122,7 +122,7 @@ def main():
                       r"--- heated cavity")
         solver_handles = [
             Line2D([0], [0], color="0.9", lw=2.0, marker="s", ms=10, mec="0.92",
-                   label="Kraken (LBM)"),
+                   label="KrakeNN (LBM)"),
             Line2D([0], [0], color="0.9", ls="none", marker="o", mfc="none",
                    mec="0.9", ms=11, mew=2.0, label="de Vahl Davis (1983)"),
             Line2D([0], [0], color="0.9", ls="none", marker="^", mfc="none",
@@ -158,7 +158,7 @@ def main():
                                    constrained_layout=True)
     draw_nu(axn)
     draw_conv(axc)
-    fig.suptitle("Differentially-heated square cavity --- Kraken (LBM) "
+    fig.suptitle("Differentially-heated square cavity --- KrakeNN (LBM) "
                  "vs de Vahl Davis (1983)", fontsize=15, fontweight="bold")
     out = os.path.join(HERE, "comparison.png")
     fig.savefig(out, dpi=150)

@@ -8,6 +8,6 @@ withdrawn: they did not demonstrate a cost or accuracy gain on Nu or Cd, and the
 recorded in [Limitations](../theory/10_limitations.md):
 
 - Patch-refined thermal walls are not half-way: in pure conduction the
-  patch-refined runs give Nu of about 1.3 instead of 1.0 (issue #98).
+  patch-refined runs give Nu of about 1.3 instead of 1.0.
 - The conservative-tree AMR drag coefficient is off by a factor between 1.06
   and 5.6 against the reference.

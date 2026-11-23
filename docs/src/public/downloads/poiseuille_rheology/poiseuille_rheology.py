@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-r"""Reproduce the Kraken.jl example-17 non-Newtonian Poiseuille profile figure.
+r"""Reproduce the KrakeNN.jl example-17 non-Newtonian Poiseuille profile figure.
 
 Reads ``poiseuille_rheology.csv`` (columns: y, u_analytic, u_kraken) sitting next
 to this script and plots the power-law (n = 0.7) analytical profile (line)
-against the Kraken LBM solution (markers), on the dark #1b1b1f Vitepress page
+against the KrakeNN LBM solution (markers), on the dark #1b1b1f Vitepress page
 background. The profile is blunter than the Newtonian parabola.
 
     python poiseuille_rheology.py               # -> poiseuille_rheology_repro.png
@@ -14,7 +14,7 @@ Styling: uses the shared ``krakendark`` layer if it can be found (via
 otherwise falls back to a clean self-contained dark matplotlib style, so the
 script is portable for anyone who downloads it.
 
-Env (Kraken docs): conda run -n kraken-v0-3-figures python poiseuille_rheology.py
+Env (KrakeNN docs): conda run -n kraken-v0-3-figures python poiseuille_rheology.py
 """
 from __future__ import annotations
 
@@ -106,7 +106,7 @@ def main():
 
     ax.plot(u_ana, y, "-", color=line_c, lw=2.0, label="Analytical ($n=0.7$)", zorder=1)
     ax.plot(u_num, y, "o", color=mark_c, mec="0.92", mew=1.0, ms=7,
-            ls="none", label="Kraken", zorder=2)
+            ls="none", label="KrakeNN", zorder=2)
 
     ax.set_xlabel(r"$u_x$ (lattice units)")
     ax.set_ylabel(r"$y$ (lattice units)")

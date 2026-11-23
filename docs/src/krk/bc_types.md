@@ -8,7 +8,7 @@ known_bc_types = (:wall, :velocity, :pressure, :periodic, :outflow,
                   :neumann, :symmetry)
 ```
 
-The v0.1.0 documented set is `wall`, `velocity`, `pressure`, `periodic`,
+The documented set is `wall`, `velocity`, `pressure`, `periodic`,
 `symmetry`. The parser also accepts `outflow` / `neumann` but those are
 runner-specific and not covered here.
 

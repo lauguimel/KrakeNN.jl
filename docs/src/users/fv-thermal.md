@@ -2,7 +2,7 @@
 
 This page documents the temperature part of the steady colocated finite-volume
 (FV) solver: the Newton solver `fv_newton!` of the steady residual (see
-[Incompressible steady Navier–Stokes](incompressible-navier-stokes.md) for the
+[Newton's method](../methods/fv-newton.md) for the
 flow part), extended with an energy equation, a viscosity that depends on the
 temperature, and a discrete adjoint that differentiates through the
 temperature. Everything here is 2D, steady, Float64 on CPU and on CUDA (through
@@ -409,7 +409,9 @@ viscosity model returned by `die_viscosity(c)` in a file named by
 writes `summary.toml` (Δp, `Δp / dp_scale`, mass and energy balances,
 mixing-cup outlet temperature, Newton statistics) and the fields on the LBM
 cells; with `KRAKEN_DIE_TRUTH` it also compares them with the LBM fields. See
-`benchmarks/fv_thermal/README.md`. Not yet run at the paper resolution.
+`benchmarks/fv_thermal/README.md`. Two variants sit next to it: `die_ib.jl`
+draws the die walls as immersed walls instead of a voxel mask, and `die_learned.jl`
+runs the same die with a learned law.
 
 ## Known limits
 

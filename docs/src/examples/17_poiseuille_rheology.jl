@@ -8,7 +8,7 @@
 #
 # Channel flow of a non-Newtonian fluid driven by a uniform body force ``F_x``
 # between two parallel plates.  Unlike the Newtonian case
-# ([Example 1](@ref)), the viscosity now depends on the local shear rate
+# ([Poiseuille channel](01_poiseuille_2d.md)), the viscosity now depends on the local shear rate
 # ``\dot\gamma``, leading to non-parabolic velocity profiles.
 #
 # We consider two rheology models:
@@ -44,7 +44,7 @@
 #    bootstrap convergence.
 #
 # For details on the rheology implementation see
-# [Theory --- Non-Newtonian Rheology](@ref).
+# [Non-Newtonian Rheology](../theory/14_rheology.md).
 #
 # ---
 #
@@ -120,7 +120,6 @@ for j in 1:Ny
                        ((H / 2)^((n + 1) / n) - dist^((n + 1) / n))
 end
 
-# ![Power-law Poiseuille velocity profile.  Blue line: analytical solution for n = 0.7.  Orange dots: LBM with collide_rheology_guo_2d!.  The blunted profile is correctly captured.](poiseuille_rheology_profile.svg)
 #
 # ---
 #
@@ -139,7 +138,7 @@ rheology_bingham = Bingham(1e-4, 0.1; m_reg=1000.0)
 #
 # ## References
 #
-# - [Theory --- Non-Newtonian Rheology](@ref) (page 14)
+# - [Non-Newtonian Rheology](../theory/14_rheology.md) (page 14)
 # - [Guo *et al.* (2002)](@cite guo2002discrete) --- Discrete forcing scheme
 # - [Kruger *et al.* (2017)](@cite kruger2017lattice) --- The Lattice Boltzmann Method
 

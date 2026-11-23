@@ -1,0 +1,19 @@
+[deps]
+CUDA = "052768ef-5323-5732-b1bb-66c8b64840ba"
+CUDSS = "45b445bb-4962-46a0-9369-b4df9d0f772e"
+CairoMakie = "13f3f980-e62b-5c42-98c6-ff1f3baf88f0"
+FFMPEG_jll = "b22a6f82-2f65-5046-a5b2-351ab43fb4e5"
+KrakeNN = "b9c8ae56-6711-4442-a2ee-93cdf3c40864"
+LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
+Printf = "de0858da-6303-5e67-8744-51eddeeeb8d7"
+Random = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
+TOML = "fa267f1f-6049-4f14-aa54-33bafae1ed76"
+
+[sources]
+KrakeNN = {path = "../../.."}
+
+[compat]
+CUDA = "6"
+CUDSS = "1"
+CairoMakie = "0.13, 0.14, 0.15"
+julia = "1.11"

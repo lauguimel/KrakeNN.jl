@@ -4,19 +4,36 @@
 [![Documentation](https://img.shields.io/badge/docs-stable-blue.svg)](https://lauguimel.github.io/KrakeNN.jl/stable)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-A GPU-portable Lattice Boltzmann (LBM) framework written in Julia, targeting
-single-phase incompressible, thermal, and viscoelastic flows on CPU, CUDA, and
-Apple Metal backends. KrakeNN provides a compact kernel core (D2Q9, D3Q19), a
-declarative `.krk` configuration DSL and
-spatial boundary conditions — all behind a small, hackable API.
+A GPU fluid-mechanics framework in Julia that returns the exact gradient of a steady
+flow with respect to its parameters (the constitutive law, the driving force, the wall
+or inlet speed, the wall slip, the shape of an immersed body), so that they can be
+learned from the flow itself, from measurements or from any other flow data. Where a
+law is unknown, a small network can stand in for it, and its weights get the same
+gradient. In both solvers the network can be the viscosity law. In the 3D
+finite-volume solver it can also give the second normal stress coefficient or the
+relaxation term of a viscoelastic fluid (in development). A network trained elsewhere
+can be read from an ONNX file.
+
+KrakeNN has a steady finite-volume Newton solver (2D and 3D, with an optional energy
+equation) and lattice Boltzmann solvers (2D and 3D), on GPU kernels written once with
+KernelAbstractions (CPU, CUDA). Limits: every gradient is steady; wall slip
+and immersed shape exist in 2D only (finite volumes; lattice Boltzmann has a cylinder
+radius); a wall or inlet speed is the
+amplitude of a fixed profile; a shape is a few parameters of a fixed family; there is
+no gradient for the outlet pressure, the inlet profile, the initial condition or thermal
+boundary values; and almost every gradient is requested from Julia, not from the `.krk`
+case file. The parameter catalogue, with the test behind each row:
+[What can be learned from a flow](docs/src/users/learn-from-a-flow.md).
 
 ## Scope
+
+Lattice Boltzmann core:
 
 - Single-phase LBM in 2D and 3D (BGK; MRT in 2D; TRT, see the capabilities matrix for where)
 - Thermal flows via double-distribution (DDF) coupling
 - Spatial boundary conditions (Zou–He, bounce-back, periodic, outflow)
 - `.krk` configuration DSL for parametric runs
-- GPU-portable kernels via `KernelAbstractions.jl` (CPU / CUDA / Metal)
+- GPU-portable kernels via `KernelAbstractions.jl` (CPU / CUDA)
 - Viscoelastic Oldroyd-B (log-conformation) — drag within 1% of stored RheoTool values on the confined cylinder at Wi ≤ 1 (see the cylinder page for the provenance of those references)
 - Physical ↔ lattice unit-conversion module; STL / analytical immersed-boundary geometry
 
@@ -39,8 +56,7 @@ using Pkg
 Pkg.add(url = "https://github.com/lauguimel/KrakeNN.jl")
 ```
 
-For GPU execution, also add the backend of your choice (`CUDA.jl` or
-`Metal.jl`).
+For GPU execution, also add `CUDA.jl`.
 
 ## Quickstart
 
@@ -88,7 +104,7 @@ julia cavity: max |ux| = 0.1000000000000001
 quickstart OK
 ```
 
-To use a GPU, add a `Backend cuda` (or `Backend metal`) line to the `.krk` file, or
+To use a GPU, add a `Backend cuda` line to the `.krk` file, or
 pass `backend = CUDABackend()` to `run_simulation`.
 
 See `docs/src/getting_started.md` and the `examples/` directory for more
@@ -101,7 +117,7 @@ Hagen–Poiseuille, and 3D cavity).
 - BGK and MRT collision operators
 - Thermal coupling via double-distribution functions
 - Declarative `.krk` DSL for reproducible parametric studies
-- GPU-portable kernels: single source, runs on CPU / CUDA / Metal
+- GPU-portable kernels: single source, runs on CPU / CUDA
 - VTK output for ParaView post-processing
 - ~2000 unit tests covering kernels, BCs, and end-to-end drivers
 

@@ -4,29 +4,35 @@
 # <DownloadMenu :files="[{label:'taylor_green.krk',href:'/downloads/taylor_green/taylor_green.krk'},{label:'taylor_green.csv',href:'/downloads/taylor_green/taylor_green.csv'},{label:'taylor_green.py',href:'/downloads/taylor_green/taylor_green.py'}]" />
 # ```
 #
-# **Concepts:** [LBM fundamentals](../theory/01_lbm_fundamentals.md) ·
-# [BGK collision](../theory/03_bgk_collision.md)
+# This page checks that the 2D lattice Boltzmann solver gives the right effective
+# viscosity in a time-dependent flow: an array of counter-rotating vortices on a periodic
+# domain that decays under viscosity.
 #
-# **Validates against:** analytical exponential decay of the velocity amplitude
-# ``u(t) = u_0\,\exp(-2\nu k^2 t)`` (hence the kinetic energy ``\propto u^2``
-# decays as ``E(t) = E_0\,\exp(-4\nu k^2 t)``)
+# **Reference**: the exact solution of [Taylor & Green (1937)](@cite taylor1937mechanism);
+# the mean kinetic energy decays as ``E(t) = E_0\,\exp(-4\nu k^2 t)`` with ``E_0 = u_0^2/4``.
 #
-# **Download:** [`taylor_green.krk`](../assets/krk/taylor_green.krk)
+# **Setup**:
 #
-# **Hardware:** Apple M3 Max, ~5s wall-clock at N = 64×64
+# - Doubly periodic ``64 \times 64`` domain, one wavelength per direction, ``k = 2\pi/64``.
+# - D2Q9 lattice (2D, 9 velocities per node), BGK collision, ``\nu = 0.01``, ``u_0 = 0.01``
+#   (Mach number about 0.017).
+# - Energy measured every 200 steps up to 2000 steps.
 #
 # ![Velocity magnitude field of the Taylor-Green vortex.  The four counter-rotating vortices appear as a regular array of fast-flowing rings separated by quiet stagnation points, the sinusoidal pattern preserved as the field decays in place.](taylor_green_umag.svg)
 #
-# ---
+# ![Taylor-Green vortex energy decay at N = 64.  Blue line: analytical exponential decay E(t) = E0 exp(-4 nu k^2 t) with E0 = u0^2/4 (mean kinetic-energy density).  Orange dots: KrakeNN simulation measured at intervals of 200 time steps.  The numerical energy follows the analytical curve to within 0.3 percent, confirming that the BGK collision operator produces the correct effective viscosity nu = 0.01.  After 2000 steps, the energy has decayed to approximately 46 percent of its initial value.](taylor_green_decay.svg)
 #
-# ## Problem Statement
+# | Quantity | Reference | Result |
+# |---|---|---|
+# | Mean kinetic energy, 0–2000 steps | ``E_0 \exp(-4\nu k^2 t)`` | within 0.3 % |
 #
-# The Taylor--Green vortex is one of the few **exact unsteady solutions** of
-# the incompressible Navier--Stokes equations.  First derived by
-# [Taylor & Green (1937)](@cite taylor1937mechanism), it describes an array of
-# counter-rotating vortices on a doubly-periodic domain that decay smoothly
-# under the action of viscosity.  No boundaries, no forcing, no
-# approximations --- just pure viscous decay.
+# **Verdict**: the energy follows the analytical decay without drift, so the effective
+# viscosity of the BGK operator is the prescribed one. Convergence with resolution is on
+# the [accuracy page](../benchmarks/accuracy.md).
+#
+# ::: details How this is tested
+#
+# ### Analytical solution
 #
 # The initial velocity field consists of sinusoidal vortices:
 #
@@ -74,10 +80,9 @@
 # dissipation or a coding error --- the decay rate will differ, and this
 # discrepancy is easy to detect.
 #
-# ### Why this test matters
+# ### Why this case
 #
-# The Taylor--Green vortex is **the** accuracy benchmark for LBM solvers.
-# It tests the solver in the cleanest possible setting:
+# The case tests the solver without walls or forcing:
 #
 # 1. **No boundaries** --- The domain is fully periodic, so boundary condition
 #    errors are eliminated entirely.  Any deviation from the analytical
@@ -102,7 +107,7 @@
 #
 # ---
 #
-# ## LBM Setup
+# ### Parameters
 #
 # | Parameter | Symbol | Value |
 # |-----------|--------|-------|
@@ -125,15 +130,11 @@
 # intentional: low viscosity (high Reynolds number) tests the solver in a
 # regime where numerical dissipation is most visible.
 #
-# ---
-#
-# ## Geometry
+# ### Geometry
 #
 # ![Taylor-Green vortex initial condition.  Colour map shows the vorticity field omega_z = du_y/dx - du_x/dy, with red for positive (counter-clockwise) and blue for negative (clockwise) vortices.  White arrows indicate the velocity field.  The domain is doubly periodic, containing one full wavelength of the vortex pattern in each direction.  The four vortices decay in place without translating, maintaining the sinusoidal spatial structure throughout the simulation.](taylor_green_geometry.svg)
 #
-# ---
-#
-# ## Simulation File
+# ### Simulation File
 #
 # Download: [`taylor_green.krk`](../assets/krk/taylor_green.krk)
 #
@@ -167,9 +168,7 @@
 # solver would need several acoustic time scales to adjust the pressure
 # field, during which the velocity would be perturbed.
 #
-# ---
-#
-# ## Code
+# ### Code
 
 using KrakeNN
 
@@ -180,9 +179,7 @@ u0 = 0.01
 ρ, ux, uy, config, u0_out, k, max_steps = run_taylor_green_2d(;
     N=N, ν=ν, u0=u0, max_steps=2000)
 
-# ---
-#
-# ## Results --- Energy Decay
+# ### Results --- Energy Decay
 #
 # We measure the domain-averaged kinetic energy at several time checkpoints
 # by re-running the simulation with different numbers of steps.  Each point
@@ -211,11 +208,8 @@ for s in steps_list
     push!(E_ana, E0 * exp(-4ν * k^2 * s))
 end
 
-# ![Taylor-Green vortex energy decay at N = 64.  Blue line: analytical exponential decay E(t) = E0 exp(-4 nu k^2 t) with E0 = u0^2/4 (mean kinetic-energy density).  Orange dots: KrakeNN simulation measured at intervals of 200 time steps.  The numerical energy follows the analytical curve to within 0.3 percent, confirming that the BGK collision operator produces the correct effective viscosity nu = 0.01.  After 2000 steps, the energy has decayed to approximately 46 percent of its initial value.](taylor_green_decay.svg)
 #
-# The numerical energy decay follows the analytical exponential with
-# excellent agreement.  This confirms that the effective viscosity of the
-# BGK operator matches the prescribed value ``\nu = 0.01`` to high accuracy.
+# The energy decay is plotted at the top of the page.
 #
 # At ``t = 2000`` steps, the analytical decay factor is
 # ``\exp(-4 \times 0.01 \times k^2 \times 2000) \approx 0.46``, meaning the
@@ -231,9 +225,7 @@ end
 # under-dissipating.  For BGK-LBM with correct implementation, the match
 # should be within ``\mathcal{O}(\text{Ma}^2)`` of the analytical curve.
 #
-# ---
-#
-# ## Vorticity Field
+# ### Vorticity Field
 #
 # To visualise the spatial structure of the flow, we compute the
 # ``z``-component of vorticity from the final velocity field using central
@@ -257,8 +249,8 @@ end
 #
 # The vorticity field at ``t = 2000`` retains the clean four-vortex pattern
 # of the initial condition.  The spatial structure (sinusoidal with
-# wavenumber ``k``) is perfectly preserved; only the amplitude has decreased.
-# This is exactly what the analytical solution predicts: the spatial mode
+# wavenumber ``k``) is preserved; only the amplitude has decreased.
+# As the analytical solution predicts, the spatial mode
 # shape is an eigenfunction of the diffusion operator, so it decays in
 # amplitude without changing shape.
 #
@@ -269,11 +261,11 @@ end
 # would manifest as asymmetric distortions of the vortex cores, which are
 # absent here.
 #
-# ---
-#
-# ## References
+# ### References
 #
 # - [Taylor & Green (1937)](@cite taylor1937mechanism) --- Original analytical solution of the decaying vortex
 # - [BGK (1954)](@cite bgk1954) --- BGK collision operator
 # - [Chen & Doolen (1998)](@cite chen1998lattice) --- Lattice Boltzmann method for fluid flows (review)
 # - [Kruger *et al.* (2017)](@cite kruger2017lattice) --- The Lattice Boltzmann Method (textbook)
+#
+# :::

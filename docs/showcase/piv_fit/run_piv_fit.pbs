@@ -1,0 +1,46 @@
+#!/bin/bash -l
+#PBS -N krk_pivgif
+#PBS -P UXJFSK0637
+#PBS -l select=1:ncpus=8:ngpus=1:mem=64GB:gpu_id=H100
+#PBS -l walltime=01:00:00
+#PBS -j oe
+#PBS -m n
+# PIV-fit showcase GIF of the docs home page (docs/showcase/piv_fit).
+# Job folder W (default $HOME/kraken_showcase_piv) holds src/ = git archive of
+# branch docs/framework-concept. Private depot in $W/depot (optional read-only
+# seed depot SEED_DEPOT appended), Pkg instantiate inside the job.
+#   probe: qsub -v SHOWCASE_PROBE=1 run_piv_fit.pbs
+#   full : qsub -l walltime=02:00:00 run_piv_fit.pbs
+# Other knobs passed with -v: SHOWCASE_N, SHOWCASE_ITERS, SHOWCASE_PX, FV5_LINSOLVE, W, SEED_DEPOT.
+W=${W:-$HOME/kraken_showcase_piv}
+cd "$W" || exit 2
+TAG=${PBS_JOBID%%.*}; TAG=${TAG:-manual}
+LOG=$W/logs/pivgif_$TAG; mkdir -p "$LOG"
+echo "krk_pivgif job ${PBS_JOBID:-none} on $(hostname -s), start $(date -Is), probe=${SHOWCASE_PROBE:-0}" | tee "$LOG/status.txt"
+case "$(hostname -s)" in gpu0n001*) echo "refusing gpu0n001"; exit 4 ;; esac
+nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader > "$LOG/gpu.txt" 2>&1 || exit 1
+cat "$LOG/gpu.txt"
+JB=$(ls -d "$HOME"/.julia/juliaup/julia-1.12*/bin/julia 2>/dev/null | sort -V | tail -n 1)
+[ -x "$JB" ] || { echo "no julia 1.12 binary"; exit 6; }
+export JULIA_DEPOT_PATH=$W/depot${SEED_DEPOT:+:$SEED_DEPOT}
+export JULIA_CUDA_USE_COMPAT=false
+export JULIA_NUM_THREADS=${NCPUS:-8}
+ENVD=$W/src/docs/showcase/piv_fit
+J="$JB --startup-file=no --project=$ENVD"
+$J -e 'using Pkg; isempty(Pkg.Registry.reachable_registries()) && Pkg.Registry.add("General"); Pkg.resolve(); Pkg.instantiate(); Pkg.precompile(); using CUDA; CUDA.precompile_runtime()' > "$LOG/setup.txt" 2>&1
+st=$?; echo "setup status=$st $(date -Is)" | tee -a "$LOG/status.txt"
+[ "$st" -eq 0 ] || { tail -40 "$LOG/setup.txt"; exit 5; }
+export JULIA_PKG_OFFLINE=true
+export FV3D_BACKEND=cuda
+if [ "${SHOWCASE_PROBE:-0}" = "1" ]; then
+    export SHOWCASE_OUT=${SHOWCASE_OUT:-$W/out_probe}
+else
+    export SHOWCASE_OUT=${SHOWCASE_OUT:-$W/out_full}
+fi
+$J "$ENVD/piv_fit_showcase.jl" > "$LOG/run.txt" 2>&1
+st=$?
+echo "run status=$st $(date -Is)" | tee -a "$LOG/status.txt"
+grep -E "^(ITER|SUMMARY|TIMINGS|   [a-z].*[0-9]$|PROBE|PASS|FAIL|written)" "$LOG/run.txt" | tail -60
+ls -la "$SHOWCASE_OUT" | tee -a "$LOG/status.txt"
+echo "PIVGIF DONE status=$st $(date -Is)" | tee -a "$LOG/status.txt"
+exit "$st"

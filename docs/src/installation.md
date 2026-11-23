@@ -42,17 +42,6 @@ Pkg.instantiate()
 
 ## GPU Setup
 
-### Metal (Apple Silicon — Mac M1/M2/M3/M4)
-
-Metal support is included by default. No additional setup is required on macOS with Apple Silicon.
-
-Verify Metal is available:
-
-```julia
-using Metal
-Metal.versioninfo()
-```
-
 ### CUDA (NVIDIA GPUs)
 
 Install the CUDA toolkit and the Julia CUDA package:
@@ -91,12 +80,11 @@ max |ux| = 0.1000000000000001
 If the cavity simulation completes without errors and prints a value close
 to the lid speed (`0.1`), KrakeNN is correctly installed.
 
-To check that a GPU backend actually loads on your machine, `using CUDA;
-CUDA.functional()` or `using Metal; Metal.functional()` (see above) — there
+To check that the GPU backend actually loads on your machine, run `using CUDA;
+CUDA.functional()` (see above) — there
 is no `available_backends()` helper in KrakeNN itself. To run a `.krk` case
 on that backend, either pass it explicitly
-(`run_simulation(setup; backend=CUDABackend())` /
-`backend=MetalBackend()`), or add a `Backend cuda` / `Backend metal` line to
+(`run_simulation(setup; backend=CUDABackend())`), or add a `Backend cuda` line to
 the `.krk` file itself (see [Directives](krk/directives.md), section
 "Backend"). A non-functional GPU backend raises a clear error naming it
 rather than silently running on CPU.
