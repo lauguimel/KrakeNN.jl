@@ -46,6 +46,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 - The pull-request test suite can run in separate groups while preserving the
   full suite and the single-file test entry point.
 
+### Fixed
+- Carreau-Yasuda viscosity derivatives at rest use the strain-rate invariant
+  form with ForwardDiff 1.x (#147).
+
 ## [0.7.0] — 2026-11-19
 
 ### Added
