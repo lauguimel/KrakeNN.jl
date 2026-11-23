@@ -125,6 +125,12 @@ function run_incns_testset()
         include("analytical/incns_fv_e5_compare_smoke_test.jl")
         include("analytical/incns_fv_energy_theta_test.jl")
         include("analytical/incns_fv_energy_floor_test.jl")
+        # S1: independent scalar rows, singleton compatibility and all-scalar Newton gates
+        include("analytical/incns_fv_two_scalars_test.jl")
+        # State-scalar law inputs and the complete multi-scalar adjoint.
+        include("analytical/incns_fv_two_scalars_adjoint_test.jl")
+        # CUDA/cuDSS parity for transported scalars and law gradients.
+        include("analytical/incns_fv_two_scalars_gpu.jl")
         include("analytical/incns_fv_newton_gpu.jl")
         include("analytical/incns_fv_energy_gpu.jl")
         # C3 GNF viscosity in that residual: exact-stencil pattern, Jacobian
