@@ -190,10 +190,12 @@ function run_incns_testset()
         include("analytical/incns_fv_slip_channel.jl")
         include("analytical/incns_fv_slip_immersed.jl")
         include("analytical/incns_fv_slip_derivatives.jl")
+        include("analytical/incns_fv_slip_neural.jl")
         # Optional central momentum convection: default bit-identical, orders,
         # dual Jacobian, adjoint FD, cell-Peclet check; slip + central on GPU (opt-in)
         include("analytical/incns_fv_convection_central.jl")
         include("analytical/incns_fv_slip_gpu.jl")
+        include("analytical/incns_fv_slip_neural_gpu.jl")
         # Carreau-Yasuda constriction (benchmarks/fv_constriction_cy): curved
         # profile walls, law and body-force adjoint vs central differences,
         # twin recovery, finer-grid noisy data, several flows (~1.5 min CPU)

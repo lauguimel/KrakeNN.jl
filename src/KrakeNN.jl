@@ -170,7 +170,7 @@ export FVSteadyProblem, FVGrid3D, FVSteadyProblem3D, fv_ncells, FVEnergy3D
 export FVImmersedClosure, FVImmersedBoundary2D, FVImmersedMass, fv_immersed_boundary,
        fv_immersed_circle, fv_immersed_annulus,
        FVImmersedWall, FVProfileWall, FVCircleWall, fv_immersed_walls, fv_immersed_wall_heat
-export FVSlipLaw, FVNavierSlip, FVSlipWalls, fv_slip_velocity, fv_slip_parameters, fv_slip_law,
+export FVSlipLaw, FVNavierSlip, FVNeuralSlip, FVSlipWalls, fv_slip_velocity, fv_slip_parameters, fv_slip_law,
        fv_with_slip_parameters
 # Coloured dual Jacobian + Newton on the steady FV residual (C2)
 export fv_jacobian_pattern, fv_jacobian_coloring, FVJacobianTag, FVJacobianAssembler,
@@ -284,6 +284,7 @@ include("rheology/gnf_law_3d.jl")  # the same scalar laws in the 3D D3Q19 GNF st
 include("ad/gnf3d_adjoint.jl")     # steady adjoint of the 3D GNF step: forward map, blocks
 include("ad/gnf3d_adjoint_operator.jl")  # its JVP/VJP kernels, shared solvers, law gradient
 include("methods/inc_ns/fv_thermal_law.jl") # Typed temperature inputs for steady FV viscosity
+include("methods/inc_ns/fv_slip_neural.jl") # Neural slip and primal wall-viscosity views
 include("methods/inc_ns/fv_scalar_law.jl") # State-scalar selectors and multi-scalar law pullbacks
 include("methods/inc_ns/fv_thermal_adjoint.jl") # Thermal objectives and law-parameter sensitivities
 include("methods/inc_ns/fv_thermal_continuation.jl") # Heating continuation and fold diagnostics
