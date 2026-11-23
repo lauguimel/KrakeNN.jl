@@ -1,0 +1,10 @@
+#!/bin/bash -l
+#PBS -N p1_v07_cpu
+#PBS -P UXJFSK0637
+#PBS -l select=1:ncpus=8:mem=32GB
+#PBS -l walltime=03:00:00
+#PBS -j oe
+#PBS -m n
+set -euo pipefail
+export EVIDENCE_ROWS=${EVIDENCE_ROWS:-E5:E6:E7:E10:E11}
+bash "${CAMPAIGN_ROOT:?}/staging/benchmarks/results/p1-v07/pbs/run_job.sh" CPU
