@@ -7,6 +7,7 @@ using PlutoStaticHTML
 using KrakeNN
 
 const DOCS_LINKCHECK = lowercase(get(ENV, "DOCUMENTER_LINKCHECK", "false")) in ("1", "true", "yes")
+const DOCS_DEV_BRANCH = "dev/platform"
 
 function lint_implication_maps()
     agent_dir = joinpath(@__DIR__, "agent")
@@ -146,7 +147,7 @@ makedocs(;
     format = DocumenterVitepress.MarkdownVitepress(
         repo = "github.com/lauguimel/KrakeNN.jl",
         devurl = "dev",
-        devbranch = "release/v0.5",
+        devbranch = DOCS_DEV_BRANCH,
         build_vitepress = false,
         keep = :patch,
     ),
@@ -460,7 +461,7 @@ if startswith(get(ENV, "GITHUB_REF", ""), "refs/tags/v")
     DocumenterVitepress.deploydocs(;
         repo = "github.com/lauguimel/KrakeNN.jl.git",
         target = joinpath(@__DIR__, "build"),
-        devbranch = "release/v0.5",
+        devbranch = DOCS_DEV_BRANCH,
         branch = "gh-pages",
         push_preview = true,
     )

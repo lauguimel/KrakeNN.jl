@@ -152,6 +152,7 @@ law_value
 FVLawViscosity
 FVLawParameters
 FVStateTemperature
+FVSteadyProblem2D
 LBMLawViscosity
 load_onnx_law
 gnf_steady_law_gradient
