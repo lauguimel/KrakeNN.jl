@@ -318,6 +318,12 @@ function sc_main()
         @printf("SUMMARY showcase BFGS: stop %s after %d iterations, misfit 2J/N %.4e, law err max %.3f rms %.3f over gamma %.3g-%.3g\n",
                 res.stop, res.iterations, 2res.f / nobs, lef.max, lef.rms, gr.lo, gr.hi)
         flush(stdout)
+        summary = Dict("stop" => String(res.stop), "iterations" => res.iterations,
+                       "J" => res.f, "nobs" => nobs, "law_err_max" => lef.max,
+                       "law_err_rms" => lef.rms, "gamma_lo" => gr.lo, "gamma_hi" => gr.hi)
+        open(joinpath(out, "summary.toml"), "w") do io
+            TOML.print(io, summary; sorted = true)
+        end
     else
         x = copy(θ0)
         J = @sctime "first solve (rest)" fv5_fval!(F, x)

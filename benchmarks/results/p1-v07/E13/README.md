@@ -7,8 +7,9 @@ forward solve across grid sizes. The old “about one forward” result is not a
 `produce.jl` repeats the public stages of
 `benchmarks/lbm3d_law/cost_gnf3d_adjoint.jl:54–111`, rather than including its
 auto-running `main()` (`:125`). It adds persistent full-precision measurements,
-including sensitivity assembly that the historical timer leaves outside its
-pullback timer. The geometry and seeded network match `:35–52`. No API/path guess.
+including construction of the velocity objective's right-hand side and the
+sensitivity assembly that the historical timer leaves outside its pullback
+timer. The geometry and seeded network match `:35–52`.
 
 One row per grid and adjoint solver contains every stage in seconds, the total,
 dimensionless total/forward ratio, convergence flags, iterations and residual.

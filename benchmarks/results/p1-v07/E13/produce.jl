@@ -41,8 +41,12 @@ function produce()
             op = GNF3DStepOperator(lin; backend=be)
             CUDA.synchronize()
         end
-        gux = zeros(size(solid)); gux[fl] .= N/nfl; z = zeros(size(solid))
-        b = similar(op.chat, op.n); copyto!(b, gnf3d_velocity_rhs(lin, (gux,z,z)))
+        trhs = @elapsed begin
+            gux = zeros(size(solid)); gux[fl] .= N/nfl; z = zeros(size(solid))
+            b = similar(op.chat, op.n)
+            copyto!(b, gnf3d_velocity_rhs(lin, (gux, z, z)))
+            CUDA.synchronize()
+        end
         for solver in solvers
             kw = solver === :gmres ? (; tol=atol, restart, maxiter=50000) : (; tol=atol)
             ta = @elapsed begin
@@ -53,13 +57,14 @@ function produce()
             ts = @elapsed sensitivity = gnf3d_nu_sensitivity(lin, lambda)
             tg = @elapsed gradient = gnf3d_law_gradient(lin, sensitivity, cld)
             failed |= !r.converged || !info.converged
-            push!(rows, (N, String(solver), tf, tl, to, ta, ts, tg, tl+to+ta+ts+tg,
-                (tl+to+ta+ts+tg)/tf, r.steps, r.converged, info.iters, info.relres,
+            gradient_time = tl + to + trhs + ta + ts + tg
+            push!(rows, (N, String(solver), tf, tl, to, trhs, ta, ts, tg, gradient_time,
+                gradient_time/tf, r.steps, r.converged, info.iters, info.relres,
                 info.converged, norm(gradient)))
         end
         GC.gc(); CUDA.reclaim()
     end
-    finish_run(ctx, ["N","solver","forward_s","linearise_s","operator_copy_s","adjoint_s",
+    finish_run(ctx, ["N","solver","forward_s","linearise_s","operator_copy_s","objective_rhs_s","adjoint_s",
         "sensitivity_s","pullback_s","gradient_total_s","gradient_over_forward","steps",
         "forward_converged","adjoint_iterations","adjoint_relres","adjoint_converged","gradient_norm"], rows;
         extra=Dict("status"=>(failed ? "failed" : "complete"),
