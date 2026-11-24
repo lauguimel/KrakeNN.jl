@@ -35,7 +35,7 @@ export JULIA_PKG_OFFLINE=true
 ROWS=${EVIDENCE_ROWS//:/ }
 OVERALL=0
 for ROW in $ROWS; do
-    case "$ROW" in E[2-9]|E1[0-4]|X[1-9]|X1[01]) ;; *) echo "Unknown row $ROW"; exit 8;; esac
+    case "$ROW" in E[2-9]|E1[0134]|X[1-9]|X1[01]) ;; *) echo "Unknown row $ROW"; exit 8;; esac
     ENTRY=$SRC/benchmarks/results/p1-v07/$ROW/produce.jl
     ROW_ARGS=()
     if [ "$MODE" = CPU ] && [ "$ROW" = E14 ]; then

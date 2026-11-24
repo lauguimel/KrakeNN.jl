@@ -263,14 +263,6 @@ function run_incns_testset()
         # twin recovery, finer-grid noisy data, several flows (~1.5 min CPU)
         test_file("analytical/fv_constriction_cy_test.jl")
         test_file("fv_die_shape_gradcheck.jl")   # pressure and velocity-profile shape derivatives
-        # Shallow-shelf ice flow (SSA) on the same Newton/adjoint machinery:
-        # 1D stream exact solution, coloured Jacobian vs dense, Newton, learned-drag
-        # adjoint vs FD, and its opt-in GPU/cuDSS contract (self-gated on CUDA)
-        test_file("analytical/ssa_stream_1d.jl")
-        test_file("analytical/ssa_jacobian.jl")
-        test_file("analytical/ssa_newton.jl")
-        test_file("analytical/ssa_learned_adjoint.jl")
-        test_file("analytical/ssa_gpu.jl")
         test_file("analytical/scalar_transport_heated_channel.jl")
         test_file("analytical/scalar_transport_advection_order.jl")
 

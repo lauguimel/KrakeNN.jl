@@ -51,7 +51,7 @@ export” fails explicitly rather than copying old measurements.
 | E9 | Matched formula/network update and solve costs | ready |
 | E10 | Classical-law channel accuracy under refinement | ready |
 | E11 | LBM/FV channel-velocity refinement | ready |
-| E12 | Grounded and floating glacier training misfits and fields | needs branch `feat/ssa-glacier-v07` merged; prepared inputs and three capped-run settings |
+| E12 | Carreau-Yasuda parameter recovery in a periodic constriction | [Standalone benchmark](E12/README.md). Campaign export pending |
 | E13 | Complete 3D LBM gradient cost / forward cost | ready; recheck after agreed performance integration |
 | E14 | Throughput by dimension, precision, network and hardware | needs branch `perf/lbm3d-throughput` merged; throughput driver import |
 | X1 | Classical-cavity reference errors | needs new export: converged cavity protocol |
@@ -69,7 +69,6 @@ export” fails explicitly rather than copying old measurements.
 E7 and E11 compare 3D LBM against a 2D FV plane channel; they do not establish
 agreement between two independently varying 3D flows. E8 reports the checks
 actually performed, including separately tested FV terms and transposed solve.
-E12 must retain floating-ice deterioration alongside grounded improvement.
 
 ## Manifest
 

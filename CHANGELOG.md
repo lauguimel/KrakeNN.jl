@@ -18,21 +18,6 @@ The local 0.8.0-rc1 snapshot is used for the Julia 1.11 and 1.12 release checks.
   `test/analytical/fv_constriction_cy_test.jl`: geometry builder, plane
   Poiseuille limit, adjoint against Richardson central differences, twin
   recovery.
-- Shallow-shelf / shallow-stream approximation (SSA) of glacier ice flow,
-  `src/methods/ssa/ssa.jl`: steady 2D depth-averaged velocity on a cell-centred
-  finite-volume grid with Glen's law, solved by Newton with the coloured dual
-  Jacobian of the FV machinery (`ssa_problem`, `ssa_newton_solver`,
-  `ssa_newton!`, `ssa_newton_continuation!` over a decreasing strain-rate
-  regularisation, `ssa_solve`). Basal sliding is either Weertman
-  (`SSAWeertman`) or learned (`SSALearnedDrag`: a `TinyMLP` of sliding speed and
-  effective pressure, positive through softplus). `ssa_theta_gradient` returns
-  the gradient of a velocity misfit with respect to the sliding-law weights from
-  one transposed solve. Units are m, yr, kPa throughout. CPU and CUDA (cuDSS);
-  tests `test/analytical/ssa_*.jl` (ice stream against the 1D analytical
-  solution, Jacobian against a dense ForwardDiff Jacobian, Newton, adjoint
-  against finite differences, CPU/GPU parity).
-  Benchmark scripts for Pine Island Glacier in `benchmarks/ssa_glacier/`
-  (input data downloaded separately, not in the repository).
 - Coupled steady finite-volume transport of temperature and an additional passive
   scalar, including scalar-dependent viscosity and parameter gradients.
 - Neural wall slip in the steady finite-volume solver and CUDA parity checks.

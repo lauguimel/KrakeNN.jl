@@ -1,8 +1,8 @@
 # Aqua run list — coordinator only
 
-Nothing in this document was submitted or run during P1-E2. Execute only after
-the final v0.7 release candidate includes this campaign, glacier/performance
-integrations, and the exports marked missing in the index. “Unknown” below
+Nothing in this document was submitted or run during P1-E2. Execute each row
+after the release candidate includes its required features and exports, as
+listed in the index. “Unknown” below
 is a missing wall-time measurement, not a prediction. Allocate GPUs with
 `CUDABackend()`; do not use a login node for numerical work.
 
@@ -70,8 +70,9 @@ run hit its one-hour limit, so it must not inherit that old limit.
 
 Optional row inputs/settings must be explicitly added to the `qsub -v` list;
 PBS does not automatically inherit unlisted environment variables. In
-particular E4/E12 need their row READMEs' input settings. Do not submit blocked
-rows merely to observe the expected error.
+particular E4 needs its row README's input settings. E12 uses the
+[standalone constriction benchmark](E12/README.md), with a campaign export
+pending.
 
 ## Exact numerical entry points
 
@@ -94,7 +95,6 @@ the frozen EVIDENCE.md and its cited logs, never v0.7 estimates.
 | E9 | H100 / h100.pbs | unknown; incomplete old files 4m55.8s/58.7s | `"$JULIA_BIN" --startup-file=no --check-bounds=auto --project="$JOB_ROOT/env" "$SRC/benchmarks/results/p1-v07/E9/produce.jl"` |
 | E10 | CPU / shared cpu.pbs | unknown total; files 69.2/79.8 s | `"$JULIA_BIN" --startup-file=no --check-bounds=auto --project="$JOB_ROOT/env" "$SRC/benchmarks/results/p1-v07/E10/produce.jl"` |
 | E11 | CPU / shared cpu.pbs | unknown total; files as E7 | `"$JULIA_BIN" --startup-file=no --check-bounds=auto --project="$JOB_ROOT/env" "$SRC/benchmarks/results/p1-v07/E11/produce.jl"` |
-| E12 | H100 / h100.pbs | unknown; old A0 process 1m01.01s | `"$JULIA_BIN" --startup-file=no --check-bounds=auto --project="$JOB_ROOT/env" "$SRC/benchmarks/results/p1-v07/E12/produce.jl"` |
 | E13 | H100 / h100.pbs | unknown; old process 9m33.10s | `"$JULIA_BIN" --startup-file=no --check-bounds=auto --project="$JOB_ROOT/env" "$SRC/benchmarks/results/p1-v07/E13/produce.jl"` |
 | E14 | A100 and H100 / respective wrappers, separate jobs | unknown; old H100 stopped at 1h00m38s | `"$JULIA_BIN" --startup-file=no --check-bounds=auto --project="$JOB_ROOT/env" "$SRC/benchmarks/results/p1-v07/E14/produce.jl"` |
 | X1 | H100 / h100.pbs | unknown | `"$JULIA_BIN" --startup-file=no --check-bounds=auto --project="$JOB_ROOT/env" "$SRC/benchmarks/results/p1-v07/X1/produce.jl"` |
