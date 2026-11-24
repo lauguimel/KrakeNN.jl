@@ -5,6 +5,8 @@
 # To run this check on its own:
 #     julia --project=<env with KrakeNN, ForwardDiff, Test> test/fv_die_shape_gradcheck.jl
 # (the job env of benchmarks/fv_die_identifiability/common.sh has all three).
+module FVDieShapeGradcheckTests
+
 using Test, LinearAlgebra
 
 withenv("KRAKEN_DIEID_BACKEND" => "cpu") do
@@ -65,3 +67,5 @@ const STEPS = (1e-4, 1e-5, 1e-6)
         end
     end
 end
+
+end # module FVDieShapeGradcheckTests
