@@ -5,6 +5,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+The local 0.8.0-rc1 snapshot is used for the Julia 1.11 and 1.12 release checks.
+
 ### Added
 - Carreau-Yasuda constriction benchmark, `benchmarks/fv_constriction_cy/`:
   steady finite-volume flow through a channel narrowed by curved immersed

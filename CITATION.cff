@@ -18,8 +18,7 @@ authors:
 repository-code: "https://github.com/lauguimel/KrakeNN.jl"
 url: "https://lauguimel.github.io/KrakeNN.jl/stable/"
 license: MIT
-version: 0.7.0
-date-released: "2026-11-19"
+version: "0.8.0-rc1"
 keywords:
   - lattice Boltzmann
   - computational fluid dynamics
@@ -27,6 +26,3 @@ keywords:
   - Julia
   - viscoelastic
   - multiphysics
-# Concept DOI: always resolves to the most recent archived release.
-# Version-specific DOI for v0.6.0 is 10.5281/zenodo.23957288
-doi: "10.5281/zenodo.22747126"
