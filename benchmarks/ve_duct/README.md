@@ -18,7 +18,7 @@ Reference (RheoTool Giesekus, graded 200 x 200 mesh): max |u_xy| / U =
 
 Job folder `~/kraken_ve_slice` with `src/` a copy of this worktree (the
 changes are uncommitted: copy the tree, not a `git archive` of a commit).
-Every job: `-P UXJFSK0637`, private depot in the job folder, environment set
+Every job: `-P <project code>`, private depot in the job folder, environment set
 up inside the job (never on the login node), the Julia binary called
 directly, `JULIA_CUDA_USE_COMPAT=false`, GPU host pinned to gpu0n009 or
 gpu0n005 (gpu0n001 fails cuInit).
@@ -28,7 +28,7 @@ CPU test job (`test_rr.pbs`):
 ```bash
 #!/bin/bash -l
 #PBS -N rr_test
-#PBS -P UXJFSK0637
+#PBS -P <project code>
 #PBS -l select=1:ncpus=8:mem=32GB
 #PBS -l walltime=02:00:00
 cd ~/kraken_ve_slice
@@ -47,7 +47,7 @@ continuation, both laws):
 ```bash
 #!/bin/bash -l
 #PBS -N rr_slice
-#PBS -P UXJFSK0637
+#PBS -P <project code>
 #PBS -l select=1:ncpus=4:ngpus=1:mem=32GB:gpu_id=H100:host=gpu0n009
 #PBS -l walltime=01:30:00
 cd ~/kraken_ve_slice
