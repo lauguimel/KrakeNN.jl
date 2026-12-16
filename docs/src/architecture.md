@@ -13,8 +13,8 @@ KernelAbstractions GPU kernels, the `.krk` case file, one law interface
 reads a law (the viscosity in every solver; more terms in 3D finite volumes, in
 development), and steady adjoints
 that differentiate through the solve. The solvers are the lattice Boltzmann method
-(LBM, 2D and 3D) and steady finite-volume (FV) solvers in 2D (Newton, with an energy
-equation, and SIMPLE).
+(LBM, 2D and 3D) and steady finite-volume (FV) Newton solvers in 2D and 3D.
+The FV solvers have an optional energy equation; SIMPLE is available in 2D.
 
 LBM is the most complete method and the one the `.krk` case file drives. The FV
 Newton solver, its energy equation and the network laws are called from Julia. See the
@@ -22,53 +22,52 @@ Newton solver, its energy equation and the network laws are called from Julia. S
 
 ## Maturity
 
-The framework is organised in three tiers. The `Status` column is the contract:
-**Stable** means shipped and validated (the LBM rows since v0.2); **Experimental**
-means the code is present but validation is partial or undocumented; **Planned** means
-designed or scoped but not shipped.
+The `Status` column uses two labels: **stable** for a released path covered by
+the full test suite, or a recorded GPU run for a GPU-only path; **in development**
+for other paths. Availability and test coverage are stated separately in the notes.
 
-### Stable — shipped and validated
-
-| Capability | Status | Notes |
-|---|---|---|
-| LBM core | Stable | D2Q9 / D3Q19, BGK; D2Q9 MRT; Guo body forces; axisymmetric |
-| Thermal | Stable | double-distribution / Boussinesq, 2D and 3D |
-| Viscoelastic | Stable | Oldroyd-B (2D, log-conformation) |
-| Boundary conditions | Stable | spatial, Zou-He, bounce-back, periodic |
-| Geometry | Stable | STL + voxelization, embedded boundaries |
-| Units & DSL | Stable | units system; `.krk` DSL + CLI |
-| Backends | Stable | CPU, CUDA via KernelAbstractions |
-| Output | Stable | VTK / PNG / GIF |
-| Steady incompressible Navier–Stokes, SIMPLE | Stable | structured FV/FD, SIMPLE coupling, CPU and CUDA; see [Incompressible Navier–Stokes](users/incompressible-navier-stokes.md) |
-| Shared linear-solve service | Stable | `lin_factorize` / `lin_solve!`: CHOLMOD / UMFPACK on CPU, cuDSS on CUDA through the `CUDSS` extension; transposed solves and refactorisation, used by the FV adjoint, are on `dev/platform` |
-
-### On `dev/platform`, after v0.6.0 — tested, release pending
+### stable — released paths
 
 | Capability | Status | Notes |
 |---|---|---|
-| Steady FV Newton solver (2D) | Tested on CPU in CI, CUDA tests outside CI | colocated FV residual with its exact Jacobian, solved by Newton through the linear-solve service; Newtonian, generalised-Newtonian and network viscosity laws; walls, periodic, inlet/outlet, immersed curved walls |
-| Steady FV Newton solver (3D) | Tested on CPU in CI | 3D residual, Jacobian and discrete adjoint, optional energy equation, plane-PIV objective, GMRES + ILU(0) branch; no CUDA parity test file yet |
-| FV energy equation | Tested on CPU in CI | temperature as a fourth Newton unknown with viscous heating and temperature-dependent viscosity; see [Thermal coupling](users/fv-thermal.md) |
-| Steady adjoints | Tested on CPU in CI, CUDA tests outside CI | FV: discrete adjoint on the Newton factors (`fv_steady_gradient`) for viscosity, law parameters and immersed-wall shape; LBM 2D and 3D: steady fixed-point adjoint for law parameters (`gnf_steady_law_gradient`, `gnf3d_steady_law_gradient`) |
-| Network laws | Tested on CPU in CI | `DenseNet` in the law slot of the FV and LBM solvers; ONNX import (`load_onnx_law`, test outside CI); see [Networks as laws](users/networks-as-laws.md) |
+| LBM core | stable | D2Q9 / D3Q19, BGK; D2Q9 MRT; Guo body forces; axisymmetric |
+| Thermal | stable | double-distribution / Boussinesq, 2D and 3D |
+| Viscoelastic | stable | Oldroyd-B (2D, log-conformation) |
+| Boundary conditions | stable | spatial, Zou-He, bounce-back, periodic |
+| Geometry | stable | STL + voxelization, embedded boundaries |
+| Units & DSL | stable | units system; `.krk` DSL + CLI |
+| Backends | stable | CPU, CUDA via KernelAbstractions |
+| Output | stable | VTK / PNG / GIF |
+| Steady incompressible Navier–Stokes, SIMPLE | stable | structured FV/FD, SIMPLE coupling, CPU and CUDA; see [Incompressible Navier–Stokes](users/incompressible-navier-stokes.md) |
+| Shared linear-solve service | stable | `lin_factorize` / `lin_solve!`: CHOLMOD / UMFPACK on CPU, cuDSS on CUDA through the `CUDSS` extension; transposed solves and refactorisation, used by the FV adjoint, are included in 0.8 |
 
-### Experimental — code present, partial or undocumented validation
-
-| Capability | Status | Notes |
-|---|---|---|
-| Generalised-Newtonian / other viscoelastic models | Experimental | power-law, Carreau, Cross, Bingham, Herschel–Bulkley, FENE-P, Saramito — 2D, beyond Oldroyd-B |
-| Outflow / Neumann / symmetry BCs | Experimental | partial |
-| Grid refinement (patch and conservative AMR) | Under development | not validated; not part of the supported feature set |
-| Method-agnostic platform contract | Experimental | `solve` / `sample` / `observe` wrap the LBM and IncNS drivers from Julia; a `.krk` file cannot select the method |
-| Shape sensitivities with Enzyme (LBM 2D) | Experimental | `steady_shape_sensitivity`, CPU, Float64; reachable from the `.krk` `Sensitivity` block |
-
-### Planned — on the roadmap, NOT shipped
+### in development — included in 0.8, validation coverage varies
 
 | Capability | Status | Notes |
 |---|---|---|
-| Curvilinear / multi-block grids | Planned | — |
-| Multiphase | Planned | VOF / phase-field / Shan-Chen / species |
-| Additional GPU backends | Planned | ROCm / oneAPI |
+| Steady FV Newton solver (2D) | in development | CPU tests in CI; CUDA tests outside CI; colocated FV residual with its exact Jacobian, solved by Newton through the linear-solve service; Newtonian, generalised-Newtonian and network viscosity laws; walls, periodic, inlet/outlet, immersed curved walls |
+| Steady FV Newton solver (3D) | in development | CPU tests in CI; 3D residual, Jacobian and discrete adjoint, optional energy equation, plane-PIV objective, GMRES + ILU(0) branch; no CUDA parity test file yet |
+| FV energy equation | in development | CPU tests in CI; temperature as a fourth Newton unknown with viscous heating and temperature-dependent viscosity; see [Thermal coupling](users/fv-thermal.md) |
+| Steady adjoints | in development | CPU tests in CI; CUDA tests outside CI; FV: discrete adjoint on the Newton factors (`fv_steady_gradient`) for viscosity, law parameters and immersed-wall shape; LBM 2D and 3D: steady fixed-point adjoint for law parameters (`gnf_steady_law_gradient`, `gnf3d_steady_law_gradient`) |
+| Network laws | in development | CPU tests in CI; `DenseNet` in the law slot of the FV and LBM solvers; ONNX import (`load_onnx_law`, tested in the full CI job); see [Networks as laws](users/networks-as-laws.md) |
+
+### in development — partial or undocumented validation
+
+| Capability | Status | Notes |
+|---|---|---|
+| Generalised-Newtonian / other viscoelastic models | in development | power-law, Carreau, Cross, Bingham, Herschel–Bulkley, FENE-P, Saramito — 2D, beyond Oldroyd-B |
+| Outflow / Neumann / symmetry BCs | in development | partial |
+| Grid refinement (patch and conservative AMR) | in development | not validated; not part of the supported feature set |
+| Method-agnostic platform contract | in development | `solve` / `sample` / `observe` wrap the LBM and IncNS drivers from Julia; a `.krk` file cannot select the method |
+| Shape sensitivities with Enzyme (LBM 2D) | in development | `steady_shape_sensitivity`, CPU, Float64; reachable from the `.krk` `Sensitivity` block |
+
+### in development — incomplete or unavailable paths
+
+| Capability | Status | Notes |
+|---|---|---|
+| Curvilinear / multi-block grids | in development | mesh topology and exchange helpers; no general curvilinear flow solver |
+| Multiphase | in development | VOF / phase-field / Shan-Chen / species are present; outside the validated surface |
+| Additional GPU backends | in development | ROCm / oneAPI unavailable in 0.8 |
 
 **Out of scope:** unstructured FEM/DG; general unstructured-mesh FV CFD; CAD mesh
 authoring.

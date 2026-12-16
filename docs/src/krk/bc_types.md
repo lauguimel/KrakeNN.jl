@@ -1,7 +1,7 @@
 # Boundary condition types
 
 The `Boundary` directive accepts the following BC types (see
-`known_bc_types` in `_parse_boundary`, `src/io/kraken_parser.jl`):
+`known_bc_types` in `_parse_boundary`, `src/io/krk/directives.jl`):
 
 ```julia
 known_bc_types = (:wall, :velocity, :pressure, :periodic, :outflow,
@@ -165,4 +165,4 @@ if type_m !== nothing
 end
 ```
 
-Source: `src/io/kraken_parser.jl`.
+Source: `src/io/krk/directives.jl`.

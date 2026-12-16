@@ -178,8 +178,8 @@ run_simulation("examples/natural_convection_3d.krk")    # cubic 3D cavity
 ```
 
 The presets set `ν`, `Pr`, `Ra`, the thermal module and the walls; set the backend and
-resolution from the table above to reproduce a given row. Plots:
-`bench/scratch/plot_thermal_natconv.jl` (CairoMakie, `--project=docs`).
+resolution from the table above to reproduce a given row. The plotting script
+used for these figures is not included in the repository.
 
 References: [de Vahl Davis](@cite devahldavis1983), [Tric *et al.*](@cite tric2000first),
 [Fusegi *et al.*](@cite fusegi1991numerical).

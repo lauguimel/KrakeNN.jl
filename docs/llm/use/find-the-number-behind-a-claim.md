@@ -12,7 +12,7 @@ the data file and row it comes from, and how and where it was produced.
    rounded (3461 MLUPS in the page, 3460.8414856213994 in
    `benchmarks/results/repro/gpu-cert/certification_a100.csv`), so search the
    leading digits.
-3. Many receipts are text logs, not CSV (`benchmarks/fv_c4/results/aqua_<jobid>/*.txt`).
+3. Many receipts are text logs, not CSV (look for the logs listed by the manifest).
    The manifest's `note` gives the line numbers of the key values.
 4. Some numbers are derived, not measured. Example: the roofline ceiling 10 799 MLUPS
    is 1.555 TB/s / 144 bytes per update (`benchmarks/results/repro/gpu-cert/README.md`);

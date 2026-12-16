@@ -115,9 +115,9 @@ grid, avoiding a full 3D run.
 - Theory: [Axisymmetric LBM](theory/09_axisymmetric.md)
 - Examples: [Hagen–Poiseuille](examples/09_hagen_poiseuille.md)
 
-## Grid refinement (under development)
+## Grid refinement (in development)
 
-Grid refinement (patch and conservative AMR) is under development and not validated; it is not part of the supported feature set.
+Grid refinement (patch and conservative AMR) is in development and not validated; it is not part of the supported feature set.
 See [Limitations](theory/10_limitations.md).
 
 ## From 2D to 3D

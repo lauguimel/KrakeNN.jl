@@ -9,19 +9,15 @@ The standard metric for LBM codes is **Mega Lattice Updates Per Second**
 
 This page only publishes numbers that are traceable to a CSV file in
 `benchmarks/results/`. No LBM D2Q9 throughput measured on the reference
-hardware is published on this page yet. The only fully-sourced H100 figures in
-`benchmarks/results/` are for the unrelated FVFD/IncNS SIMPLE cavity solver
-(`benchmarks/results/cavity_gpu_ablation_aqua_h100.md`, discussed in
-[SIMPLE solver on GPU](../users/benchmarks/incns-simple-gpu.md)),
-not for this LBM BGK benchmark.
+hardware is published on this page yet. The H100 figures described in
+[SIMPLE solver on GPU](../users/benchmarks/incns-simple-gpu.md) measure the
+FVFD/IncNS SIMPLE cavity solver, rather than this LBM BGK benchmark.
 
 ## What is NOT measured here
 
-- No CUDA / NVIDIA GPU MLUPs numbers for the D2Q9 BGK LBM kernel exist in
-  this repository as of this writing. Any H100/A100 throughput claim for
-  *this* solver should be treated as unverified until a CSV is committed
-  under `benchmarks/results/` with a matching `hardware_id` entry in
-  `benchmarks/hardware.toml`.
+- The recorded A100 D2Q9 BGK measurement is documented in
+  [GPU certification](../users/benchmarks/gpu-certification.md), with its
+  data file. This page does not add a separate H100 measurement.
 - The AA-pattern / `Float32`-storage optimisations mentioned in earlier
   drafts of this page are not merged into the default driver and are not
   represented by any committed benchmark artifact; no throughput number for

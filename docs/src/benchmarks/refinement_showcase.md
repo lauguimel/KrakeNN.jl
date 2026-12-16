@@ -1,6 +1,6 @@
-# Grid refinement (under development)
+# Grid refinement (in development)
 
-Grid refinement (patch and conservative AMR) is under development and not
+Grid refinement (patch and conservative AMR) is in development and not
 validated; it is not part of the supported feature set.
 
 This page is not listed in the navigation. The earlier showcase results were

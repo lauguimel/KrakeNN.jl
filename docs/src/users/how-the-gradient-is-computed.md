@@ -72,7 +72,7 @@ the same way the flows do.
 the final state, and `fv_steady_gradient` solves with the same factors transposed
 (UMFPACK on the CPU, cuDSS on the GPU). ``\lambda^{\mathsf T}\partial R/\partial\theta``
 comes from running the residual kernel on dual numbers, so no derivative is written by
-hand. Details: [Finite volumes: one transposed solve](../methods/gradients.md#Finite-volumes:-one-transposed-solve-on-the-Newton-Jacobian).
+hand. Details: [Finite volumes: one transposed solve](../methods/gradients.md#Finite-volumes-one-transposed-solve-on-the-Newton-Jacobian).
 
 **Lattice Boltzmann.** The LBM solver has no `R(u, θ) = 0` to factorise: it marches in
 time until one step `G` leaves the state unchanged, `w = G(w)`. The same reasoning,
@@ -80,7 +80,7 @@ applied to ``w - G(w, \theta) = 0``, gives the adjoint system
 ``(I - M^{\mathsf T})\lambda = (\partial J/\partial w)^{\mathsf T}`` with
 ``M = \partial G/\partial w``, one linearised time step. It is solved by GMRES with
 hand-written kernels for ``M^{\mathsf T}`` (in `src/ad/`), not by factorisation.
-Details: [Lattice Boltzmann: the adjoint of a fixed point](../methods/gradients.md#Lattice-Boltzmann:-the-adjoint-of-a-fixed-point).
+Details: [Lattice Boltzmann: the adjoint of a fixed point](../methods/gradients.md#Lattice-Boltzmann-the-adjoint-of-a-fixed-point).
 
 ## Worked example: the viscosity of a channel
 
@@ -100,7 +100,7 @@ solution therefore satisfies ``u(\nu) = u(1)/\nu`` exactly, so
 ```
 
 The full script is
-[`docs/showcase/gradient_tutorial/gradient_tutorial.jl`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/docs/showcase/gradient_tutorial/gradient_tutorial.jl).
+[`docs/showcase/gradient_tutorial/gradient_tutorial.jl`](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/docs/showcase/gradient_tutorial/gradient_tutorial.jl).
 The steps:
 
 :::tabs
@@ -178,8 +178,9 @@ and round-off error, which is why tests use it as a check and not as the method.
 
 ## What you can differentiate
 
-Each row is a parameter with a working example. "Stable" means it is in the last
-release (v0.6.0) with tests; "in development" means it is tested but not yet released.
+Each row is a parameter with a working example. "stable" means the path is
+released and covered by the full suite, or by a recorded GPU run for GPU-only
+paths. Other paths are "in development".
 
 | Parameter | Solver | Status | Example |
 |---|---|---|---|

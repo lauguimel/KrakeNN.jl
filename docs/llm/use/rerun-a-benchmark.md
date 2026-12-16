@@ -9,12 +9,10 @@ hardware, and compare against the recorded data file.
    read `todo`: it names the closest known commit (`committed_in`, or a
    candidate). State in your answer which commit you ran and that the original
    one is not recorded.
-3. Run `command`. GPU benchmarks run on the QUT Aqua cluster (PBS Pro):
-   - export `JULIA_CUDA_USE_COMPAT=false` (the job scripts already do);
-   - pass the project code on the command line: `qsub -P <project code> <script>.pbs`;
-   - request the GPU named in `hardware` (`gpu_id=A100` or `gpu_id=H100`); throughput
-     depends on the GPU model, so a number from another model is not a rerun.
-   Rules: `AGENTS.md` §5.
+3. Run `command` on the GPU model named in `hardware`. Adapt any recorded job
+   script to your scheduler and environment. Where the system CUDA driver must
+   be used, export `JULIA_CUDA_USE_COMPAT=false`. Throughput depends on the GPU
+   model; a result from another model is a separate measurement.
 4. Write the output to a new file, not over the recorded one. Example:
    `bench/certification/cavity_bgk_cuda/run_certification.jl` appends to
    `KRK_BENCH_OUT` (default `benchmarks/results/certification_h100.csv`), so set

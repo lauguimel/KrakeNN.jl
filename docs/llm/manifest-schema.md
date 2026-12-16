@@ -19,7 +19,7 @@ Required (non-empty strings unless stated):
 | `id` | short unique name, kebab-case |
 | `what` | what is measured, one sentence |
 | `command` | the command that reruns it, with the job-script path if it runs on a cluster |
-| `hardware` | GPU or CPU model as recorded by the run, plus node if known |
+| `hardware` | GPU or CPU model as recorded by the run |
 | `precision` | `Float32`, `Float64`, or a short mixed description |
 | `date` | `YYYY-MM-DD` of the run, or `unknown` |
 | `commit` | short hash of the code that produced the data, or `unknown` |

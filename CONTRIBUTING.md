@@ -1,4 +1,4 @@
-# Contributing to Kraken.jl
+# Contributing to KrakeNN.jl
 
 ## Quick Start
 
@@ -21,7 +21,7 @@ functional.
 By default, `Pkg.test()` forces bounds checking (`--check-bounds=yes`). When
 `KRAKEN_SKIP_AD` is absent, the suite skips the Enzyme tiers in that mode:
 Enzyme reverse mode can crash on Linux or return wrong gradients on macOS
-(#39, #41). To run those tiers, use production bounds checking. On Linux
+for these configurations. To run those tiers, use production bounds checking. On Linux
 x86-64, run one Enzyme file at a time through `KRAKEN_ONLY`, as CI does;
 for example:
 
@@ -36,14 +36,14 @@ when bounds checking is `auto`, but requires the test dependencies to be
 installed in the active environment. For the pull-request quick stage, add
 `KRAKEN_SKIP_VE3D=true`; `KRAKEN_TEST_SHARD=k/N` selects one of its groups.
 On Julia 1.12 or later with an AVX-512 CPU, also start Julia with
-`-C x86-64-v3` to avoid incorrect adjoint gradients (#143).
+`-C x86-64-v3` to avoid incorrect adjoint gradients.
 
 ## Project Structure
 
 ```
 src/
-  Kraken.jl              # Main module (exports)
-  simulation.jl          # High-level simulation drivers
+  KrakeNN.jl              # Main module (exports)
+  simulation_runner.jl   # High-level simulation dispatcher
   lattice/               # D2Q9, D3Q19 lattice definitions
   kernels/               # GPU kernels (stream, collide, BCs, thermal, multiphase)
   rheology/              # Non-Newtonian rheology models
@@ -143,7 +143,7 @@ deliberately closed.
 
 1. Create kernel(s) in `src/kernels/`
 2. Export functions in `src/KrakeNN.jl`
-3. Add a simulation driver in `src/simulation.jl` (or appropriate `src/drivers/` file)
+3. Add a simulation driver in `src/drivers/` and connect it through `src/simulation_runner.jl`
 4. Write tests in `test/`
 5. Add a theory page in `docs/src/theory/`
 6. Add a validation example in `docs/src/examples/`

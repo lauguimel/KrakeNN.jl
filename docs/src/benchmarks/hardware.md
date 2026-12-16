@@ -6,17 +6,14 @@ that maps to an entry in
 
 ## Machines used
 
-### `aqua_h100` — GPU target
+### NVIDIA H100 — GPU target
 
 | Property  | Value |
 |:----------|:------|
 | Model     | NVIDIA H100 80 GB PCIe |
-| Host      | QUT AQUA cluster (`aqua.qut.edu.au`) |
-| Scheduler | PBS Pro |
 | CUDA      | 12.x |
 | Driver    | 550+ |
 | Julia     | 1.11 |
-| Notes     | Requested via `gpu_id=H100` |
 
 ## Adding your own hardware
 

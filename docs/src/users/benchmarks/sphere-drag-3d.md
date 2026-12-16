@@ -57,9 +57,6 @@ check.
 # self-consistency twin (GPU)
 julia --project=. test/test_sphere_stl_drag_krk.jl
 
-# blockage sweep (CUDA Float64), writes the .krk cases and the CSV
-qsub bench/geometry_stl/sphere_drag_convergence.pbs   # R = 16: 20/14/10 % (+ R = 8 smoke)
-qsub bench/geometry_stl/sphere_drag_lowblock.pbs      # R = 16: 8/6 % (80 GB GPU)
 conda run -n kraken-v0-3-figures python bench/geometry_stl/plot_sphere_drag.py
 ```
 

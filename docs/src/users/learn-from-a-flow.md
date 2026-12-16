@@ -21,17 +21,17 @@ solver, run to a steady state.
 <table class="kraken-matrix">
   <thead><tr><th scope="col">Parameter</th><th scope="col">FV 2D</th><th scope="col">FV 3D</th><th scope="col">LBM 2D</th><th scope="col">LBM 3D</th></tr></thead>
   <tbody>
-  <tr><th scope="row">Formula law</th><td><a class="dev" href="https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_adjoint.jl" title="Test: law parameter gradient">✓</a></td><td><a class="dev" href="https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv3d_adjoint_test.jl" title="Test: Carreau parameter gradient">✓</a></td><td><a class="stable" href="../examples/lbm_carreau_fit" title="Carreau law fitted with lattice Boltzmann">✓</a></td><td class="no" aria-label="not available"></td></tr>
-  <tr><th scope="row">Network law</th><td><a class="dev" href="../examples/fv_channel_viscosity_fit" title="Network law fitted in a 2D channel">✓</a></td><td><a class="dev" href="../examples/nn_piv_viscosity_3d" title="Network law fitted to PIV planes">✓</a></td><td><a class="dev" href="https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/lbm_law_test.jl" title="Test: network weight gradient">✓</a></td><td><a class="dev" href="https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/lbm3d_law_test.jl" title="Test: network weight gradient">✓</a></td></tr>
-  <tr><th scope="row">Law with temperature</th><td><a class="dev" href="https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_thermal_adjoint_test.jl" title="Test: gradient through the temperature">✓</a></td><td class="no" aria-label="not available"></td><td class="no" aria-label="not available"></td><td class="no" aria-label="not available"></td></tr>
-  <tr><th scope="row">Viscosity per cell</th><td><a class="dev" href="https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_adjoint.jl" title="Test: viscosity field gradient">✓</a></td><td><a class="dev" href="https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv3d_adjoint_test.jl" title="Test: per-cell viscosity gradient">✓</a></td><td class="no" aria-label="not available"></td><td class="no" aria-label="not available"></td></tr>
-  <tr><th scope="row">Wall or inlet speed</th><td><a class="dev" href="https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_adjoint.jl" title="Test: lid and inlet amplitude">✓</a></td><td><a class="dev" href="https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv3d_adjoint_test.jl" title="Test: side velocity">✓</a></td><td class="no" aria-label="not available"></td><td class="no" aria-label="not available"></td></tr>
-  <tr><th scope="row">Driving force</th><td><a class="dev" href="https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_adjoint.jl" title="Test: residual derivative only">✓</a></td><td><a class="dev" href="https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv3d_adjoint_test.jl" title="Test: uniform source">✓</a></td><td class="no" aria-label="not available"></td><td class="no" aria-label="not available"></td></tr>
+  <tr><th scope="row">Formula law</th><td><a class="dev" href="https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_adjoint.jl" title="Test: law parameter gradient">✓</a></td><td><a class="dev" href="https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv3d_adjoint_test.jl" title="Test: Carreau parameter gradient">✓</a></td><td><a class="stable" href="../examples/lbm_carreau_fit" title="Carreau law fitted with lattice Boltzmann">✓</a></td><td class="no" aria-label="not available"></td></tr>
+  <tr><th scope="row">Network law</th><td><a class="dev" href="../examples/fv_channel_viscosity_fit" title="Network law fitted in a 2D channel">✓</a></td><td><a class="dev" href="../examples/nn_piv_viscosity_3d" title="Network law fitted to PIV planes">✓</a></td><td><a class="dev" href="https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/lbm_law_test.jl" title="Test: network weight gradient">✓</a></td><td><a class="dev" href="https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/lbm3d_law_test.jl" title="Test: network weight gradient">✓</a></td></tr>
+  <tr><th scope="row">Law with temperature</th><td><a class="dev" href="https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_thermal_adjoint_test.jl" title="Test: gradient through the temperature">✓</a></td><td class="no" aria-label="not available"></td><td class="no" aria-label="not available"></td><td class="no" aria-label="not available"></td></tr>
+  <tr><th scope="row">Viscosity per cell</th><td><a class="dev" href="https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_adjoint.jl" title="Test: viscosity field gradient">✓</a></td><td><a class="dev" href="https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv3d_adjoint_test.jl" title="Test: per-cell viscosity gradient">✓</a></td><td class="no" aria-label="not available"></td><td class="no" aria-label="not available"></td></tr>
+  <tr><th scope="row">Wall or inlet speed</th><td><a class="dev" href="https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_adjoint.jl" title="Test: lid and inlet amplitude">✓</a></td><td><a class="dev" href="https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv3d_adjoint_test.jl" title="Test: side velocity">✓</a></td><td class="no" aria-label="not available"></td><td class="no" aria-label="not available"></td></tr>
+  <tr><th scope="row">Driving force</th><td><a class="dev" href="https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_adjoint.jl" title="Test: residual derivative only">✓</a></td><td><a class="dev" href="https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv3d_adjoint_test.jl" title="Test: uniform source">✓</a></td><td class="no" aria-label="not available"></td><td class="no" aria-label="not available"></td></tr>
   <tr><th scope="row">Wall slip</th><td><a class="dev" href="../examples/fv_slip_length_fit" title="Wall slip length fitted">✓</a></td><td class="no" aria-label="not available"></td><td class="no" aria-label="not available"></td><td class="no" aria-label="not available"></td></tr>
   <tr><th scope="row">Body shape</th><td><a class="dev" href="../examples/hidden_obstacles" title="Hidden obstacles found from the flow">✓</a></td><td class="no" aria-label="not available"></td><td><a class="stable" href="../examples/krk_cylinder_radius_fit" title="Cylinder radius from its drag">✓</a></td><td class="no" aria-label="not available"></td></tr>
   </tbody>
 </table>
-<p class="kraken-matrix-legend"><span class="tick stable">✓</span> stable · <span class="tick dev">✓</span> in development (tested, not yet in a release). A tick opens its example or test; an empty cell is not available.</p>
+<p class="kraken-matrix-legend"><span class="tick stable">✓</span> stable · <span class="tick dev">✓</span> in development (validation coverage varies). A tick opens its example or test; an empty cell is not available.</p>
 ```
 
 The lattice Boltzmann formula-law gradient and shape sensitivities are stable; every
@@ -53,25 +53,25 @@ other combination is in development.
       <p>Every weight of a small network that gives the viscosity, from one adjoint solve.</p>
     </div>
   </a>
-  <a class="kraken-card text" href="https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_thermal_adjoint_test.jl">
+  <a class="kraken-card text" href="https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_thermal_adjoint_test.jl">
     <div class="kraken-card-body">
       <h3>Law with temperature</h3>
       <p>A network viscosity of shear rate and temperature, differentiated through the energy equation, viscous heating included.</p>
     </div>
   </a>
-  <a class="kraken-card text" href="https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_adjoint.jl">
+  <a class="kraken-card text" href="https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_adjoint.jl">
     <div class="kraken-card-body">
       <h3>Viscosity per cell</h3>
       <p>One viscosity value in every cell of a Newtonian flow.</p>
     </div>
   </a>
-  <a class="kraken-card text" href="https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_adjoint.jl">
+  <a class="kraken-card text" href="https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_adjoint.jl">
     <div class="kraken-card-body">
       <h3>Wall or inlet speed</h3>
       <p>The amplitude of a fixed velocity profile on a moving wall or an inlet.</p>
     </div>
   </a>
-  <a class="kraken-card text" href="https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv3d_adjoint_test.jl">
+  <a class="kraken-card text" href="https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv3d_adjoint_test.jl">
     <div class="kraken-card-body">
       <h3>Driving force</h3>
       <p>A uniform body force, that is a mean pressure gradient, or a uniform mass source.</p>
@@ -116,8 +116,7 @@ problem, passed as `fv_steady_gradient(solver, U, θ, objective; params = map)`.
 
 The `.krk` case file requests one kind of gradient only, the lattice Boltzmann shape
 sensitivity, through its `Sensitivity { qoi = drag, wrt = radius }` block (see
-[steady shape sensitivity](benchmarks/ad-shape-sensitivity.md); the block is not yet in
-the `.krk` reference pages). [Cylinder radius from its drag](../examples/krk_cylinder_radius_fit.md)
+[steady shape sensitivity](benchmarks/ad-shape-sensitivity.md); see the [directive reference](../krk/directives.md#Sensitivity)). [Cylinder radius from its drag](../examples/krk_cylinder_radius_fit.md)
 uses it inside a short Julia loop. Everything else is driven from Julia.
 
 ## Where the data comes from
@@ -158,36 +157,36 @@ lattice velocity. The data can be measurements or the output of another simulati
 re-solves the flow and compares the change of the objective with the adjoint gradient.
 
 - Formula law and network law, FV 2D and 3D: checked against parameter duals and
-  finite differences ([densenet](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_densenet_test.jl),
-  [law](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_law_test.jl),
-  [3D](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv3d_adjoint_test.jl)); CUDA parity
-  ([adjoint GPU](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_adjoint_gpu.jl),
-  [network GPU](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/nn_law_gpu.jl)).
+  finite differences ([densenet](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_densenet_test.jl),
+  [law](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_law_test.jl),
+  [3D](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv3d_adjoint_test.jl)); CUDA parity
+  ([adjoint GPU](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_adjoint_gpu.jl),
+  [network GPU](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/nn_law_gpu.jl)).
 - Formula law and network law, LBM 2D: checked against finite differences
-  ([gnf adjoint](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/ad/gnf_adjoint_test.jl),
-  [network law](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/lbm_law_test.jl)).
+  ([gnf adjoint](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/ad/gnf_adjoint_test.jl),
+  [network law](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/lbm_law_test.jl)).
 - Network law, LBM 3D: checked against finite differences
-  ([3D law](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/lbm3d_law_test.jl)); CUDA parity
-  ([3D GPU](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/gnf3d_adjoint_gpu.jl)).
+  ([3D law](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/lbm3d_law_test.jl)); CUDA parity
+  ([3D GPU](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/gnf3d_adjoint_gpu.jl)).
 - Law with temperature, FV 2D: against duals and full re-solve finite differences,
-  viscous heating on ([thermal adjoint](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_thermal_adjoint_test.jl)).
+  viscous heating on ([thermal adjoint](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_thermal_adjoint_test.jl)).
 - Viscosity per cell, FV 2D and 3D: checked against finite differences
-  ([adjoint](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_adjoint.jl),
-  [3D](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv3d_adjoint_test.jl)).
+  ([adjoint](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_adjoint.jl),
+  [3D](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv3d_adjoint_test.jl)).
 - Wall or inlet speed, FV 2D and 3D: checked against finite differences for a moving
-  lid and a parabolic inlet ([adjoint](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_adjoint.jl),
-  [3D](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv3d_adjoint_test.jl)); CUDA parity for the lid.
+  lid and a parabolic inlet ([adjoint](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_adjoint.jl),
+  [3D](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv3d_adjoint_test.jl)); CUDA parity for the lid.
 - Driving force: in 3D checked against finite differences
-  ([3D](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv3d_adjoint_test.jl)); in 2D checked on the residual
-  derivative only ([adjoint](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_adjoint.jl)).
+  ([3D](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv3d_adjoint_test.jl)); in 2D checked on the residual
+  derivative only ([adjoint](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_adjoint.jl)).
 - Wall slip, FV 2D: checked against an exact flow-rate derivative and finite
-  differences ([slip derivatives](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_slip_derivatives.jl));
-  CUDA parity ([slip GPU](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_slip_gpu.jl)).
+  differences ([slip derivatives](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_slip_derivatives.jl));
+  CUDA parity ([slip GPU](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_slip_gpu.jl)).
 - Body shape, FV 2D: checked against finite differences for the inner radius and the
   horizontal centre position of an annulus
-  ([shape](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_immersed_shape.jl)).
+  ([shape](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_immersed_shape.jl)).
 - Body shape, LBM 2D: checked against finite differences
-  ([AD sensitivity](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/ad/test_ad_sensitivity.jl)); see
+  ([AD sensitivity](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/ad/test_ad_sensitivity.jl)); see
   [steady shape sensitivity](benchmarks/ad-shape-sensitivity.md).
 
 :::

@@ -291,7 +291,7 @@ paper values are figure readings with the uncertainty given in the CPU table.
 
 The 3D refined thermal check (`benchmarks/validate_thermal_ref_3d_gpu.jl`)
 reproduces on GPU the defect seen on CPU (conduction error 3.5e-2 against a 0.02
-gate; refined coarse Nu 7.12 against 1.085); grid refinement is under development
+gate; refined coarse Nu 7.12 against 1.085); grid refinement is in development
 and not validated.
 
 ### What was validated

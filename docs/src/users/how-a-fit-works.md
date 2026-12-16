@@ -42,8 +42,9 @@ Why, with a worked check: [How the gradient is computed](how-the-gradient-is-com
 ## 4. Update the parameters
 
 Your optimiser uses `J` and `grad` to choose the next `θ`. The sketch uses a plain
-gradient step on a periodic channel driven by a body force: synthetic data are made
-with one set of network weights, and the fit starts from other weights.
+gradient step on a periodic channel driven by a body force.
+The data are made by the solver. The reference uses one set of network weights;
+the fit starts from other weights.
 
 :::tabs
 
@@ -115,8 +116,8 @@ See it run: [Viscosity law from PIV in a 3D duct](../examples/nn_piv_viscosity_3
 ::: details How this is tested
 
 The sketch is assembled from the calls used in
-[`incns_fv_densenet_test.jl`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_densenet_test.jl) and
-[`incns_fv_adjoint.jl`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_adjoint.jl); the loop itself is not run
+[`incns_fv_densenet_test.jl`](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_densenet_test.jl) and
+[`incns_fv_adjoint.jl`](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_adjoint.jl); the loop itself is not run
 by a test. Each gradient is checked against finite differences in the tests listed on
 [What can be learned from a flow](learn-from-a-flow.md).
 

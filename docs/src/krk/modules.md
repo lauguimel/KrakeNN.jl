@@ -83,7 +83,7 @@ _resolve_axisym_face(face::AbstractString) =
 **Why aliases?**
 
 In an axisymmetric run the user thinks in `(r, z)`, not `(x, y)`. Writing
-`Boundary wall velocity(uz = 0.1, ur = 0)` reads naturally; writing
+`Boundary wall velocity(ux = 0.1, uy = 0)` reads naturally; writing
 `Boundary north velocity(ux = 0.1, uy = 0)` does not. The parser therefore
 accepts both and maps the geometric names onto the D2Q9 faces before
 validation runs.
@@ -108,7 +108,7 @@ Run 5000 steps
 
 The list of recognized modules lives implicitly in the runners (no
 whitelist in the parser itself — `_parse_module` just returns a `Symbol`).
-Unknown modules are silently ignored by the parser and surface later as
-"no runner found for modules [...]" errors in `run_krk`.
+The parser accepts a module name as a symbol. Only module names handled by
+`run_simulation` select a corresponding driver.
 
-Source: `src/io/kraken_parser.jl`.
+Source: `src/io/krk/directives.jl`.

@@ -84,7 +84,7 @@
 #
 # The case tests the solver without walls or forcing:
 #
-# 1. **No boundaries** --- The domain is fully periodic, so boundary condition
+# 1. **No boundaries** --- The domain is periodic in every direction, so boundary condition
 #    errors are eliminated entirely.  Any deviation from the analytical
 #    solution comes from the collision operator and streaming step alone.
 # 2. **Unsteady dynamics** --- Unlike Poiseuille or Couette flow, the solution
@@ -111,7 +111,7 @@
 #
 # | Parameter | Symbol | Value |
 # |-----------|--------|-------|
-# | Lattice   | ---    | D2Q9, fully periodic |
+# | Lattice   | ---    | D2Q9, periodic in every direction |
 # | Resolution | ``N`` | ``64 \times 64`` |
 # | Viscosity | ``\nu`` | 0.01 (lattice units) |
 # | Peak velocity | ``u_0`` | 0.01 (lattice units) |
@@ -139,7 +139,7 @@
 # Download: [`taylor_green.krk`](../assets/krk/taylor_green.krk)
 #
 # ```krk
-# # Taylor-Green vortex decay in a fully periodic domain
+# # Taylor-Green vortex decay in a periodic in every direction domain
 # # Validation: exponential decay rate exp(-2*nu*k^2*t)
 #
 # Simulation taylor_green D2Q9

@@ -59,10 +59,10 @@ compares the inline polymer drag with `compute_polymeric_drag_2d` on the same
 
 | Rung | Check | Gate |
 |---|---|---|
-| C0 | one-step coupled VJP on the stacked `(f, psi)` state | Enzyme VJP matches the discrete step |
-| C1 | steady fixed-point adjoint on the coupled map | adjoint solve and finite-difference derivative agree |
-| C2 | per-channel `λ^T (dG/dR)` against frozen-solid finite difference | analytic geometry seed validated through the operator |
-| C3 | confined-cylinder `d(Cd_polymer)/dR` | central FD agreement `0.63%` |
+| Coupled step | one-step coupled VJP on the stacked `(f, psi)` state | Enzyme VJP matches the discrete step |
+| Fixed point | steady fixed-point adjoint on the coupled map | adjoint solve and finite-difference derivative agree |
+| Geometry contraction | per-channel `λ^T (dG/dR)` against frozen-solid finite difference | analytic geometry seed validated through the operator |
+| Polymer drag | confined-cylinder `d(Cd_polymer)/dR` | central FD agreement `0.63%` |
 
 The 0.63 % was re-measured after the TRT Guo forcing fix (0.42 % before). The tight
 `fwd_tol=1e-13` is the default in `ad_ve_forward_solve` and in the API. A finite-volume

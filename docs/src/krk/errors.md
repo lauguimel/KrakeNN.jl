@@ -33,7 +33,7 @@ appended via `_suggest_name`.
 
 ## Refine errors
 
-Grid refinement is under development and not validated; these messages are listed for reference only.
+Grid refinement is in development and not validated; these messages are listed for reference only.
 
 | Error message | Cause | Fix |
 |---------------|-------|-----|

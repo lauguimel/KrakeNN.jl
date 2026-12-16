@@ -4,7 +4,7 @@
 [![Documentation](https://img.shields.io/badge/docs-stable-blue.svg)](https://lauguimel.github.io/KrakeNN.jl/stable)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-A GPU fluid-mechanics framework in Julia that returns the exact gradient of a steady
+A GPU fluid-mechanics framework in Julia that returns the gradient of a steady
 flow with respect to its parameters (the constitutive law, the driving force, the wall
 or inlet speed, the wall slip, the shape of an immersed body), so that they can be
 learned from the flow itself, from measurements or from any other flow data. Where a
@@ -16,13 +16,13 @@ can be read from an ONNX file.
 
 KrakeNN has a steady finite-volume Newton solver (2D and 3D, with an optional energy
 equation) and lattice Boltzmann solvers (2D and 3D), on GPU kernels written once with
-KernelAbstractions (CPU, CUDA). Limits: every gradient is steady; wall slip
-and immersed shape exist in 2D only (finite volumes; lattice Boltzmann has a cylinder
-radius); a wall or inlet speed is the
-amplitude of a fixed profile; a shape is a few parameters of a fixed family; there is
-no gradient for the outlet pressure, the inlet profile, the initial condition or thermal
-boundary values; and almost every gradient is requested from Julia, not from the `.krk`
-case file. The parameter catalogue, with the test behind each row:
+KernelAbstractions (CPU, CUDA). Gradients are available for steady flows only. Wall slip and immersed shape
+parameters are supported in 2D finite volumes. Lattice Boltzmann shape sensitivities
+include a cylinder radius. A wall or inlet speed is the amplitude of a fixed profile.
+A shape is described by a few parameters of a fixed family. There is no gradient
+for the outlet pressure, the inlet profile, the initial condition or thermal
+boundary values. Most gradients are requested from Julia; `.krk` requests shape
+sensitivity through its `Sensitivity` block. The parameter catalogue, with the test behind each row:
 [What can be learned from a flow](docs/src/users/learn-from-a-flow.md).
 
 ## Scope
@@ -38,10 +38,10 @@ Lattice Boltzmann core:
 - Physical ↔ lattice unit-conversion module; STL / analytical immersed-boundary geometry
 
 Multiphase flows and the broader non-Newtonian rheology family are present in
-the source tree but remain experimental and are not part of the validated
+the source tree but remain in development and are not part of the validated
 surface.
 
-Grid refinement (patch and conservative AMR) is under development and not validated; it is not part of the supported feature set.
+Grid refinement (patch and conservative AMR) is in development and not validated; it is not part of the supported feature set.
 
 For a complete, up-to-date feature matrix — with status (✓/~/✗), links to
 theory pages, examples, and API — see the
@@ -56,11 +56,21 @@ using Pkg
 Pkg.add(url="https://github.com/lauguimel/KrakeNN.jl", rev="v0.8.0")
 ```
 
+Julia 1.11 or later is required. On Julia 1.12 or later with an AVX-512 CPU, start
+Julia with `-C x86-64-v3` to avoid incorrect adjoint gradients with the native CPU target.
+
 For NVIDIA GPU execution, add CUDA to the active environment and load it:
 
 ```julia
 Pkg.add("CUDA")
 using CUDA, KrakeNN
+```
+
+For the direct GPU solver, also add CUDSS and load it with CUDA:
+
+```julia
+Pkg.add("CUDSS")
+using CUDA, CUDSS
 ```
 
 For body-fitted mesh import, add and load Gmsh:
@@ -131,7 +141,7 @@ Hagen–Poiseuille, and 3D cavity).
 - Declarative `.krk` DSL for reproducible parametric studies
 - GPU-portable kernels: single source, runs on CPU / CUDA
 - VTK output for ParaView post-processing
-- ~2000 unit tests covering kernels, BCs, and end-to-end drivers
+- Tests cover kernels, boundary conditions, and end-to-end drivers
 
 ## Documentation
 
@@ -152,7 +162,7 @@ If you use KrakeNN in academic work, please cite:
   title   = {KrakeNN: a GPU-portable Lattice Boltzmann framework in Julia},
   year    = {2026},
   url     = {https://github.com/lauguimel/KrakeNN.jl},
-  version = {0.7.0},
+  version = {0.8.0},
 }
 ```
 

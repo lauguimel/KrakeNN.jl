@@ -123,16 +123,16 @@ The operators it accepts are listed in the
 ::: details How this is tested
 
 - Same network in both solvers:
-  [`lbm_law_test.jl`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/lbm_law_test.jl) (one `DenseNet` in D2Q9 and in FV;
+  [`lbm_law_test.jl`](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/lbm_law_test.jl) (one `DenseNet` in D2Q9 and in FV;
   the velocity gap between the two solvers decreases at second order with the grid)
-  and [`lbm3d_law_test.jl`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/lbm3d_law_test.jl) (same in D3Q19). The
+  and [`lbm3d_law_test.jl`](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/lbm3d_law_test.jl) (same in D3Q19). The
   geometry shared by these comparisons is a plane channel.
 - Weight gradient, FV:
-  [`incns_fv_densenet_test.jl`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_densenet_test.jl) compares the
+  [`incns_fv_densenet_test.jl`](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_densenet_test.jl) compares the
   pullback contraction with a parameter-dual reference and with central finite
   differences, with and without an immersed circle.
 - Weight gradient, FV with energy:
-  [`incns_fv_thermal_adjoint_test.jl`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_thermal_adjoint_test.jl)
+  [`incns_fv_thermal_adjoint_test.jl`](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_thermal_adjoint_test.jl)
   differentiates a temperature-dependent `LearnedViscosity` (inputs shear rate and
   temperature) with viscous heating on, against duals and full re-solve finite
   differences. A `DenseNet` with a temperature input goes through the same slot but is
@@ -143,12 +143,12 @@ The operators it accepts are listed in the
   second order). The 3D adjoint covers halfway bounce-back on voxel solids in a
   body-force-driven periodic box; see
   [GNF adjoint gradient](benchmarks/gnf-adjoint-gradient.md).
-- CUDA parity: [`nn_law_gpu.jl`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/nn_law_gpu.jl) (FV) and
-  [`nn_law_lbm_gpu.jl`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/nn_law_lbm_gpu.jl) (LBM 2D). They skip
+- CUDA parity: [`nn_law_gpu.jl`](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/nn_law_gpu.jl) (FV) and
+  [`nn_law_lbm_gpu.jl`](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/nn_law_lbm_gpu.jl) (LBM 2D). They skip
   themselves without a GPU; CI has no GPU runner.
-- ONNX: [`onnx_law_test.jl`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/platform/onnx_law_test.jl) loads two networks exported
+- ONNX: [`onnx_law_test.jl`](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/platform/onnx_law_test.jl) loads two networks exported
   from PyTorch by
-  [`make_mlp.py`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/fixtures/onnx/make_mlp.py)
+  [`make_mlp.py`](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/fixtures/onnx/make_mlp.py)
   (2 → 16 → 16 → 1 with tanh; 3 → 32 → 32 → 1 with softplus, input normalisation and
   `Exp` output; random initial weights, not trained) and checks that the loaded law
   reproduces the PyTorch outputs within 1e-6 on 20 points each (error relative to

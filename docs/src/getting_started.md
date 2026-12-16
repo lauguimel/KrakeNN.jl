@@ -13,11 +13,11 @@ file drives; the fits mostly use the steady finite-volume solver, from Julia.
 
 ## 1. Install KrakeNN
 
-From a Julia REPL (Julia 1.10 or later):
+From a Julia REPL (Julia 1.11 or later):
 
 ```julia
 using Pkg
-Pkg.add(url="https://github.com/lauguimel/KrakeNN.jl")
+Pkg.add(url="https://github.com/lauguimel/KrakeNN.jl", rev="v0.8.0")
 ```
 
 Or, if you have cloned the repository and want a development checkout:
@@ -49,7 +49,7 @@ println("Lattice: ", setup.lattice,
         "  steps: ", setup.max_steps)
 
 # Run on CPU (default). On an NVIDIA GPU, pass the CUDA backend (below).
-result = run_simulation(setup)
+result = run_simulation("examples/cavity.krk"; max_steps=100)
 
 # A quick diagnostic: peak speed in the cavity
 using Statistics
@@ -64,7 +64,7 @@ To run on a GPU instead, pass the backend explicitly:
 
 ```julia
 using CUDA
-run_simulation(setup; backend=CUDABackend())
+run_simulation("examples/cavity.krk"; backend=CUDABackend(), max_steps=100)
 ```
 
 ## 3. Visualize the result
@@ -73,8 +73,9 @@ You have two options.
 
 ### Option A — ParaView via VTK
 
-The `.krk` file has an `Output` block that writes VTK snapshots to
-`results/`. After the run finishes, open the latest `.vti` / `.vtr` file
+The short check above stops before the file writes a snapshot. For a full run,
+use an NVIDIA GPU and remove `max_steps=100`. The `Output` block writes VTK
+snapshots to `output/`; after the run finishes, open the latest `.vti` / `.vtr` file
 in [ParaView](https://www.paraview.org). Good first fields to look at
 are velocity magnitude and pressure.
 

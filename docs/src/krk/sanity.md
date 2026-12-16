@@ -1,7 +1,7 @@
 # Sanity checks
 
 `parse_kraken` runs `sanity_check(setup)` at the end of parsing
-(`src/io/kraken_parser.jl`, ~line 1204). Failures fall into two categories:
+(`src/io/krk/diagnostics.jl`). Failures fall into two categories:
 
 - **Errors** (throw): parameter combinations that will definitely blow up
   the solver, e.g. tau below the lower stability bound.
@@ -47,9 +47,6 @@ The textbook LBM compressibility bound is `U_ref ≤ 0.1` in lattice units
 `Ma = U_ref / cs ≤ 0.1·√3 ≈ 0.173`, **not** `Ma ≤ 0.1`. KrakeNN compares
 `U_ref` against `0.1` directly to avoid a false-positive that would fire on
 every default case where `U_ref` falls back to exactly `0.1`.
-
-This bound was reviewed and corrected in Phase 4.3 prereq A after an
-off-by-`√3` bug.
 
 | Condition | Severity | Action |
 |-----------|----------|--------|

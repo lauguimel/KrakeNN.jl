@@ -28,13 +28,13 @@ The pressure-correction solver is checked on a channel and a lid-driven cavity:
 
 | Test | What it checks |
 |---|---|
-| [`incns_fv_steady_residual`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_steady_residual.jl) | exact discrete solutions, manufactured-solution orders |
-| [`incns_fv_steady_residual_gpu`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_steady_residual_gpu.jl) | GPU residual equals CPU, no allocation |
-| [`incns_fv_newton`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_newton.jl) | quadratic convergence; cavity against Ghia |
-| [`incns_fv_newton_gpu`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_newton_gpu.jl) | GPU Newton follows the CPU history |
-| [`incns_fv_layout_test`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_layout_test.jl) | field layout and dependency rules |
-| [`incns_fv_jacobian_pattern_test`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_jacobian_pattern_test.jl) | coloured Jacobian equals the dense one |
-| [`incns_fv_convection_central`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_convection_central.jl) | optional central convection: orders, cell Péclet |
+| [`incns_fv_steady_residual`](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_steady_residual.jl) | exact discrete solutions, manufactured-solution orders |
+| [`incns_fv_steady_residual_gpu`](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_steady_residual_gpu.jl) | GPU residual equals CPU, no allocation |
+| [`incns_fv_newton`](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_newton.jl) | quadratic convergence; cavity against Ghia |
+| [`incns_fv_newton_gpu`](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_newton_gpu.jl) | GPU Newton follows the CPU history |
+| [`incns_fv_layout_test`](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_layout_test.jl) | field layout and dependency rules |
+| [`incns_fv_jacobian_pattern_test`](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_jacobian_pattern_test.jl) | coloured Jacobian equals the dense one |
+| [`incns_fv_convection_central`](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_convection_central.jl) | optional central convection: orders, cell Péclet |
 
 :::
 
@@ -42,8 +42,8 @@ The pressure-correction solver is checked on a channel and a lid-driven cavity:
 
 | Test | What it checks |
 |---|---|
-| [`incns_fv_gnf`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_gnf.jl) | power-law channel; obstacle channel against LBM |
-| [`incns_fv_gnf_gpu`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_gnf_gpu.jl) | GPU viscosity-law path equals CPU |
+| [`incns_fv_gnf`](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_gnf.jl) | power-law channel; obstacle channel against LBM |
+| [`incns_fv_gnf_gpu`](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_gnf_gpu.jl) | GPU viscosity-law path equals CPU |
 
 :::
 
@@ -51,13 +51,13 @@ The pressure-correction solver is checked on a channel and a lid-driven cavity:
 
 | Test | What it checks |
 |---|---|
-| [`incns_fv_energy_test`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_energy_test.jl) | temperature carried by the flow, analytical gates |
-| [`incns_fv_energy_open_bc_test`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_energy_open_bc_test.jl) | Graetz inlet problem, energy balance |
-| [`incns_fv_thermal_coupling_test`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_thermal_coupling_test.jl) | temperature-dependent viscosity, order at least 1.8 |
-| [`incns_fv_energy_theta_test`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_energy_theta_test.jl) | shifting the temperature changes nothing |
-| [`incns_fv_energy_floor_test`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_energy_floor_test.jl) | stopping rule at round-off level |
-| [`incns_fv_energy_gpu`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_energy_gpu.jl) | energy equation and its adjoint on GPU |
-| [`incns_fv_e5_compare_smoke_test`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_e5_compare_smoke_test.jl) | FV against LBM comparison script runs |
+| [`incns_fv_energy_test`](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_energy_test.jl) | temperature carried by the flow, analytical gates |
+| [`incns_fv_energy_open_bc_test`](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_energy_open_bc_test.jl) | Graetz inlet problem, energy balance |
+| [`incns_fv_thermal_coupling_test`](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_thermal_coupling_test.jl) | temperature-dependent viscosity, order at least 1.8 |
+| [`incns_fv_energy_theta_test`](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_energy_theta_test.jl) | shifting the temperature changes nothing |
+| [`incns_fv_energy_floor_test`](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_energy_floor_test.jl) | stopping rule at round-off level |
+| [`incns_fv_energy_gpu`](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_energy_gpu.jl) | energy equation and its adjoint on GPU |
+| [`incns_fv_e5_compare_smoke_test`](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_e5_compare_smoke_test.jl) | FV against LBM comparison script runs |
 
 :::
 
@@ -65,9 +65,9 @@ The pressure-correction solver is checked on a channel and a lid-driven cavity:
 
 | Test | What it checks |
 |---|---|
-| [`incns_fv3d_test`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv3d_test.jl) | 3D reduces to 2D; Jacobian; manufactured solution |
-| [`incns_fv3d_krylov_test`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv3d_krylov_test.jl) | iterative solver (GMRES) equals direct solver |
-| [`incns_fv3d_thermal_test`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv3d_thermal_test.jl) | 3D energy equation, thermal Newton |
+| [`incns_fv3d_test`](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv3d_test.jl) | 3D reduces to 2D; Jacobian; manufactured solution |
+| [`incns_fv3d_krylov_test`](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv3d_krylov_test.jl) | iterative solver (GMRES) equals direct solver |
+| [`incns_fv3d_thermal_test`](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv3d_thermal_test.jl) | 3D energy equation, thermal Newton |
 
 :::
 
@@ -75,20 +75,20 @@ The pressure-correction solver is checked on a channel and a lid-driven cavity:
 
 | Test | What it checks |
 |---|---|
-| [`incns_fv_immersed`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_immersed.jl) | wall closures exact on quadratic profiles |
-| [`incns_fv_immersed_mms`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_immersed_mms.jl) | manufactured solution near a curved wall |
-| [`incns_fv_aligned_c1`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_aligned_c1.jl) | grid-aligned wall reference, orders reported |
-| [`incns_fv_immersed_objectives`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_immersed_objectives.jl) | force and torque on the wall |
-| [`incns_fv_immersed_mass`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_immersed_mass.jl) | mass balance in a closed domain |
-| [`incns_fv_immersed_m3_algebra`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_immersed_m3_algebra.jl) | exact Jacobian, full rank |
-| [`incns_fv_immersed_mass_compiler`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_immersed_mass_compiler.jl) | kernels compile to concrete types |
-| [`incns_fv_immersed_mass_contract`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_immersed_mass_contract.jl) | defaults, topology, viscosity-law options |
-| [`incns_fv_immersed_mass_quadrature`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_immersed_mass_quadrature.jl) | wall flux quadrature and its error estimate |
-| [`incns_fv_immersed_m3_convergence`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_immersed_m3_convergence.jl) | solution independent of the pressure pin |
-| [`incns_fv_immersed_channel`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_immersed_channel.jl) | open channel past a circle: mass, drag |
-| [`incns_fv_immersed_walls_channel`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_immersed_walls_channel.jl) | inclined channel: velocity and temperature orders |
-| [`incns_fv_immersed_gpu`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_immersed_gpu.jl) | immersed walls on GPU (opt-in) |
-| [`incns_fv_slip_immersed`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_slip_immersed.jl) | wall slip on an inclined immersed wall |
+| [`incns_fv_immersed`](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_immersed.jl) | wall closures exact on quadratic profiles |
+| [`incns_fv_immersed_mms`](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_immersed_mms.jl) | manufactured solution near a curved wall |
+| [`incns_fv_aligned_c1`](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_aligned_c1.jl) | grid-aligned wall reference, orders reported |
+| [`incns_fv_immersed_objectives`](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_immersed_objectives.jl) | force and torque on the wall |
+| [`incns_fv_immersed_mass`](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_immersed_mass.jl) | mass balance in a closed domain |
+| [`incns_fv_immersed_m3_algebra`](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_immersed_m3_algebra.jl) | exact Jacobian, full rank |
+| [`incns_fv_immersed_mass_compiler`](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_immersed_mass_compiler.jl) | kernels compile to concrete types |
+| [`incns_fv_immersed_mass_contract`](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_immersed_mass_contract.jl) | defaults, topology, viscosity-law options |
+| [`incns_fv_immersed_mass_quadrature`](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_immersed_mass_quadrature.jl) | wall flux quadrature and its error estimate |
+| [`incns_fv_immersed_m3_convergence`](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_immersed_m3_convergence.jl) | solution independent of the pressure pin |
+| [`incns_fv_immersed_channel`](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_immersed_channel.jl) | open channel past a circle: mass, drag |
+| [`incns_fv_immersed_walls_channel`](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_immersed_walls_channel.jl) | inclined channel: velocity and temperature orders |
+| [`incns_fv_immersed_gpu`](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_immersed_gpu.jl) | immersed walls on GPU (opt-in) |
+| [`incns_fv_slip_immersed`](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_slip_immersed.jl) | wall slip on an inclined immersed wall |
 
 :::
 
@@ -96,8 +96,8 @@ The pressure-correction solver is checked on a channel and a lid-driven cavity:
 
 | Test | What it checks |
 |---|---|
-| [`incns_fv_slip_channel`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_slip_channel.jl) | Navier, nonlinear and yield-stress slip channels |
-| [`incns_fv_slip_gpu`](https://github.com/lauguimel/KrakeNN.jl/blob/dev/platform/test/analytical/incns_fv_slip_gpu.jl) | slip and central convection on GPU |
+| [`incns_fv_slip_channel`](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_slip_channel.jl) | Navier, nonlinear and yield-stress slip channels |
+| [`incns_fv_slip_gpu`](https://github.com/lauguimel/KrakeNN.jl/blob/v0.8.0/test/analytical/incns_fv_slip_gpu.jl) | slip and central convection on GPU |
 
 :::
 

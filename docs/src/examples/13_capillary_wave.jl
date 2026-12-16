@@ -32,7 +32,7 @@
 # ### Why this test matters --- the full coupling
 #
 # Unlike the previous advection-only tests (Zalesak, reversed vortex), the
-# capillary wave is a **fully coupled** simulation.  Every component of the
+# capillary wave is a **coupled** simulation.  Every component of the
 # two-phase LBM solver is exercised simultaneously:
 #
 # 1. **Streaming**: lattice Boltzmann populations propagate on the D2Q9 lattice

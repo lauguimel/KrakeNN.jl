@@ -6,10 +6,10 @@ Schema: `docs/llm/manifest-schema.md`. Model: `benchmarks/fv_law/benchmark.toml`
 1. Create `benchmark.toml` in the folder that holds the data (next to the CSVs or the
    `results/` folder). Do not edit the CSVs or the README.
 2. Collect the facts, in this order of trust:
-   - the run's own log (`results/aqua_<jobid>/*.txt`): GPU name, package versions,
+   - the run's own log: GPU name, package versions,
      exit status;
    - the job script (`*.pbs`): requested GPU, host, walltime;
-   - nvidia-smi sample files: date and duration of the run (Aqua local time, UTC+10);
+   - nvidia-smi sample files: date and duration of the run, with its recorded time zone;
    - the folder's `README.md` or `validation.md`: command, commit if written;
    - read-only git: `git log --format='%h %ad %s' --date=iso -- <folder>` gives the
      commit that added the data (`committed_in`). Feature branches are squash-merged,
@@ -26,7 +26,6 @@ Schema: `docs/llm/manifest-schema.md`. Model: `benchmarks/fv_law/benchmark.toml`
    new file and exit 0.
 7. Move the folder from "Not yet indexed" to "Benchmarks" in `llms.txt`.
 
-Name clash: on a case-insensitive file system (default on macOS) `benchmark.toml`
-and Julia's `Manifest.toml` are the same path. Do not add a benchmark manifest to a
-folder that is a Julia environment (has a `Project.toml`), such as
-`benchmarks/validation/ehd_moment/environment/`; put it one level up, next to the data.
+Use `benchmark.toml`, rather than `manifest.toml`: on a case-insensitive file
+system, `manifest.toml` conflicts with Julia's `Manifest.toml`. The name
+`benchmark.toml` avoids that conflict and can coexist with a Julia environment.

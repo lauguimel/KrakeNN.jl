@@ -50,7 +50,7 @@
 # | Parameter | Symbol | Value |
 # |-----------|--------|-------|
 # | Lattice   | ---    | D2Q9  |
-# | Domain    | ``N \times N`` | ``128 \times 128`` (fully periodic) |
+# | Domain    | ``N \times N`` | ``128 \times 128`` (periodic in every direction) |
 # | Viscosity | ``\nu`` | 0.1 |
 # | Interaction strength | ``G`` | ``-5.5`` |
 # | Reference density | ``\rho_0`` | 1.0 |
