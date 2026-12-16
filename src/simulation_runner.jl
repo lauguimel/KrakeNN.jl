@@ -98,9 +98,9 @@ Resolve a `.krk` `Backend <name>` directive (`sym ∈ (:cpu, :cuda, :metal)`,
 already validated by `_parse_backend` at parse time) to a concrete
 KernelAbstractions backend object.
 
-CUDA/Metal are declared package dependencies of KrakeNN but are deliberately
-NOT `using`'d eagerly at module load (that stays a separate question — see
-the mission notes on the CUDA/Metal hard-dependency). Instead this function
+CUDA is a declared package dependency of KrakeNN; Metal is not, and must be
+added to the user's environment (`] add Metal`) before `Backend metal` can be
+used. Neither is `using`'d eagerly at module load. Instead this function
 lazily loads the requested package and checks `<Package>.functional()`
 on demand: if the package fails to load, or reports no usable device, it
 raises a clear `ArgumentError` naming the backend. It NEVER falls back to
@@ -128,8 +128,8 @@ function _require_functional_gpu_backend(name::Symbol, pkgid::Base.PkgId, backen
         throw(ArgumentError(
             "Backend '$name' requested via .krk 'Backend' directive, but the " *
             "$(pkgid.name) package could not be loaded ($(sprint(showerror, err))). " *
-            "$(pkgid.name) is already a KrakeNN dependency, but its runtime/driver " *
-            "must be available to actually use it. Use `Backend cpu` (or pass " *
+            "Add $(pkgid.name) to the active environment and make sure its runtime/driver " *
+            "is available to use it. Use `Backend cpu` (or pass " *
             "backend=KernelAbstractions.CPU() explicitly) instead."))
     end
     is_functional = try
