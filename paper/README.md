@@ -1,26 +1,61 @@
 # Reproducing the figures and listings of the KrakeNN software paper
 
-For each figure and listing of the paper, this folder gives the script, the command as run, the
+For each figure and listing of the paper except Fig. 7 (see the last section), this folder gives the script, the command as run, the
 Julia version, the device, the wall time, and the expected output with a locator for its key
 numbers. It replaces a supplement of error tables.
 
-All runs used KrakeNN 0.8.0-rc1, commit `eae5e52292e7440267aaa3e69623228620efb77b` (short
-`eae5e522`), from the source archive `release.tar`, sha256
+Install KrakeNN 0.8.0 with `Pkg.add(url="https://github.com/lauguimel/KrakeNN.jl", rev="v0.8.0")`
+after `using Pkg`. CUDA and Gmsh are weak dependencies, packages you add and load explicitly for
+NVIDIA GPU execution and mesh import, respectively (`deposit:submission/v080/LOCATOR-CHECK.txt`
+L7-41). The glacier solver is not part of this release (`deposit:submission/rc1/LOCAL-eae5e522.md`
+L5, L17-18).
+
+The release checks ran on commit `c3e80627f329bb57312f8af38de4cc9349e2a458`, source archive
+`release.tar`, sha256 `023c5aff4b8ab3641602d90a476230718e6d9a6d5bf56bd01564ceba03fb9f14`
+(`deposit:submission/v080/cpu/COMMIT` L1, `deposit:submission/v080/cpu/SHA256SUMS` L1).
+Later commits change documentation and help text only
+(`deposit:submission/v080/LOCATOR-CHECK.txt` L107-110).
+
+- On the CPU, all 16 stages passed on Julia 1.11.9 and 1.12.5 with the `-C x86-64-v3` CPU target
+  (`deposit:submission/v080/cpu/run-cpu-batch.pbs` L43, L67-69,
+  `deposit:submission/v080/cpu/aqua-cpu-c3e80627.tar.gz:runs/1.11.9-30786452/environment.txt` L4,
+  `runs/1.11.9-30786452/summary.tsv` L2-17 in that archive,
+  `runs/1.12.5-30786453/environment.txt` L4 and `runs/1.12.5-30786453/summary.tsv` L2-17 in the same archive).
+- The GPU run covered 21 test files, with 8,395 passing assertions and no failures. The per-file
+  counts match `eae5e522`. The run used an NVIDIA RTX A6000, Julia 1.12.6, CUDA.jl 6.4.1 and CUDSS.jl 1.0.0
+  (`deposit:submission/v080/gpu/run.log` L2-26, `deposit:submission/v080/gpu/setup.log` L68-69,
+  `deposit:submission/v080/LOCATOR-CHECK.txt` L112-114).
+- The small-channel example gave 97 finite derivatives and a relative difference of
+  `5.189177503475582e-12`, as at `eae5e522`
+  (`deposit:submission/v080/cpu/aqua-cpu-c3e80627.tar.gz:runs/1.11.9-30786452/channel.log` L2, L5,
+  `runs/1.12.5-30786453/channel.log` L2, L5 in the same archive, and
+  `deposit:submission/v080/LOCATOR-CHECK.txt` L115).
+
+Figures 1, 3, 5 and 6, Listing 1 and the original channel example used KrakeNN 0.8.0-rc1, commit
+`eae5e52292e7440267aaa3e69623228620efb77b` (short `eae5e522`). See
+`deposit:figures-src/v08/fig1/record.md` L9, `deposit:figures-src/v08/fig3/record.md` L30,
+`deposit:runs/v08-map/constriction/RECEIPT.md` L3, `deposit:figures-src/v08/fig6/record.md` L53,
+`deposit:runs/v08-map/listing1/RECEIPT.md` L3 and `deposit:submission/rc1/README.md` L35, L41.
+They used the source archive `release.tar`, sha256
 `593c4226c70ca08abd44c67b723b7349ed5190eb608d2fcc30590ed4d2a99156`
 (`deposit:submission/rc1/SHA256SUMS` L1). To rebuild that archive from a KrakeNN clone:
 `git archive --format=tar --output=release.tar eae5e52292e7440267aaa3e69623228620efb77b`.
 
-KrakeNN 0.8.0 is this candidate plus five commits that change no solver code. They replace the
-HPC project code in job scripts and campaign notes by a placeholder or a comment, one line for
-one line, so the line numbers cited below for `run_piv_fit.pbs`, `run_hidden_obstacles.pbs` and
-`h100.pbs` hold in both versions. They also stop tracking `tmp/`, move four mesh fixtures of two
-experimental tests to `test/fixtures/bodyfit/`, remove Metal from the package dependencies, and
-set the version to 0.8.0. [GAP: release tests rerun on the 0.8.0 commit; add its hash and the
-result here.]
+From `eae5e522` to `c3e80627f`, CUDA and Gmsh became optional, the Gmsh mesh readers moved to
+an extension loaded with Gmsh, and the related messages and comments were updated. KrakeNN now
+warns when Julia 1.12 or later runs with the native CPU target on a processor with AVX-512
+instructions. The test runner skips groups that use Enzyme for automatic
+differentiation by default when array bounds checks are forced on. Job scripts now use a
+placeholder or a comment for the scheduler project option. Personal paths became relative paths or
+placeholders. The release stopped tracking `tmp/`, moved files used by two experimental mesh
+tests to `test/fixtures/bodyfit/`, removed Metal from the package dependencies, and set the
+version to 0.8.0. It also added the paper reproduction folder, removed old manuscript material
+and updated the changelog and citation
+(`deposit:submission/v080/LOCATOR-CHECK.txt` L29-41, L43-105).
 
 How paths are written:
 
-- `KrakeNN:<path>` is a file of KrakeNN at `eae5e522`.
+- `KrakeNN:<path>` line numbers refer to `eae5e522` except in Fig. 4, where they refer to `c3e80627f`.
 - `here:<path>` is a file of this folder. Scripts that are not part of KrakeNN were copied here
   unchanged, except where a change is stated.
 - `deposit:<path>` is a file of the data deposit cited in the paper (Data availability), at that
@@ -28,15 +63,18 @@ How paths are written:
   the plotting scripts with their inputs.
 - `archive.tar.gz:<member>` is a file inside a run archive of the deposit. List it with `tar tzf`.
 
-Cluster account paths in the archived commands are masked as `<aqua-home>`, as in the archives.
-In the copied run records, the workstation name and the GPU serial identifier are masked as
-`<workstation>` and `<gpu-uuid>`.
+The candidate archives mask the cluster account home with the placeholder `<aqua-home>`
+(for example, `deposit:submission/rc1/aqua-duct-eae5e522-28989441.tar.gz:receipts/gpu/duct-28989441/command.txt` L1).
+The release-check receipts use `<cluster-home>`, `<workstation-home>`, `<workstation>` and
+`<gpu-uuid>` for the cluster home, workstation home, workstation name and GPU identifier,
+respectively (`deposit:submission/v080/README.md` L17-25).
 
 ## Gradient checks against finite differences (CPU test suite)
 
 These test files compare the adjoint gradient with centred finite differences. All ran in the
-16-stage CPU release check on Julia 1.11.9 and 1.12.5, and all passed (`deposit:submission/rc1/AQUA-eae5e522.md`
-L3-24). The run script is `deposit:submission/rc1/run-cpu.pbs` (stages L101-124).
+candidate's 16-stage CPU check on Julia 1.11.9 and 1.12.5, and all passed
+(`deposit:submission/rc1/AQUA-eae5e522.md` L3-24). The run script is
+`deposit:submission/rc1/run-cpu.pbs` (stages L101-124).
 
 Step and threshold are given as written in each file at `eae5e522` (line numbers of that file).
 "Best of" means the test keeps the step with the smallest error.
@@ -110,9 +148,15 @@ against finite differences. The paper does not cite them and they were not read 
 `KrakeNN:test/analytical/incns_fv_convection_central.jl` (L257-258),
 `KrakeNN:test/fv_die_shape_gradcheck.jl` (L265).
 
-On a graphics processor, one check against finite differences ran on 0.8: the cylinder shape
-gradient on an RTX A6000, max relative difference 9.329e-08 (`deposit:runs/v08-map/controls/hobs_gradcheck.txt`
-L16; record `deposit:runs/v08-map/controls/RECEIPT.md`).
+On an RTX A6000, the cylinder shape gradient check gave a maximum relative difference of
+9.329e-08 (`deposit:runs/v08-map/controls/hobs_gradcheck.txt` L16 and
+`deposit:runs/v08-map/controls/RECEIPT.md` L3). On an H100, the Fig. 4 Stage 0 gradient check
+passed for all nine parameters at both the true geometry and start 0. It compared adjoint
+slopes with centred differences for perturbations that preserved the same immersed-boundary
+layout. The largest absolute slope differences reported were 2.0e-10 at the true geometry
+and 3.3e-08 at start 0 (`deposit:runs/v08-fig4/SUBMIT.md` L21-24,
+`deposit:runs/v08-fig4/stage0/summary.txt` L2-14 and `here:fig4/hidden_cylinders_windows.jl`
+L404-408, L426-434).
 
 ## First gradient: the small channel
 
@@ -122,7 +166,8 @@ L16; record `deposit:runs/v08-map/controls/RECEIPT.md`).
    unchanged (sha256 `240e9444…` and `11988bf5…`, `deposit:submission/rc1/SHA256SUMS` L6-7).
 3. Command as run on 0.8, from the extracted source archive (`deposit:submission/rc1/run-cpu.pbs` L43, L103):
    `julia --startup-file=no -C x86-64-v3 --project=. --threads=1 first-gradient.jl channel-input.toml`.
-   Julia 1.11.9 and 1.12.5, CPU (Aqua, 4 AMD cores, `deposit:submission/rc1/README.md` L35).
+   Julia 1.11.9 and 1.12.5, on a cluster node with 4 AMD CPU cores
+   (`deposit:submission/rc1/README.md` L35).
    Wall time 13 s and 14 s (`deposit:submission/rc1/AQUA-eae5e522.md` L12).
 4. Expected output (stdout, 6 lines): `Relative difference: 5.189177503475582e-12` and
    `Number of finite derivatives: 97`
@@ -218,7 +263,8 @@ L16; record `deposit:runs/v08-map/controls/RECEIPT.md`).
    `env W=<run dir> NCPUS=6 SEED_DEPOT=<depot> SHOWCASE_N=32 SHOWCASE_ITERS=120 SHOWCASE_OPT=bfgs SHOWCASE_H=8 SHOWCASE_L=1 SHOWCASE_MONOTONE=1 SHOWCASE_SEED=3 SHOWCASE_NET_SEED=7 SHOWCASE_RENDER=0 SHOWCASE_PROBE=0 SHOWCASE_OUT=<run dir>/out_full FV5_LINSOLVE=krylov FV5_PRECOND=p4 bash src/docs/showcase/piv_fit/run_piv_fit.pbs`,
    with `JULIA_CUDA_USE_COMPAT=false JULIA_LOAD_PATH='@:@stdlib'` set before
    (`deposit:submission/rc1/run-gpu.pbs` L42-43). Julia 1.12.5 (`environment.txt` L5 in the archive),
-   NVIDIA H100 80GB HBM3, MIG slice 1g.10gb (`device.json` L2 in the archive), Aqua job 28989441.
+   NVIDIA H100 80GB HBM3, MIG slice 1g.10gb (`device.json` L2 in the archive), cluster job 28989441
+   (`deposit:figures-src/v08/fig3/record.md` L30-32).
    Wall time 791 s for the whole job (`wrapper-exit.txt` L3 in the archive); 228.90 s from program
    start to the accepted state (`snapshots/iter_055.toml` L15 in the archive).
 4. Expected output: the folder `out_full/` (`static.toml`, `summary.toml`, `snapshots/`); stop on the
@@ -229,33 +275,74 @@ L16; record `deposit:runs/v08-map/controls/RECEIPT.md`).
    data exported by `deposit:figures-src/v08/fig3/export_data.py`. Command `bash figures-src/v08/fig3/render.sh`
    (`deposit:figures-src/v08/fig3/record.md` L43). It reads both the duct and the cylinder archives.
 
-## Fig. 4: three hidden cylinders from the velocity field
+## Fig. 4: three hidden cylinders from noisy velocity windows
 
-1. What it shows: the centres and radii of three cylinders (9 unknowns) recovered from the full
-   velocity field of a 2D finite-volume channel at Re = 20, by adjoint shape gradient and BFGS.
-2. Scripts: `KrakeNN:docs/showcase/hidden_obstacles/run_hidden_obstacles.pbs`, which runs
-   `KrakeNN:docs/showcase/hidden_obstacles/hidden_obstacles.jl` (L53).
-3. Command as run (`deposit:submission/rc1/aqua-cylinders-eae5e522-28989440.tar.gz:receipts/gpu/cylinders-28989440/command.txt` L1):
-   `env W=<run dir> NCPUS=6 SEED_DEPOT=<depot> JULIA_CPU_FLAGS= HO_CASE=sizes HO_N=32 HO_RE=20 HO_ITERS=100 HO_STAGE1=15 HO_GRAD=adjoint HO_FTARGET=1e-8 HO_RENDER=0 HO_SMOKE=0 RENDER_ONLY=0 HO_OUT=<run dir>/out_full bash src/docs/showcase/hidden_obstacles/run_hidden_obstacles.pbs`,
-   with the same two variables as Fig. 3 (`deposit:submission/rc1/run-gpu.pbs` L42-43). Julia 1.12.5,
-   NVIDIA H100 MIG slice 1g.10gb, Aqua job 28989440 (`deposit:submission/rc1/GPU-eae5e522-figures.md` L3).
-   Wall time 837 s for the whole job (`wrapper-exit.txt` L3 in the archive); fit 214.64 s
-   (`summary.toml` L15 in the archive).
-4. Expected output: `out_full/` with `static.toml`, `summary.toml`, `snapshots/`; misfit
-   2.852290718150354e-9 at iteration 34, stop on the target 1e-8
-   (`aqua-cylinders-eae5e522-28989440.tar.gz:summary.toml` L2, L3, L14).
-   Start and true values: in the script, case `sizes`,
-   `KrakeNN:docs/showcase/hidden_obstacles/hidden_obstacles.jl` L113 (true) and L114 (start,
-   `[1.65, 2.25, 0.45, 4.85, 1.85, 0.45, 7.05, 2.1, 0.45]`, order cx1 cy1 R1 cx2 cy2 R2 cx3 cy3 R3);
-   radii frozen for the first 15 iterations (`HO_STAGE1`, L496). The run wrote the same values to
-   `aqua-cylinders-eae5e522-28989440.tar.gz:static.toml` L13 (names), L17 (start), L18 (true).
-   Iteration history: one line `ITER` per iteration, 0 to 34 (misfit, gradient norm, step, position
-   and radius errors, time) in
-   `aqua-cylinders-eae5e522-28989440.tar.gz:receipts/gpu/cylinders-28989440/logs/hobs_28989440/run.txt`
-   L6-46; the state at each iteration in `snapshots/iter_000.toml` to `snapshots/iter_034.toml` (with
-   `.bin` fields) in the same archive.
-5. Plot: same as Fig. 3, `bash figures-src/v08/fig4/render.sh` (`deposit:figures-src/v08/fig4/record.md` L39);
-   data export `deposit:figures-src/v08/fig4/export_data.py`.
+1. The figure shows the centres and radii of three cylinders (nine unknowns) recovered from
+   noisy velocity observations in a two-dimensional finite-volume channel at Reynolds number
+   Re = 20. The fit uses the adjoint shape gradient, the derivative of the misfit with respect
+   to cylinder geometry, and BFGS, a quasi-Newton optimisation method. The runs used KrakeNN
+   `c3e80627f` (`here:fig4/hidden_cylinders_windows.jl` L14-24, L70-78, L294-301, L570-587 and
+   `deposit:runs/v08-fig4/SUBMIT.md` L8-9).
+
+   The figure shows arm B at start 0, the `sizes` start from the 0.8 example. It holds the radii
+   fixed for the first 15 iterations, then restarts BFGS with all nine unknowns free. Arm C
+   uses the same start, data and two-stage driver, with all nine unknowns free in both stages.
+   The first measurement, arm A in Stage 0, uses a single BFGS run with all nine unknowns free
+   (`KrakeNN:docs/showcase/hidden_obstacles/hidden_obstacles.jl` L113-117,
+   `here:fig4/hidden_cylinders_windows.jl` L18-20, L92-96 and
+   `deposit:runs/v08-fig4/SUBMIT.md` L23-25, L33-37).
+
+2. Scripts copied from the paper repository (`deposit:runs/v08-fig4/SUBMIT.md` L3-6,
+   SHA-256 checksums in `deposit:submission/v080/LOCATOR-CHECK.txt` L1-5). The first three are
+   unchanged. `run_fig4.pbs` differs from the script as run (`deposit:runs/v08-fig4/scripts/run_fig4.pbs`,
+   `8e5e302140b2c799f1a49e4878baa78770fd35f669bbed55fe058d4d841c6200`) in lines 19-21 only, where a
+   guard that refused one faulty GPU node of the cluster is replaced by a comment; the Julia script
+   stops at start if CUDA is not functional (`here:fig4/hidden_cylinders_windows.jl` L9).
+   - `here:fig4/hidden_cylinders_windows.jl` — `0262c76feae59b5b64f79dada34340ef02eb3fa78f6a0bc290a3f34609f4fca7`
+   - `here:fig4/bfgs.jl` — `bdcf0c64a33aa2c7aa1a301aa55a4aa22c90041f040cfc6e135a3a292eadfdca`
+   - `here:fig4/Project.toml` — `96070e7580505221cdb63a0e506de93f616eefb32cb91aea1386bf4bed4eb63b`
+   - `here:fig4/run_fig4.pbs` — `48c2427dfbcdae9b926a106736fae316e2b584c969dd08e920010f9f1eaffaef`
+
+   Both velocity components are generated at the true geometry on the fine grid (`n = 64`) and
+   fitted on the coarser grid (`n = 32`, with `n` the cells per unit length). They are averaged in
+   square bins of side `1/8` over the full channel height in the streamwise windows
+   `[0, 1]`, `[3, 3.5]`, `[5.5, 6]` and `[8, 10]`, with Gaussian noise of standard deviation
+   2% of the largest absolute noiseless component added to the fine-grid observations
+   (noise seed `20261216`, start-generation seed `20261217`).
+   The reference misfit `J_ref = 0.0010627822247661705` is the coarse-grid misfit at the true
+   geometry against these same noisy observations, half the squared residual norm divided by
+   the squared norm of the noisy data
+   (`here:fig4/hidden_cylinders_windows.jl` L14-24, L46-49, L120-139, L188, L325-353 and
+   `deposit:runs/v08-fig4/stage0/data.toml` L1, L7, L10, L13, L17).
+
+3. Command as run on the cluster from the directory containing `fig4/`, with account paths masked
+   (`deposit:runs/v08-fig4/SUBMIT.md` L3-6, L11-22, L27-32). Substitute the values listed below.
+
+   ```sh
+   qsub -N <name> -l select=1:ncpus=8:ngpus=1:mem=64GB:gpu_id=H100 -l walltime=<limit> \
+     -v "W=<cluster-home>/krakenn_p1/fig4w,KRAKEN_SRC=<cluster-home>/krakenn_p1/krakenn-c3e80627f,KRAKEN_COMMIT=c3e80627f329bb57312f8af38de4cc9349e2a458,FIG4_NOISE_SEED=20261216,FIG4_START_SEED=20261217,FIG4_OUT=<cluster-home>/krakenn_p1/fig4w/production,<step variables>" \
+     fig4/run_fig4.pbs
+   ```
+
+   - Stage 0 used `fig4_stage0`, limit `02:30:00`, and `FIG4_STEP=stage0`. Job wall time `00:25:46`.
+   - Arms B and C used `fig4_B0`, limit `00:50:00`, and
+     `FIG4_STEP=fits,FIG4_ARMS=BC,FIG4_FIRST=0,FIG4_LAST=0`. Job wall time `00:07:38`.
+
+   Both used Julia 1.12.5 and an NVIDIA H100 80 GB HBM3
+   (`deposit:runs/v08-fig4/stage0/run_record.toml` L5, L8 and
+   `deposit:runs/v08-fig4/arm_B/start_00/run_record.toml` L6, L9).
+
+4. Expected output in `deposit:runs/v08-fig4/` (`SUBMIT.md` L23-25, L33-37)
+   - Arm B reaches the reference misfit, `J/J_ref = 0.98416049` after 56 iterations,
+     6.268 s per iteration and 351.007 s total fit time. Centre errors in cylinder order are
+     `[0.009524, 0.002086, 0.012669]` and radius errors are `[0.001900, 0.004305, 0.003218]`
+     (`deposit:runs/v08-fig4/arm_B/start_00/summary.toml` L2, L7, L13, L16, L18-22).
+   - Arms C and A stop with the first radius `R1` at its lower bound, `0.2`, and
+     `J/J_ref = 13.90093` in each case
+     (`deposit:runs/v08-fig4/arm_C/start_00/summary.toml` L2, L14, L18, L29-30,
+     `deposit:runs/v08-fig4/arm_A/start_00/summary.toml` L2, L14, L18, L29-30 and
+     `here:fig4/hidden_cylinders_windows.jl` L53-58).
+5. The plotting script is in the data deposit cited in the paper's Data availability section.
 
 ## Fig. 5: Carreau-Yasuda law and driving forces fitted in a periodic constriction
 
@@ -270,8 +357,8 @@ h = H/64, and the data grids `CYFIT_DATA_H=1/64` and `1/32` are H/256 and H/128.
    `KrakeNN:benchmarks/fv_constriction_cy/run_twin_fit.jl` (L48). Panel (a) field:
    `here:fig5/fig6_export_field.jl` (the file name is the one used in the run), copied from
    `deposit:runs/v08-map/constriction/scripts/fig6_export_field.jl` with one change: its header comment,
-   lines 1-3, 5-8, 11 and 13-17 of the original (written before the run: Aqua, "NOT run yet", the
-   development branch, paths of the paper repository and of the cluster), is replaced by the one
+   lines 1-3, 5-8, 11 and 13-17 of the original (written before the run, with cluster instructions,
+   "NOT run yet", the development branch and working paths), is replaced by the one
    line "Run on an RTX A6000; see README for the command." The code below it is unchanged. It
    includes `src/benchmarks/fv_constriction_cy/common.jl` from the working directory (L12).
 3. Commands as run (`deposit:runs/v08-map/constriction/scripts/run_constriction.sh` L17-19, L23-25, L28;
@@ -327,7 +414,8 @@ Three cases, three runs.
 3. Command as run (`deposit:submission/rc1/aqua-gradient-eae5e522-28989442.tar.gz:receipts/gpu/gradient-28989442/command.txt` L1):
    `bash staging/benchmarks/results/p1-v07/pbs/h100.pbs`, with `EVIDENCE_ROWS=E13 EVIDENCE_THREADS=16
    EVIDENCE_MIG_ALLOCATION=full-H100` and the Julia 1.12.5 binary (`deposit:submission/rc1/run-gpu.pbs` L45-47).
-   Full NVIDIA H100 80 GB, 16 cores, Aqua job 28989442 (`deposit:submission/rc1/GPU-eae5e522-gradient.md` L3).
+   Full NVIDIA H100 80 GB, 16 cores, cluster job 28989442
+   (`deposit:submission/rc1/GPU-eae5e522-gradient.md` L3 and L16).
    Wall time 797 s for the job (`wrapper-exit.txt` L3 in the archive).
 4. Expected output: `data.csv` and `manifest.toml`. Gradient over forward 1.1636 (32³, K-step) and
    1.3949 (64³, K-step); 4.40 and 21.13 with GMRES
@@ -371,3 +459,9 @@ Three cases, three runs.
 L12. It reads `deposit:briefs/fig6_lbm_rows.csv` (extracted from the LBM `data.csv` by
 `deposit:briefs/extract_tables.py`) and `deposit:briefs/fig6_fv_rows.csv` (made by
 `deposit:briefs/extract_fig6_fv.py` from `c4_gpu.txt` and `cost.csv`).
+
+## Fig. 7: steady adjoint against backpropagation through time
+
+Fig. 7 is not documented in this folder. Its runs use KrakeNN 0.8.0 unchanged (source at commit
+`c3e80627f`); its scripts, commands, run records and expected output are in the data deposit
+cited in the paper's Data availability section.
