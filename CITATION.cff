@@ -18,7 +18,7 @@ authors:
 repository-code: "https://github.com/lauguimel/KrakeNN.jl"
 url: "https://lauguimel.github.io/KrakeNN.jl/stable/"
 license: MIT
-version: "0.8.0-rc1"
+version: "0.8.0"
 keywords:
   - lattice Boltzmann
   - computational fluid dynamics

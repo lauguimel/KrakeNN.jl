@@ -1,11 +1,11 @@
 # Changelog
 
-All notable changes to Kraken.jl will be documented in this file.
+All notable changes to KrakeNN.jl (formerly Kraken.jl) will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
-The local 0.8.0-rc1 snapshot is used for the Julia 1.11 and 1.12 release checks.
+## [0.8.0]
 
 ### Added
 - Carreau-Yasuda constriction benchmark, `benchmarks/fv_constriction_cy/`:
@@ -32,6 +32,13 @@ The local 0.8.0-rc1 snapshot is used for the Julia 1.11 and 1.12 release checks.
   includes machine-readable benchmark manifests.
 - The pull-request test suite can run in separate groups while preserving the
   full suite and the single-file test entry point.
+- Metal is no longer a package dependency, so installing KrakeNN no longer
+  installs the Apple GPU stack. A `.krk` file that asks for `Backend metal`
+  needs Metal added to the user's environment.
+- Job scripts and campaign notes no longer carry a cluster project code; it is
+  given on the `qsub` line.
+- Scratch scripts under `tmp/` are no longer tracked; the two body-fitted mesh
+  fixtures that experimental tests read moved to `test/fixtures/bodyfit/`.
 
 ### Fixed
 - Carreau-Yasuda viscosity derivatives at rest use the strain-rate invariant
