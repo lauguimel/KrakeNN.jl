@@ -1,6 +1,6 @@
 #!/bin/bash -l
 #PBS -N krk_fvchan
-#PBS -P UXJFSK0637
+# Project code: give it on the qsub line (qsub -P <project> ...), never in this file.
 #PBS -l select=1:ncpus=4:mem=16GB
 #PBS -l walltime=01:00:00
 #PBS -j oe

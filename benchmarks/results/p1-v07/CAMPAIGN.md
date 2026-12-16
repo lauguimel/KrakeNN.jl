@@ -53,12 +53,12 @@ below are separate jobs, selected from the run table after their blockers are
 resolved. Set `EVIDENCE_ROWS` to the row id and choose the wrapper indicated:
 
 ```bash
-qsub -P UXJFSK0637 -v CAMPAIGN_ROOT,JULIA_BIN "$CAMPAIGN_ROOT/staging/benchmarks/results/p1-v07/pbs/cpu.pbs"
+qsub -P <project> -v CAMPAIGN_ROOT,JULIA_BIN "$CAMPAIGN_ROOT/staging/benchmarks/results/p1-v07/pbs/cpu.pbs"
 export EVIDENCE_ROWS=E13
-qsub -P UXJFSK0637 -v CAMPAIGN_ROOT,JULIA_BIN,EVIDENCE_ROWS "$CAMPAIGN_ROOT/staging/benchmarks/results/p1-v07/pbs/h100.pbs"
+qsub -P <project> -v CAMPAIGN_ROOT,JULIA_BIN,EVIDENCE_ROWS "$CAMPAIGN_ROOT/staging/benchmarks/results/p1-v07/pbs/h100.pbs"
 ```
 
-All wrappers also contain `#PBS -P UXJFSK0637`. A100 is pinned to `gpu0n009`
+The wrappers carry no project code: give it with `-P <project>` on the qsub line. A100 is pinned to `gpu0n009`
 (existing `benchmarks/fv_c4/c4_gpu.pbs:3`); H100 to `gpu1n007` (recorded in
 `benchmarks/lbm3d_law/results/aqua_2026-11-10_cost_h100.txt:1`). No job requests
 `gpu0n001`; the common launcher refuses that hostname before setup or runs.
@@ -116,11 +116,11 @@ must be updated after resolving blockers):
 ```bash
 for EVIDENCE_ROWS in E2 E8 E9 E13 X2 X4 X5 X7 X9 X11; do
     export EVIDENCE_ROWS
-    qsub -P UXJFSK0637 -v CAMPAIGN_ROOT,JULIA_BIN,EVIDENCE_ROWS "$CAMPAIGN_ROOT/staging/benchmarks/results/p1-v07/pbs/h100.pbs"
+    qsub -P <project> -v CAMPAIGN_ROOT,JULIA_BIN,EVIDENCE_ROWS "$CAMPAIGN_ROOT/staging/benchmarks/results/p1-v07/pbs/h100.pbs"
 done
 for EVIDENCE_ROWS in E3 X6 X8; do
     export EVIDENCE_ROWS
-    qsub -P UXJFSK0637 -v CAMPAIGN_ROOT,JULIA_BIN,EVIDENCE_ROWS "$CAMPAIGN_ROOT/staging/benchmarks/results/p1-v07/pbs/a100.pbs"
+    qsub -P <project> -v CAMPAIGN_ROOT,JULIA_BIN,EVIDENCE_ROWS "$CAMPAIGN_ROOT/staging/benchmarks/results/p1-v07/pbs/a100.pbs"
 done
 ```
 
@@ -133,7 +133,7 @@ submit a merge-only CPU job using their absolute output directories:
 export EVIDENCE_ROWS=E14
 export EVIDENCE_E14_A100=/absolute/campaign/jobs/A100_JOB/output/E14
 export EVIDENCE_E14_H100=/absolute/campaign/jobs/H100_JOB/output/E14
-qsub -P UXJFSK0637 -v CAMPAIGN_ROOT,JULIA_BIN,EVIDENCE_ROWS,EVIDENCE_E14_A100,EVIDENCE_E14_H100 "$CAMPAIGN_ROOT/staging/benchmarks/results/p1-v07/pbs/cpu.pbs"
+qsub -P <project> -v CAMPAIGN_ROOT,JULIA_BIN,EVIDENCE_ROWS,EVIDENCE_E14_A100,EVIDENCE_E14_H100 "$CAMPAIGN_ROOT/staging/benchmarks/results/p1-v07/pbs/cpu.pbs"
 ```
 
 This is the same entry point in merge mode; it performs no simulation. It

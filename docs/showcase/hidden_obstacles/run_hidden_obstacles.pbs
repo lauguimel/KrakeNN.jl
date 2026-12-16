@@ -1,6 +1,6 @@
 #!/bin/bash -l
 #PBS -N krk_hobs
-#PBS -P UXJFSK0637
+# Project code: give it on the qsub line (qsub -P <project> ...), never in this file.
 #PBS -l select=1:ncpus=8:ngpus=1:mem=64GB:gpu_id=H100
 #PBS -l walltime=01:00:00
 #PBS -j oe

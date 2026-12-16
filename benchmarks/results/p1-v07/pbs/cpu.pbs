@@ -1,6 +1,6 @@
 #!/bin/bash -l
 #PBS -N p1_v07_cpu
-#PBS -P UXJFSK0637
+# Project code: give it on the qsub line (qsub -P <project> ...), never in this file.
 #PBS -l select=1:ncpus=8:mem=32GB
 #PBS -l walltime=03:00:00
 #PBS -j oe
