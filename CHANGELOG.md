@@ -28,6 +28,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 - Forward LBM throughput benchmark and archived-input tooling for release checks.
 
 ### Changed
+- CUDA is optional; GPU execution requires adding and loading CUDA explicitly.
+- Gmsh mesh readers load through an optional extension; mesh import requires
+  adding and loading Gmsh explicitly.
+- Default tests skip Enzyme tiers under forced bounds checking unless
+  `KRAKEN_SKIP_AD` is set explicitly; production bounds checking enables them.
+- Package initialization warns about incorrect native adjoint gradients on
+  Julia 1.12+ with AVX-512 and recommends `-C x86-64-v3` (#143).
+- Personal absolute paths are replaced with relative paths or neutral placeholders.
+- Metal documentation and test comments require explicit installation for
+  `Backend metal`.
+- Installation instructions pin v0.8.0 and list optional GPU and mesh packages.
 - The documentation groups capabilities, examples, and validation checks and
   includes machine-readable benchmark manifests.
 - The pull-request test suite can run in separate groups while preserving the
