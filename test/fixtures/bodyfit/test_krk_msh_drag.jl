@@ -3,7 +3,7 @@ using KrakeNN
 using Gmsh
 using KernelAbstractions
 
-include(joinpath(@__DIR__, "..", "gen_ogrid_rect_8block.jl"))
+include(joinpath(@__DIR__, "gen_ogrid_rect_8block.jl"))
 
 @testset "paper .krk -> .msh -> SLBM drag smoke" begin
     mktempdir() do dir
