@@ -12,6 +12,25 @@ module KrakeNN
 const _png_saver = Ref{Any}(nothing)
 const _gif_saver = Ref{Any}(nothing)
 
+function __init__()
+    # CPU feature detection and JLOptions are internal APIs: a warning must
+    # never prevent the package from loading if either changes.
+    try
+        if VERSION >= v"1.12" && Sys.ARCH === :x86_64
+            target = Base.JLOptions().cpu_target
+            if target == C_NULL || unsafe_string(target) == "native"
+                cpuid = Base.BinaryPlatforms.CPUID
+                if cpuid.test_cpu_feature(cpuid.JL_X86_avx512f)
+                    @warn "KrakeNN: Julia >= 1.12 on AVX-512 CPUs with the native CPU target can silently return wrong adjoint gradients (#143). Restart Julia with `-C x86-64-v3` as a workaround."
+                end
+            end
+        end
+    catch
+        # Best-effort diagnostic only; keep package initialization safe.
+    end
+    return nothing
+end
+
 # --- Platform contract (method-agnostic) ---
 # Phase 0: types + capabilities. Phase 0b: LBMSolution + solve + sample (thin,
 # behaviour-preserving wrappers around run_simulation; function bodies resolve
