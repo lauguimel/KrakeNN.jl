@@ -14,7 +14,7 @@ curl -fsSL https://install.julialang.org | sh
 winget install julia -s msstore
 ```
 
-KrakeNN requires **Julia 1.10** or later.
+KrakeNN requires **Julia 1.11** or later.
 
 ## Installing KrakeNN
 
@@ -23,13 +23,13 @@ from GitHub:
 
 ```julia
 using Pkg
-Pkg.add(url = "https://github.com/lauguimel/KrakeNN.jl")
+Pkg.add(url="https://github.com/lauguimel/KrakeNN.jl", rev="v0.8.0")
 ```
 
 Or from the Pkg REPL (press `]`):
 
 ```
-pkg> add https://github.com/lauguimel/KrakeNN.jl
+pkg> add https://github.com/lauguimel/KrakeNN.jl#v0.8.0
 ```
 
 For a development checkout (clone + activate):
@@ -44,11 +44,12 @@ Pkg.instantiate()
 
 ### CUDA (NVIDIA GPUs)
 
-Install the CUDA toolkit and the Julia CUDA package:
+CUDA is optional. Add it to the active environment (`] add CUDA`) and load it:
 
 ```julia
 using Pkg
 Pkg.add("CUDA")
+using CUDA, KrakeNN
 ```
 
 CUDA.jl will automatically download the appropriate CUDA toolkit. Requires compute capability ≥ 7.5.
@@ -59,6 +60,26 @@ Verify CUDA is available:
 using CUDA
 CUDA.versioninfo()
 ```
+
+## Body-fitted meshes
+
+Gmsh is optional. To import `.msh` or `.geo` meshes, add it to the active
+environment (`] add Gmsh`) and load it before importing the mesh:
+
+```julia
+using Pkg
+Pkg.add("Gmsh")
+using Gmsh, KrakeNN
+```
+
+## Known issues
+
+!!! warning "Julia 1.12 or later on AVX-512 CPUs (#143)"
+    On x86-64 CPUs with AVX-512, Julia 1.12 or later with the native CPU target
+    can silently return wrong adjoint gradients. Start Julia with
+    `julia -C x86-64-v3 --project` as a workaround. KrakeNN warns at load time
+    when this CPU feature is present and the CPU target is unset or `native`.
+    See [issue #143](https://github.com/lauguimel/KrakeNN.jl/issues/143).
 
 ## Verifying Installation
 

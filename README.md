@@ -53,10 +53,22 @@ KrakeNN is not yet registered. Install from GitHub:
 
 ```julia
 using Pkg
-Pkg.add(url = "https://github.com/lauguimel/KrakeNN.jl")
+Pkg.add(url="https://github.com/lauguimel/KrakeNN.jl", rev="v0.8.0")
 ```
 
-For GPU execution, also add `CUDA.jl`.
+For NVIDIA GPU execution, add CUDA to the active environment and load it:
+
+```julia
+Pkg.add("CUDA")
+using CUDA, KrakeNN
+```
+
+For body-fitted mesh import, add and load Gmsh:
+
+```julia
+Pkg.add("Gmsh")
+using Gmsh
+```
 
 ## Quickstart
 
