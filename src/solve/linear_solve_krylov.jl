@@ -591,7 +591,8 @@ end
 # ---- backend hooks: CPU methods here, CuArray methods in the CUDSS extension ----
 
 _krylov_noback(side) = throw(ArgumentError("KrylovBackendTag has no method for arrays of type " *
-    "$(typeof(side.A)); on GPU load `using CUDA, CUDSS` (cuSPARSE ILU(0) / SpSV)"))
+    "$(typeof(side.A)); on GPU add CUDA to the active environment (`] add CUDA`) " *
+    "and CUDSS (`] add CUDSS`), then load `using CUDA, CUDSS` (cuSPARSE ILU(0) / SpSV)"))
 _krylov_ilu0!(side::_KrylovSide) = _krylov_noback(side)
 _krylov_rebuild!(side::_KrylovSide, tag) = _krylov_noback(side)
 _krylov_precond!(z, side::_KrylovSide, v) = _krylov_noback(side)
@@ -955,7 +956,8 @@ end
 # Schur LU hooks: UMFPACK here (host arrays), cuDSS in the CUDSS extension.
 _simple_schur_lu(Srp, Scv, Sval, np) =
     throw(ArgumentError("schur = :lu has no method for arrays of type $(typeof(Sval)); " *
-                        "on GPU load `using CUDA, CUDSS`, or use schur = :ilu0"))
+                        "on GPU add CUDA to the active environment (`] add CUDA`) " *
+                        "and CUDSS (`] add CUDSS`), then load `using CUDA, CUDSS`, or use schur = :ilu0"))
 
 # S̃ is held in CSC form (the transposed CSR pattern), refreshed by a gather.
 struct _SchurCPU{F}

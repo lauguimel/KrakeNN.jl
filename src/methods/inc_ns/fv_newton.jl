@@ -553,7 +553,8 @@ pattern and zero values, and return it with its value vector. Implemented for
 """
 _fv_device_csr(tag::LinearSolveBackend, rowptr, colval, n) =
     throw(ArgumentError("no FV Jacobian matrix for the $(_lin_backend_name(tag)) backend " *
-                        "(CUDABackendTag needs `using CUDA, CUDSS`)"))
+                        "(CUDABackendTag needs CUDA added to the active environment " *
+                        "(`] add CUDA`) and CUDSS (`] add CUDSS`), then `using CUDA, CUDSS`)"))
 
 # Cell grid of a host problem for the P3 multigrid aggregates of the Krylov
 # branch: (Nx, Ny, Nz) (Nz = 1 in 2D; cell c = i + (j-1) Nx + (k-1) Nx Ny) and

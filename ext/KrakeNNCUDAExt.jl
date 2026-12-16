@@ -4,11 +4,8 @@ module KrakeNNCUDAExt
 # thread (`maxregs`) that KernelAbstractions cannot pass by itself, and the
 # default workgroup of the 3D GNF step.
 #
-# Loaded by `using CUDA`. CUDA is a strong dependency of KrakeNN that the
-# package never loads at module load; Julia >= 1.11 accepts a strong dependency
-# as extension trigger (Base.loading merges [deps] and [weakdeps] when it looks
-# triggers up; Pkg checks "listed in [weakdeps] or [deps]"). Do NOT add CUDA to
-# [weakdeps] (see ext/KrakeNNCUDSSExt.jl).
+# CUDA is optional: add it to the active environment (`] add CUDA`) and load
+# this extension with `using CUDA`.
 #
 # `lbm_cuda_launch_config` follows CUDACore.CUDAKernels.launch_tuple of CUDA.jl
 # 6.4 step by step (launch_config, mkcontext, kernel_call, kernel_compile,

@@ -1,10 +1,9 @@
 module KrakeNNCUDSSExt
 
 # cuDSS (GPU direct sparse) backend for the factorize-once linear-solve seam
-# (issue #8). Loaded by `using CUDSS` (weakdep trigger). CUDA is a strong dep
-# of KrakeNN, usable here directly (Julia >= 1.11 lets extensions use the
-# parent's strong deps — do NOT also list CUDA in [weakdeps], that breaks the
-# ext precompile env). Zero impact when CUDA/CUDSS are absent.
+# (issue #8). CUDA and CUDSS are optional extension triggers: add them to the
+# active environment (`] add CUDA CUDSS`) and load with `using CUDA, CUDSS`.
+# Zero impact when CUDA/CUDSS are absent.
 #
 # ARCHITECTURE NOTE — CUDSS without LinearSolve. This ext routes through
 # KrakeNN's OWN seam (`lin_factorize`/`lin_solve!` on `CUDABackendTag`), not

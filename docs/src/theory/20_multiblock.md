@@ -148,16 +148,18 @@ single-block results bit-exactly over any number of steps. Phase A.5c.
 
 ## Importing multi-block meshes from gmsh (Phase B.1)
 
-A multi-surface `.geo` or pre-meshed `.msh` file is loaded with
+Gmsh is optional: add it to the active environment (`] add Gmsh`) and load
+it with `using Gmsh`. A multi-surface `.geo` or pre-meshed `.msh` file is loaded with
 
 ```julia
+using Gmsh, KrakeNN
 mbm, groups = load_gmsh_multiblock_2d("ogrid.geo";
                                          FT=Float64,
                                          layout=:topological)
 ```
 
 implemented in
-[src/multiblock/mesh_gmsh_multiblock.jl](https://github.com/lauguimel/KrakeNN.jl/blob/main/src/multiblock/mesh_gmsh_multiblock.jl).
+[ext/KrakeNNGmshExt.jl](https://github.com/lauguimel/KrakeNN.jl/blob/main/ext/KrakeNNGmshExt.jl).
 The loader walks every 2D physical surface, builds one `Block` per
 surface using the existing per-surface layout helpers
 (`:axis_aligned` for rectangles, `:topological` for O-grids with arc

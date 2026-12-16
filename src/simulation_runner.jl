@@ -25,6 +25,8 @@ Passing `backend=...` explicitly always overrides the file. Requesting
 `cuda`/`metal` when the corresponding package is not loaded/functional
 raises a clear `ArgumentError` naming the backend — it is never silently
 downgraded to CPU.
+CUDA and Metal are optional: add the chosen package to the active environment
+(`] add CUDA` or `] add Metal`) and load it with `using CUDA` or `using Metal`.
 
 Returns a NamedTuple with final fields on CPU: `(ρ, ux, uy, setup)`.
 If the setup contains `Sensitivity { ... }`, returns the
@@ -98,9 +100,10 @@ Resolve a `.krk` `Backend <name>` directive (`sym ∈ (:cpu, :cuda, :metal)`,
 already validated by `_parse_backend` at parse time) to a concrete
 KernelAbstractions backend object.
 
-CUDA is a declared package dependency of KrakeNN; Metal is not, and must be
-added to the user's environment (`] add Metal`) before `Backend metal` can be
-used. Neither is `using`'d eagerly at module load. Instead this function
+CUDA and Metal are optional packages. Add CUDA to the active environment
+(`] add CUDA`) and load it with `using CUDA` for `Backend cuda`; add Metal
+yourself (`] add Metal`) and load it with `using Metal` for `Backend metal`.
+Neither is loaded eagerly at module load. Instead this function
 lazily loads the requested package and checks `<Package>.functional()`
 on demand: if the package fails to load, or reports no usable device, it
 raises a clear `ArgumentError` naming the backend. It NEVER falls back to
@@ -128,8 +131,9 @@ function _require_functional_gpu_backend(name::Symbol, pkgid::Base.PkgId, backen
         throw(ArgumentError(
             "Backend '$name' requested via .krk 'Backend' directive, but the " *
             "$(pkgid.name) package could not be loaded ($(sprint(showerror, err))). " *
-            "Add $(pkgid.name) to the active environment and make sure its runtime/driver " *
-            "is available to use it. Use `Backend cpu` (or pass " *
+            "Add $(pkgid.name) to the active environment (`] add $(pkgid.name)`) " *
+            "and load it with `using $(pkgid.name)`; make sure its runtime/driver " *
+            "is available. Use `Backend cpu` (or pass " *
             "backend=KernelAbstractions.CPU() explicitly) instead."))
     end
     is_functional = try

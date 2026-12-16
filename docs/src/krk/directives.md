@@ -308,11 +308,15 @@ Sweep N  = [64, 128, 256]
 
 ## Backend
 
-**Syntax:** `Backend <cpu|cuda>`
+**Syntax:** `Backend <cpu|cuda|metal>`
 
 Selects the compute backend for `run_simulation`, so the `.krk` file alone
 decides how a case runs — no separate Julia driver script required. At most
 one `Backend` directive is allowed per file.
+
+CUDA and Metal are optional. For `Backend cuda`, add CUDA to the active
+environment (`] add CUDA`) and load it with `using CUDA`. For `Backend metal`,
+add Metal yourself (`] add Metal`) and load it with `using Metal`.
 
 **Resolution order** (see `_resolve_run_backend` in `src/simulation_runner.jl`):
 

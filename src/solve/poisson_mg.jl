@@ -81,7 +81,8 @@ _mg_ka_backend(::CPUBackendTag) = KernelAbstractions.CPU()
 # CUDA path: resolved at call time inside a `using CUDA` job. Kept as a generic
 # fallback so this file compiles CUDA-free.
 function _mg_ka_backend(::CUDABackendTag)
-    error("CUDABackendTag requires `using CUDA` (provides CUDABackend()). " *
+    error("CUDABackendTag requires adding CUDA to the active environment (`] add CUDA`) " *
+          "and `using CUDA` (provides CUDABackend()). " *
           "Pass the live CUDA backend via `backend_ka=CUDABackend()` instead.")
 end
 
