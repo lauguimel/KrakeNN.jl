@@ -34,8 +34,15 @@ end
 # and the calibration twin experiments. Measured on 2026-09-15 (CI, Julia 1.11,
 # ubuntu-latest), those are 93 min of the suite's 165 min — 56% of wall-clock
 # for the seam that changes least often. The pull-request CI stage sets it; the
-# full suite on dev/platform and the nightly run do not.
-const SKIP_AD = get(ENV, "KRAKEN_SKIP_AD", "false") == "true"
+# full suite on dev/platform and the nightly run do not. Pkg.test forces bounds
+# checks on by default, which miscompiles Enzyme reverse mode (#39, #41).
+# An explicit environment setting retains precedence, including "false".
+const SKIP_AD = get(ENV, "KRAKEN_SKIP_AD",
+                    Base.JLOptions().check_bounds == 1 ? "true" : "false") == "true"
+const AD_SKIP_REASON = haskey(ENV, "KRAKEN_SKIP_AD") ? "KRAKEN_SKIP_AD=true" : "--check-bounds=yes"
+if !haskey(ENV, "KRAKEN_SKIP_AD") && Base.JLOptions().check_bounds == 1
+    @info "Skipping Enzyme tiers: forced bounds checking (--check-bounds=yes, the Pkg.test default) miscompiles Enzyme reverse mode (crashes on Linux, wrong gradients on macOS; #39, #41). To run them, set KRAKEN_SKIP_AD=false and use Pkg.test(julia_args=[\"--check-bounds=auto\"])."
+end
 
 # KRAKEN_SKIP_VE3D=true drops the ten full 3D viscoelastic flow validations.
 # Measured 2026-09-16 on the non-AD suite, they are 52% of its wall-clock — and
@@ -291,7 +298,7 @@ test_file("platform/weakdeps_metadata_test.jl")
     test_file("platform/state_contract_test.jl")
     test_file("platform/residual_vjp_test.jl")
     if SKIP_AD
-        @info "Skipping calibration twin experiments (KRAKEN_SKIP_AD=true)"
+        @info "Skipping calibration twin experiments ($AD_SKIP_REASON)"
     else
         test_file("platform/calibration_test.jl")
         test_file("platform/law_closure_test.jl")
@@ -483,7 +490,7 @@ test_file("platform/weakdeps_metadata_test.jl")
     # is loadable in this environment; skip cleanly otherwise (guard the LOAD, not the tests,
     # so real AD test failures still surface when Enzyme IS present).
     if SKIP_AD
-        @info "Skipping AD steady-sensitivity tests (KRAKEN_SKIP_AD=true)"
+        @info "Skipping AD steady-sensitivity tests ($AD_SKIP_REASON)"
     else
         let enzyme_ok = try
                 @eval Main using Enzyme

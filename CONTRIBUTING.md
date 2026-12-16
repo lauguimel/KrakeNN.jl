@@ -7,11 +7,36 @@
 julia --project -e 'using Pkg; Pkg.instantiate()'
 
 # Run tests
-julia --project test/runtests.jl
+julia --project -e 'using Pkg; Pkg.test()'
 
 # Build docs locally
 julia --project=docs docs/make.jl
 ```
+
+`Pkg.test()` installs the dependencies in `test/Project.toml`, including CUDA
+and Gmsh for the GPU and mesh tests; the package's `[extras]` / `[targets]`
+declaration is retained for compatibility. CUDA tests skip when no GPU is
+functional.
+
+By default, `Pkg.test()` forces bounds checking (`--check-bounds=yes`). When
+`KRAKEN_SKIP_AD` is absent, the suite skips the Enzyme tiers in that mode:
+Enzyme reverse mode can crash on Linux or return wrong gradients on macOS
+(#39, #41). To run those tiers, use production bounds checking. On Linux
+x86-64, run one Enzyme file at a time through `KRAKEN_ONLY`, as CI does;
+for example:
+
+```bash
+KRAKEN_SKIP_AD=false KRAKEN_ONLY=ad/test_ad_sensitivity.jl julia --project -e 'using Pkg; Pkg.test(julia_args=["--check-bounds=auto"])'
+```
+
+An explicit `KRAKEN_SKIP_AD` setting always takes precedence: `true` skips
+the tiers and `false` enables them, as before. Direct execution with
+`julia --project test/runtests.jl` also retains its default Enzyme selection
+when bounds checking is `auto`, but requires the test dependencies to be
+installed in the active environment. For the pull-request quick stage, add
+`KRAKEN_SKIP_VE3D=true`; `KRAKEN_TEST_SHARD=k/N` selects one of its groups.
+On Julia 1.12 or later with an AVX-512 CPU, also start Julia with
+`-C x86-64-v3` to avoid incorrect adjoint gradients (#143).
 
 ## Project Structure
 
