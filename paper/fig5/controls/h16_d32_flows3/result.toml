@@ -1,0 +1,150 @@
+backend = "cuda"
+
+[data]
+P_data = 8
+dropped_cells = [48, 48, 48]
+ftarget = 1.0e-14
+ftol = 1.0e-12
+h_data = 0.03125
+julia_version = "1.12.6"
+kept_cells = [1220, 1220, 1220]
+loss_floor_noise = [0.0003415644748014323, 0.00031637456692870035, 0.0002801940119834892]
+loss_true_params = [0.00035477702046962813, 0.000602327869330027, 0.001070234138649975]
+loss_true_params_noise_free = [8.621076813329815e-6, 0.0002918189251618809, 0.0007981185260891847]
+mode = "finer grid restricted to the fit grid"
+noise_definition = "additive Gaussian, independent per u and v entry, sd = noise_rel_sd * max |data| of that flow"
+noise_rel_sd = 0.01
+noise_sigma = [0.013057073472446225, 0.07791274705769945, 0.26183334046693985]
+normalisation = "per flow: sum of squares of its own noisy target"
+ratio = 2
+rng = "Random.MersenneTwister"
+seconds_data_grid = 41.528302907943726
+seed = 1
+seed_rule = "1000 seed + k"
+seeds_per_flow = [1001, 1002, 1003]
+unknowns_data = 110594
+
+[final]
+a = 0.9271973385750276
+eta0 = 1.0
+eta_inf = 0.08014054074107602
+lambda = 3.4484180637646813
+n = 0.6141934486612256
+
+[forces]
+final = [1.1918001556755289, 4.974463863026679, 20.965763385485566]
+fitted = true
+rel_err = [-0.04655987545957685, -0.005107227394664293, 0.04828816927427826]
+start = [1.0, 4.0, 16.0]
+start_factor = 0.8
+true = [1.25, 5.0, 20.0]
+
+[grid]
+Nx = 128
+Ny = 72
+P = 4
+domain = "x in [0, 8] periodic, y in [0, 4 + 2 P h]"
+fluid_cells = 6388
+h = 0.0625
+nq = 256
+observations = [2440, 2440, 2440]
+unknowns_per_flow = 27650
+walls = "FVProfileWall y = P h + b(x) and y = P h + 4 - b(x), quadratic ghost, M3"
+
+[loss]
+definition = "sum over flows of 0.5 sum (u - d)^2 / sum d^2 over u and v of the kept fluid cells with |x - 4| <= 1.5"
+final = 0.001040135494779112
+final_per_flow = [0.0003498362685554504, 0.0003295610887463178, 0.00036073813747734373]
+start = 0.6621573118357896
+start_per_flow = [0.16745634940209747, 0.2559261696721221, 0.23877479276157004]
+
+[optimizer]
+grad_x_final = [-5.846522837258186e-11, -1.5735497892752429e-12, -3.6307474724200234e-10, 3.5160878316691074e-11, -2.3204790799103044e-10, 8.611350438419879e-11, 2.3633128289789194e-10]
+iterations = 180
+maxiter = 800
+method = "BFGS (benchmarks/validation/gnf_calibration/bfgs.jl)"
+n_fail = 0
+n_fgrad = 181
+n_fval = 202
+stop = "objective"
+x_final = [-2.5239734263414992, 1.2379155936430917, 0.6141934486612256, 0.9271973385750276, 0.17546489995292536, 1.604317598577566, 3.0428907923368955]
+x_names = ["ln_eta_inf", "ln_lambda", "n", "a", "ln_G_1", "ln_G_2", "ln_G_3"]
+x_start = [-1.6094379124341003, 0.0, 0.95, 1.5, 0.0, 1.3862943611198906, 2.772588722239781]
+
+[physics]
+G = [1.25, 5.0, 20.0]
+conv = "upwind"
+eps = 0.001
+newton_atol = [4.8828125e-13, 1.953125e-12, 7.8125e-12]
+
+[rel_err]
+a = -0.5364013307124862
+eta_inf = 3.007027037053801
+lambda = -0.31031638724706356
+n = -0.12258078762682045
+
+[shear_rate]
+cells = [1220, 1220, 1220]
+curve_max_rel_err_per_flow = [0.09634145042634601, 0.09637112744678622, 0.08745629167408864]
+definition = "gamma = sqrt(2 S:S) of the fit-grid true flow (true law, true G_k) at the kept window cells"
+max = [6.694587320519207, 42.59375998053348, 236.36383521629196]
+median = [1.1347194267342, 6.689806878216492, 21.548661833870113]
+method = "solver cell gradient (KrakeNN._fv_cell_grad)"
+min = [0.0814140214287109, 0.1476084400809008, 1.1212961990997403]
+p05 = [0.46508521080165716, 1.810400065995555, 3.7360186910341784]
+p95 = [3.750082526654722, 23.055310860732053, 84.88278515114966]
+union_max = 236.36383521629196
+union_min = 0.0814140214287109
+union_p05 = 0.46508521080165716
+union_p95 = 84.88278515114966
+
+[start]
+a = 1.5
+eta0 = 1.0
+eta_inf = 0.2
+lambda = 1.0
+n = 0.95
+
+[timing]
+build = 1.418695642
+evaluations = 202
+failed_evaluations = 0
+fit = 65.16580891609192
+gradient = 27.367199858999996
+gradients = 181
+newton = 38.55246781099999
+newton_iterations = 1659
+solver = 10.030302705
+twin_data = 5.119280673
+wall = 126.8276801109314
+
+[true]
+a = 2.0
+eta0 = 1.0
+eta_inf = 0.02
+lambda = 4.999999999999999
+n = 0.7
+
+[viscosity_curve]
+gamma_max = 10.0
+gamma_min = 0.1
+max_rel_err = 0.09636743138427117
+median_rel_err = 0.05194054514775692
+points = 65
+spacing = "log"
+start_max_rel_err = 1.8239330807702405
+start_median_rel_err = 0.5805104276852084
+
+    [viscosity_curve.observed]
+    gamma_max = 236.36383521629196
+    gamma_min = 0.0814140214287109
+    max_rel_err = 0.09637001624923625
+    median_rel_err = 0.04038221672155795
+    start_max_rel_err = 4.888174114170888
+    start_median_rel_err = 1.305362761152597
+
+    [viscosity_curve.observed_p05_p95]
+    gamma_max = 84.88278515114966
+    gamma_min = 0.46508521080165716
+    max_rel_err = 0.07667565467370352
+    median_rel_err = 0.037774004940397066
