@@ -5,7 +5,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
-## [0.8.0]
+## [0.8.0] — 2026-12-16
 
 ### Added
 - Carreau-Yasuda constriction benchmark, `benchmarks/fv_constriction_cy/`:
@@ -36,6 +36,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 - Package initialization warns about incorrect native adjoint gradients on
   Julia 1.12+ with AVX-512 and recommends `-C x86-64-v3` (#143).
 - Personal absolute paths are replaced with relative paths or neutral placeholders.
+- Documentation pages and help text: v0.8.0 install, links to the v0.8.0 tag,
+  internal references removed, status labels reduced to stable and in development.
 - Metal documentation and test comments require explicit installation for
   `Backend metal`.
 - Installation instructions pin v0.8.0 and list optional GPU and mesh packages.
