@@ -19,14 +19,14 @@ Pass `max_steps` to override the `Run N steps` directive (useful for tests).
 
 ## Backend selection
 If `backend` is not passed, the backend is taken from the file's `Backend
-<cpu|cuda|metal>` directive (see `docs/src/krk/directives.md`); if the file
+<cpu|cuda>` directive (see `docs/src/krk/directives.md`); if the file
 has no `Backend` directive either, it defaults to `KernelAbstractions.CPU()`.
 Passing `backend=...` explicitly always overrides the file. Requesting
-`cuda`/`metal` when the corresponding package is not loaded/functional
+`cuda` when its package is not loaded/functional
 raises a clear `ArgumentError` naming the backend — it is never silently
 downgraded to CPU.
-CUDA and Metal are optional: add the chosen package to the active environment
-(`] add CUDA` or `] add Metal`) and load it with `using CUDA` or `using Metal`.
+CUDA is optional: add it to the active environment (`] add CUDA`)
+and load it with `using CUDA`.
 
 Returns a NamedTuple with final fields on CPU: `(ρ, ux, uy, setup)`.
 If the setup contains `Sensitivity { ... }`, returns the
@@ -96,15 +96,14 @@ _krk_selector_symbol(sym::Symbol) = Symbol(lowercase(String(sym)))
 """
     _backend_from_krk_symbol(sym::Symbol) -> KernelAbstractions.Backend
 
-Resolve a `.krk` `Backend <name>` directive (`sym ∈ (:cpu, :cuda, :metal)`,
+Resolve a `.krk` `Backend <name>` directive (`:cpu` or `:cuda`,
 already validated by `_parse_backend` at parse time) to a concrete
 KernelAbstractions backend object.
 
-CUDA and Metal are optional packages. Add CUDA to the active environment
-(`] add CUDA`) and load it with `using CUDA` for `Backend cuda`; add Metal
-yourself (`] add Metal`) and load it with `using Metal` for `Backend metal`.
-Neither is loaded eagerly at module load. Instead this function
-lazily loads the requested package and checks `<Package>.functional()`
+CUDA is an optional package. Add it to the active environment
+(`] add CUDA`) and load it with `using CUDA` for `Backend cuda`.
+It is not loaded eagerly at module load. Instead this function
+lazily loads the requested package and checks its `functional()` result
 on demand: if the package fails to load, or reports no usable device, it
 raises a clear `ArgumentError` naming the backend. It NEVER falls back to
 CPU silently — a silent fallback is exactly the failure mode this exists
@@ -227,7 +226,7 @@ Run an LBM simulation from a parsed `SimulationSetup`.
 
 ## Backend selection
 If `backend` is not passed, the backend is taken from `setup.backend` (set by
-a `.krk` `Backend <cpu|cuda|metal>` directive); if that is also unset, it
+a `.krk` `Backend <cpu|cuda>` directive); if that is also unset, it
 defaults to `KernelAbstractions.CPU()`. Passing `backend=...` explicitly
 always overrides `setup.backend`. See `_backend_from_krk_symbol` for the
 clear-error-on-non-functional-backend behavior.

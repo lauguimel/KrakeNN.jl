@@ -50,8 +50,8 @@ floor never decides there.
   `κ ≈ H^2 / (m * gamma * π^2)`, `H = Ny - 1` and `m = 8` the cadence: about 5,
   22 and 380 on 8x12, 16x24 and 60x96 at `gamma = 0.3`. For a relative error
   `ε` on `E`, use `field_tol ≈ ε / κ`, or `phi_scheme = :direct`.
-- `field_tol = Inf` means no field check (the rule before issue #23); it is
-  reserved for non-regression comparisons against that rule.
+- `field_tol = Inf` means no field check; it is reserved for non-regression
+  comparisons with potential-only stopping.
 - `FT = Float32`: on grids with `H ≳ 100` the iteration stops changing at bit
   level before `E` has converged, so the field change drops to 0 and the check
   accepts whatever `field_tol` is. Use `phi_scheme = :direct` or `FT = Float64`

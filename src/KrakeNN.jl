@@ -21,7 +21,7 @@ function __init__()
             if target == C_NULL || unsafe_string(target) == "native"
                 cpuid = Base.BinaryPlatforms.CPUID
                 if cpuid.test_cpu_feature(cpuid.JL_X86_avx512f)
-                    @warn "KrakeNN: Julia >= 1.12 on AVX-512 CPUs with the native CPU target can silently return wrong adjoint gradients (#143). Restart Julia with `-C x86-64-v3` as a workaround."
+                    @warn "KrakeNN: Julia >= 1.12 on AVX-512 CPUs with the native CPU target can silently return wrong adjoint gradients. Restart Julia with `-C x86-64-v3` as a workaround."
                 end
             end
         end

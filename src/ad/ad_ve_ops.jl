@@ -425,8 +425,8 @@ end
     ad_ve_build_matched_geom(g, lbm_solid) -> ADVEEmbeddedGeom
 
 Return a copy of `g` whose `is_solid` field is the production LBM node mask
-`lbm_solid`, keeping all FVFD fractions / wall geometry / cut_count untouched
-(fix #1). `g.is_solid` (FVFD cell-fraction mask) and the LBM mask differ at a
+`lbm_solid`, keeping all FVFD fractions / wall geometry / cut_count untouched.
+`g.is_solid` (FVFD cell-fraction mask) and the LBM mask differ at a
 handful of wall cells; the production VE step advects psi on the LBM mask.
 """
 function ad_ve_build_matched_geom(g::ADVEEmbeddedGeom, lbm_solid)

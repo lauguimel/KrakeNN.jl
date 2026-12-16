@@ -111,9 +111,6 @@ open_paraview("output/")
 # Specific PVD file:
 open_paraview("output/", name="cavity")
 
-# Remote HPC: rsync then view locally
-# rsync -avz aqua:~/runs/cavity/output/ output/
-# open_paraview("output/")
 ```
 """
 function open_paraview(output_dir::String; name::String="")

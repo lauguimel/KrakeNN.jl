@@ -137,7 +137,7 @@ bib = CitationBibliography(joinpath(@__DIR__, "refs.bib"); style=:numeric)
 
 # --- Build documentation ---
 
-# Note: on Julia 1.12+ with Metal.jl, makedocs may segfault due to libgit2.
+# Note: on Julia 1.12+, makedocs may segfault due to libgit2.
 # Workaround: run from a temp directory with remotes=nothing, or use CI.
 
 makedocs(;

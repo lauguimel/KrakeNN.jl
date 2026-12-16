@@ -509,9 +509,9 @@ end
 "Full Bouzidi interpolated bounce-back at the PRE-COLLISION phase. For arbitrary q_w ∈ (0, 1]. Substitutes each corrupted pulled pop fp_{q̄} using `_libb_branch(q_w, fp_post_here, fp_post_back, fp_bar_post_here, δ)` with all three values being lag-1 (post-collision from the previous step). This generalizes ApplyHalfwayBBPrePhase (which assumes q_w=0.5) to STL-style boundaries. At q_w=0.5 it reduces to ApplyHalfwayBBPrePhase exactly.
 
 Mapping of the three f̃ arguments in a pull-stream-collide fused kernel:
- - `f_post_here` = f̃_q(x_f, t) ≈ f_in[i,j,q]  (pop q at current cell, post-coll-prev)
+ - `f_post_here` = f̃_q(x_f, t) ≈ `f_in[i,j,q]`  (pop q at current cell, post-coll-prev)
  - `f_post_back` = f̃_q(x_f − c_q, t) ≈ fp_q   (pulled pop q = post-coll-prev at opposite-wall neighbour)
- - `f_bar_post_here` = f̃_{q̄}(x_f, t) ≈ f_in[i,j,q̄]  (pop q̄ at current cell, post-coll-prev)"
+ - `f_bar_post_here` = f̃_{q̄}(x_f, t) ≈ `f_in[i,j,q̄]`  (pop q̄ at current cell, post-coll-prev)"
 struct ApplyLiBBPrePhase <: LBMBrick end
 required_args(::ApplyLiBBPrePhase) = (:f_in, :q_wall, :uw_link_x, :uw_link_y)
 emit_code(::ApplyLiBBPrePhase) = quote

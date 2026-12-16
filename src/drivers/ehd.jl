@@ -144,12 +144,12 @@ floor never decides there.
   cadence and `gamma = 0.3` fixed here (`tau_U = 1.4`): about 3000 at the default
   `Ny = 96`. The first solve of the default run (cold start) is not yet in that
   regime: its relative error is 3.4e-3 at `field_tol = 1e-4` and 6.3e-4 at `1e-6`
-  (0.29 with the rule before issue #23). Later steps start from the previous
+  (0.29 with only the potential-change check). Later steps start from the previous
   populations; the default run ends with `err_E = 0.76 %` (relative L2 against
-  the analytic field), as before #23. For a relative error `ε` on `E` from one
+  the analytic field). For a relative error `ε` on `E` from one
   solve, use `field_tol ≈ ε / κ`, or `phi_scheme = :direct`.
-- `field_tol = Inf` means no field check (the rule before issue #23); it is
-  reserved for non-regression comparisons against that rule.
+- `field_tol = Inf` means no field check; it is reserved for non-regression
+  comparisons with potential-only stopping.
 - `FT = Float32`: on grids with `H ≳ 100` the iteration stops changing at bit
   level before `E` has converged, so the field change drops to 0 and the check
   accepts whatever `field_tol` is. Use `phi_scheme = :direct` or `FT = Float64`
@@ -164,7 +164,7 @@ analytic comparisons use actual wall-node coordinates (no half-link shift).
 Consequently the returned `err_q`/`err_E` are not directly comparable between
 closures: the legacy diagnostics use different interior comparison coordinates.
 Those diffusion-free comparisons are diagnostics, not finite-alpha acceptance;
-issue #73 uses an independent finite-alpha reference and all-node current gates.
+finite-alpha acceptance uses an independent reference and all-node current gates.
 
 `field_tol` is a Julia keyword only; `.krk` files do not set it. Throws an
 `ArgumentError` before allocating when `field_tol` is negative or `NaN`, or, with

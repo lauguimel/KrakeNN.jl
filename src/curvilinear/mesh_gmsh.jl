@@ -60,7 +60,7 @@ load_gmsh_mesh_2d(args...; kwargs...) = error(_GMSH_LOAD_ERROR)
 
 Requires adding Gmsh to the active environment (`] add Gmsh`) and `using Gmsh`.
 
-3D counterpart. Same Phase A axis-aligned layout: lex sort on (z, y, x)
+The 3D loader uses an axis-aligned layout: lex sort on (z, y, x)
 then reshape to `(Nξ, Nη, Nζ)`.
 """
 load_gmsh_mesh_3d(args...; kwargs...) = error(_GMSH_LOAD_ERROR)

@@ -9,7 +9,7 @@ module KrakeNNCUDSSExt
 # KrakeNN's OWN seam (`lin_factorize`/`lin_solve!` on `CUDABackendTag`), not
 # through LinearSolve.jl's CUDSS bindings: the two exts stay independent
 # (either can load without the other) and the GPU path mirrors the proven
-# manual-load file `src/solve/linear_solve_cuda.jl` (Aqua GPU jobs), which it
+# manual-load file `src/solve/linear_solve_cuda.jl` (GPU jobs), which it
 # supersedes for package users. The manual file attaches its methods to the
 # INCLUDING module (bench scripts' Main), so both can coexist without method
 # clashes.

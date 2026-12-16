@@ -516,7 +516,7 @@ const _KRK_KNOWN_BACKENDS = (:cpu, :cuda, :metal)
 """
     _parse_backend(line::String) -> Symbol
 
-Parse: `Backend <cpu|cuda|metal>`
+Parse: `Backend <cpu|cuda>`
 
 Selects the compute backend for `run_simulation`. Only the backend *name* is
 validated here (fail fast at parse time on a typo); whether the named

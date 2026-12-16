@@ -346,7 +346,7 @@ function _load_3d_open(; volume_tag, layout, periodic_ξ, periodic_η, periodic_
         volume_tag = Int(ents[1][2])
     end
     layout === :axis_aligned ||
-        error("load_gmsh_mesh_3d: only :axis_aligned supported (Phase A).")
+        error("load_gmsh_mesh_3d: only :axis_aligned supported.")
 
     node_tags_raw, coord_raw, _ = gmsh.model.mesh.getNodes(3, volume_tag, true, false)
     n_nodes = length(node_tags_raw)

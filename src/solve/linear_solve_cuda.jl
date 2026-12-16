@@ -1,7 +1,7 @@
 # CUDA / cuDSS method for the backend-parametric linear-solve seam.
 #
 # DO NOT LOAD THIS ON A CPU-ONLY MACHINE. It requires `using CUDA, CUDSS` to be
-# in scope BEFORE it is included (the Aqua GPU job's project, not the main
+# in scope BEFORE it is included (the GPU job's project, not the main
 # Project.toml). The CPU seam in `linear_solve.jl` stays CUDA-free; this file
 # adds the `CUDABackendTag` methods of `lin_factorize` / `lin_solve!` so a GPU
 # run drops in with NO call-site change.
@@ -17,7 +17,7 @@
 # These mirror the CPU CHOLMOD/UMFPACK API exactly, which is why the seam is the
 # same two functions with the same signatures.
 #
-# Usage from the Aqua bench driver:
+# Usage from a GPU benchmark driver:
 #   using CUDA, CUDSS
 #   include("src/solve/linear_solve.jl")          # CPU seam + tags
 #   include("src/solve/linear_solve_cuda.jl")     # this file (CUDA methods)
