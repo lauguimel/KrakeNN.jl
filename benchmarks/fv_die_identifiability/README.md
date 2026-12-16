@@ -143,10 +143,10 @@ Layout: `~/kraken_dieid/{src, COMMIT, env_gpu, depot_gpu, logs}`. Replace
 Sync (from the Mac, after the commit):
 
     ssh aqua 'mkdir -p ~/kraken_dieid/src ~/kraken_dieid/logs'
-    git -C /Users/guillaume/Documents/Recherche/kraken/Kraken.jl-dieident log -1 --format=%h   # then:
+    git -C . log -1 --format=%h   # then:
     ssh aqua 'echo <hash> > ~/kraken_dieid/COMMIT'
     rsync -a --delete --exclude .git --exclude docs/build --exclude docs/node_modules --exclude paper \
-      /Users/guillaume/Documents/Recherche/kraken/Kraken.jl-dieident/ aqua:kraken_dieid/src/
+      ./ aqua:kraken_dieid/src/
 
 Job 1 (env setup on the first run, CPU test, sweep + gradcheck):
 

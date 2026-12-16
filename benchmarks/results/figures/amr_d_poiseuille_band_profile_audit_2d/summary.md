@@ -8,5 +8,5 @@ Steps: `5000`
 | yband | 2.348161e-02 | 2.561680e-02 | 2.325000e-02 | 1.126e-03 | 2.367e-03 | 2.375e-03 | 2.374e-03 | 2.617e-13 |
 
 Plots:
-- `/Users/guillaume/Documents/Recherche/Kraken.jl/benchmarks/results/figures/amr_d_poiseuille_band_profile_audit_2d/xband_profiles.png`
-- `/Users/guillaume/Documents/Recherche/Kraken.jl/benchmarks/results/figures/amr_d_poiseuille_band_profile_audit_2d/yband_profiles.png`
+- `benchmarks/results/figures/amr_d_poiseuille_band_profile_audit_2d/xband_profiles.png`
+- `benchmarks/results/figures/amr_d_poiseuille_band_profile_audit_2d/yband_profiles.png`

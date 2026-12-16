@@ -16,7 +16,7 @@ is kept out of this repository, so set it in the login shell first:
 
 ## 0. On the Mac: check the tree to upload
 
-    WT=/Users/guillaume/Documents/Recherche/kraken/Kraken.jl-perf
+    WT=.
     git -C "$WT" rev-parse --short=9 HEAD        # expect 5779fb898 (or the commit holding these files)
     git -C "$WT" status --short src Project.toml # expect nothing: src/ is measured as committed
 

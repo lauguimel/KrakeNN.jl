@@ -3,7 +3,7 @@
   "source": "Waters & King (1970), Rheologica Acta 9(3) 345-355; closed-form transient Poiseuille for Oldroyd-B",
   "provenance": {
     "citation": "Waters, ND and King, MJ (1970), 'Unsteady flow of an elastico-viscous liquid', Rheologica Acta 9(3) 345-355, Springer",
-    "reference_implementation": "/Users/guillaume/Documents/Recherche/Codes CFD/basilisk/src/test/poiseuille-oldroydb.c lines 106-119",
+    "reference_implementation": "<path-to-basilisk>/src/test/poiseuille-oldroydb.c lines 106-119",
     "doi": "10.1007/BF01975414"
   },
   "convergence_verified": true,

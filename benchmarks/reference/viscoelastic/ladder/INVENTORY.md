@@ -3,8 +3,8 @@
 Scope: phase-A inventory only. No commitment to a hierarchy yet.
 Sources: `test/`, `bench/viscoelastic_logfv/`, `bench/viscoelastic_audit/`,
 `bench/rheotool/`, `bench/scratch/`, plus external trees
-`/Users/guillaume/Documents/Recherche/Codes CFD/rheotool/` and
-`/Users/guillaume/Documents/Recherche/Codes CFD/basilisk/`.
+`<path-to-rheotool>/` and
+`<path-to-basilisk>/`.
 
 Robustness rubric used below:
 - HIGH: deterministic analytic reference, machine-precision or O(dx²) tolerance, runs in unit-test suite, no GPU-only dependency.
@@ -86,7 +86,7 @@ Reading: 7/13 HIGH, 4/13 MED, 1/13 LOW (smoke), 1/13 MED-but-pipeline. The 0D + 
 
 ## 3. rheoTool available cases
 
-Path: `/Users/guillaume/Documents/Recherche/Codes CFD/rheotool/rheoTool/of90/tutorials/`
+Path: `<path-to-rheotool>/rheoTool/of90/tutorials/`
 
 `rheoFoam` (full N-S + constitutive) tutorials:
 - `Aneurysm/Channel2D_VE`, `Channel3D_VE`, `tube_GNF`
@@ -119,7 +119,7 @@ Bench tree `bench/rheotool/` already contains pre-computed cases used as Kraken 
 
 ## 4. Basilisk available cases
 
-Path: `/Users/guillaume/Documents/Recherche/Codes CFD/basilisk/src/`
+Path: `<path-to-basilisk>/src/`
 
 Viscoelastic source: `log-conform.h`, `fene-p.h` (FENE-P), plus `viscosity.h`/`viscosity-embed.h`.
 

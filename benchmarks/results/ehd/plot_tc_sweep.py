@@ -32,7 +32,7 @@ for _d in [_here.parent, *_here.parents]:
         continue
     break
 else:
-    sys.path.insert(0, "/Users/guillaume/.claude/skills/kraken-doc/assets")
+    sys.path.insert(0, "<path-to-kraken-doc-assets>")
 import krakendark as kd  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
