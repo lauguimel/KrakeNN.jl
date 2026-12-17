@@ -2,7 +2,7 @@
 r"""Dark docs figure — PLANAR STAGNATION-POINT (cross-slot strand) trace(C).
 
 Reads ``ve_crossslot_fields.csv`` next to this script (the z-mid trace(C)
-fields produced by ``make_crossslot_csv.jl`` with the REAL Kraken FVFD
+fields produced by ``make_crossslot_csv.jl`` with the REAL KrakeNN FVFD
 log-conformation solver in the imposed planar-stagnation field) and renders
 ``ve-constitutive-models-crossslot.png`` on the live Vitepress dark page
 colour (#1b1b1f) via the ``krakendark`` layer.
@@ -147,7 +147,7 @@ def main():
     kd.dark_legend(axL, loc="upper center", ncol=4, title=None)
 
     fig.suptitle(
-        kd.tex("Kraken viscoelastic models — planar stagnation-point "
+        kd.tex("KrakeNN viscoelastic models — planar stagnation-point "
                "(cross-slot) strand in $\\mathrm{tr}\\,\\mathbf{C}$"),
         fontsize=14.5, fontweight="bold")
 

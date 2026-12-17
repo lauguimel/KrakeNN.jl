@@ -36,6 +36,9 @@ _fv_law_input_shape(::_FVShiftedStateTemperature, shape) = true
 _fv_adapt_law_input(to, f::_FVShiftedStateTemperature) = f
 _fv_law_input_eltype(::Type{<:_FVShiftedStateTemperature}) = Bool
 const _FVAnyStateTemperature = Union{FVStateTemperature,_FVShiftedStateTemperature}
+_fv_state_scalar_index(::_FVShiftedStateTemperature) = 1
+_fv_validate_state_law_input(::_FVShiftedStateTemperature, g) =
+    _fv_validate_state_law_input(FVStateTemperature(), g)
 
 _fv_shift_law_input(f, Tref) = f
 _fv_shift_law_input(::FVStateTemperature, Tref) =
@@ -65,7 +68,7 @@ end
 @inline _fv_reference_viscosity(v, temperature) = v
 _fv_reference_nu(v, fallback) = fallback
 _fv_has_state_temperature(v) = false
-_fv_has_state_temperature(v::FVLawViscosity) = any(f -> f isa _FVAnyStateTemperature, v.fields)
+_fv_has_state_temperature(v::FVLawViscosity) = any(f -> _fv_state_scalar_index(f) > 0, v.fields)
 
 @inline _fv_bind_viscosity(v::FVLawViscosity, U, g) =
     FVLawViscosity(v.law, v.theta, map(f -> _fv_bind_law_input(f, U, g), v.fields), v.eps)

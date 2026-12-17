@@ -27,3 +27,6 @@ benchmarks/results/ehd/tc_sweep_*.md
 
 # Local planning notes — never tracked
 .orchestrator/
+
+# Scratch scripts and run outputs
+tmp/

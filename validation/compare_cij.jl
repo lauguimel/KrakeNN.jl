@@ -6,7 +6,7 @@ using KrakeNN
 using Serialization
 using Printf
 
-const BASILISK_DATA = "/Users/guillaume/Documents/Recherche/Rheodrop/data/numerical/ds_num"
+const BASILISK_DATA = "<path-to-basilisk-data>"
 
 function load_kraken_result(result_dir)
     result_file = joinpath(result_dir, "result.jls")

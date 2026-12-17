@@ -7,9 +7,9 @@
 # spontaneously from the interaction, without any interface reconstruction.
 #
 # **References**:
-# Shan & Chen (1993) [shan1993lattice](@cite shan1993lattice),
-# Shan & Chen (1994) [shan1994simulation](@cite shan1994simulation),
-# Krüger et al. (2017) [kruger2017lattice](@cite kruger2017lattice) §9.
+# [Shan & Chen (1993)](@cite shan1993lattice),
+# [Shan & Chen (1994)](@cite shan1994simulation),
+# [Krüger et al. (2017)](@cite kruger2017lattice) §9.
 #
 # ## Inter-particle force
 #
@@ -87,7 +87,7 @@
 #
 # For applications requiring better thermodynamic consistency (e.g. high
 # density ratios, controlled surface tension), KrakeNN provides the
-# **phase-field** approach (see [Phase-Field LBM](@ref)) as an
+# **phase-field** approach (see [Phase-Field LBM](11_phasefield.md)) as an
 # alternative.
 #
 # ## Force incorporation: Guo scheme

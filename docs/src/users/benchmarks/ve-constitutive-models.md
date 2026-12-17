@@ -1,21 +1,42 @@
 # Viscoelastic constitutive models — FVFD log-conformation (3D)
 
-KrakeNN ships **four** 3D viscoelastic constitutive closures, all evolved in the
-log-conformation variable `Ψ = log C` (Fattal & Kupferman 2004) by the same
-finite-volume / finite-difference (**FVFD**) polymer transport that the
-[Viscoelastic Poiseuille](ve3d-poiseuille-convergence.md) and
-[Viscoelastic cylinder](viscoelastic-cylinder.md) benchmarks use. They differ
-only in how the conformation relaxes — a single change in the constitutive
-source term — so they share one validated transport, stress-reconstruction and
-wall-BC machinery and are selected by passing a different model spec
-(`LogConfOldroydB`, `LogConfFENEP`, `LogConfGiesekus`, `LogConfPTT`).
+This page checks the four 3D viscoelastic models (Oldroyd-B, FENE-P, Giesekus, PTT)
+against their steady simple-shear and planar-extension behaviour, then compares them in a
+channel and at a stagnation point.
 
-This page introduces the four models and compares them **analytically**: each is
-driven single-cell through steady simple shear and steady planar extension by
-the *real* KrakeNN constitutive solver (no closed-form shortcut), so the figure
-below shows exactly what KrakeNN computes.
+**Reference**: the closed-form steady simple-shear fixed point of each model; RheoTool
+`rheoTestFoam` for planar extension ([Pimenta & Alves 2017](@cite pimenta2017stabilization)).
 
-## The four models
+**Setup**:
+
+- Each model is advanced in the log-conformation variable `Ψ = log C`
+  ([Fattal & Kupferman 2004](@cite fattal2004constitutive)) by the same finite-volume
+  polymer transport; only the relaxation term changes
+  (`LogConfOldroydB`, `LogConfFENEP`, `LogConfGiesekus`, `LogConfPTT`).
+- Single cell driven through imposed steady shear and steady planar extension, `G = λ = 1`.
+- Then a coupled Poiseuille channel and an imposed stagnation-point flow (in the block below).
+- CPU, Float64.
+
+![Viscoelastic constitutive models — shear & extension](ve-constitutive-models.png)
+
+Left: first normal-stress difference `N1` against `Wi = λγ̇` in simple shear. Right:
+streamwise conformation `C_xx` against `λε̇` in planar extension.
+
+| Model | `N1` (`Wi = 5`) | `η_p,app/η_p,0` (`Wi = 5`) | `C_xx` (`λε̇ = 0.49`) |
+|-------|----------------:|---------------------------:|----------------------:|
+| **Oldroyd-B** | 50.0 (`= 2 Wi²`) | 1.000 (no thinning) | **49.98** (→ pole at 0.5) |
+| **FENE-P** (`L²=50`) | 15.88 | 0.466 | **6.88** |
+| **Giesekus** (`α=0.2`) | 6.47 | 0.275 | **3.16** |
+| **PTT** (`ε=0.25`) | 6.83 | 0.369 | **3.15** |
+
+**Verdict**: each model matches its closed-form shear fixed point (residual ≤ 1e-6 for
+Giesekus and PTT, ≤ 1e-3 for FENE-P and the Oldroyd-B limit). Oldroyd-B diverges at
+`λε̇ = 0.5` while the other three stay bounded; Oldroyd-B extension matches RheoTool to
+round-off, FENE-P differs from RheoTool's FENE-P variant by about 11 % in `C_xx`.
+
+::: details How this is tested
+
+### The four models
 
 All four advance `dC/dt = ∇uᵀ·C + C·∇u − R(C)/λ`, with the same upper-convected
 stretch term and an Oldroyd-B stress reconstruction `τ_p = G·(C − I)` (FENE-P
@@ -29,8 +50,8 @@ adds the Peterlin factor). Only the relaxation `R(C)` changes:
 | **PTT** | `LogConfPTT(G, λ, ε, variant)` | `Y(tr C)·(C − I)` | `ε ≥ 0` | `ε = 0` |
 
 For PTT the scalar trace multiplier is `Y(tr C) = 1 + ε(tr C − 3)` (`:linear`,
-Phan-Thien & Tanner 1977) or `Y(tr C) = exp(ε(tr C − 3))` (`:exponential`,
-Phan-Thien 1978). For Giesekus the quadratic mobility acts per-eigenvalue,
+[Phan-Thien & Tanner 1977](@cite phanthien1977new)) or `Y(tr C) = exp(ε(tr C − 3))` (`:exponential`,
+[Phan-Thien 1978](@cite phanthien1978nonlinear)). For Giesekus the quadratic mobility acts per-eigenvalue,
 `(c_i − 1)·(1 + α(c_i − 1))`, enhancing relaxation of stretched modes; for PTT
 the *same* scalar `Y` multiplies every eigenvalue.
 
@@ -47,12 +68,10 @@ Oldroyd-B is the linear reference: a constant total viscosity, a first
 normal-stress difference `N1 ∝ Wi²` that grows without bound, and a planar
 extension that **diverges** at the coil-stretch number `λε̇ = 0.5`
 (`C_xx = 1/(1−2λε̇)`). The other three are nonlinear: they shear-thin and bound
-the stretch, so they remain finite in strong extension — the physically
-essential behaviour for real polymer solutions.
+the stretch, so they remain finite in strong extension .
 
-## Analytical comparison
+### Analytical comparison
 
-![Viscoelastic constitutive models — shear & extension](ve-constitutive-models.png)
 
 Left: steady **simple shear**, first normal-stress difference
 `N1 = G(C_xx − C_yy)` vs `Wi = λγ̇` (log-log). All four collapse onto the
@@ -68,32 +87,25 @@ the three bounded models saturate at distinct finite plateaus.
 At `Wi = 5` in simple shear the models are clearly separated by their
 shear-thinning, even though they agree to `< 1 %` at `Wi ≤ 0.1`:
 
-| Model | `N1` (`Wi = 5`) | `η_p,app/η_p,0` (`Wi = 5`) | `C_xx` (`λε̇ = 0.49`) |
-|-------|----------------:|---------------------------:|----------------------:|
-| **Oldroyd-B** | 50.0 (`= 2 Wi²`) | 1.000 (no thinning) | **49.98** (→ pole at 0.5) |
-| **FENE-P** (`L²=50`) | 15.88 | 0.466 | **6.88** |
-| **Giesekus** (`α=0.2`) | 6.47 | 0.275 | **3.16** |
-| **PTT** (`ε=0.25`) | 6.83 | 0.369 | **3.15** |
+The table of these values is at the top of the page.
 
-The contrast is the headline: Oldroyd-B's extensional `C_xx` runs away by an
+Oldroyd-B's extensional `C_xx` runs away by an
 order of magnitude as `λε̇ → 0.5`, while the bounded models settle at finite
 plateaus — `≈ 6.9` (FENE-P, set by `L²`), `≈ 3.2` (Giesekus), `≈ 3.1` (PTT).
 The two trace-based closures (Giesekus, PTT) plateau close together here; FENE-P
 plateaus higher because `L² = 50` permits more stretch than the `α = 0.2` /
-`ε = 0.25` nonlinearities. This is *exactly* the qualitative behaviour a
-viscoelastic solver must reproduce to be useful beyond the linear regime.
+`ε = 0.25` nonlinearities.
 
-## In a channel flow (Poiseuille)
+### In a channel flow (Poiseuille)
 
-The analytical comparison above imposes the velocity gradient. The real test is
-**coupled**: drive each model through the same planar-Poiseuille channel with
+The analytical comparison above imposes the velocity gradient. The coupled test is: drive each model through the same planar-Poiseuille channel with
 the full FVFD solver — D3Q19 solvent at `ν_s` plus the log-conformation polymer
 transport, two-way coupled through the Guo body force `F_poly = ∇·τ_p` — and
 let the flow set its own shear rate `γ̇(y)`. Only the constitutive
 `polymer_model` spec changes between runs, so the wall-normal profiles differ
 *only* by the closure.
 
-The channel matches the constitutive-coupling canaries
+The channel matches the constitutive-coupling tests
 (`test/test_fvfd_{fenep,giesekus,ptt}_coupled_3d.jl`): periodic `x`/`z`,
 half-way bounce-back no-slip `y` walls, a constant streamwise body force `Fx`,
 solvent/polymer split `β = ν_s/ν_total = 0.5`, and `λ` set so the wall
@@ -106,16 +118,14 @@ to the equilibrium `tr C = 3` for every model.
 
 Left: the polymer stretch `tr C = C_xx + C_yy + C_zz` across the channel
 half-width (wall → centre). All four collapse onto `tr C = 3` at the low-shear
-core, then **fan out in the near-wall high-shear band** — exactly the
-differentiation the homogeneous figure predicts, now emerging from the flow
-itself. Right: the coupled velocity profile `u(y)`; the shear-thinning closures
+core, then **fan out in the near-wall high-shear band** . Right: the coupled velocity profile `u(y)`; the shear-thinning closures
 carry less near-wall polymer stress, so the solvent shear moves a little faster
 and their profiles are slightly fuller.
 
 ### Key numbers (coupled, `Wi_wall ≈ 1`, `β = 0.5`, `Ny = 32`)
 
 Ranked by near-wall stretch (`tr C` at the wall plane `j = 1`, the highest-shear
-row), the models order exactly as the constitutive nonlinearity predicts:
+row), the models order as follows:
 
 | Model | `tr C` (wall) | `tr C` (centre) | peak `u` |
 |-------|--------------:|----------------:|---------:|
@@ -129,16 +139,14 @@ each thin the near-wall conformation, in that order, and the same ordering holds
 all the way through the high-shear band (e.g. at `j = 4`: `4.30 / 4.16 / 4.02 /
 3.89`). The velocity peak ranks inversely — Giesekus and PTT, which shed the most
 near-wall polymer stress, flow fastest. All four runs are NaN-free and reach a
-steady, symmetric profile in `10 000` steps. This is the same near-wall
-separation the analytical figure predicts, now produced by a fully coupled
-solver — the practical signature a viscoelastic code must show in a real flow.
+steady, symmetric profile in `10 000` steps.
 
-## Validation status
+### Validation status
 
 Each constitutive closure is validated independently before it appears here:
 
 - **Oldroyd-B / FENE-P / Giesekus / PTT** each match their closed-form steady
-  simple-shear fixed point in a dedicated single-cell canary
+  simple-shear fixed point in a dedicated single-cell test
   (`test/test_fvfd_{logconf,fenep,giesekus,ptt}_3d.jl`): Giesekus and PTT to a
   steady-equation residual `≤ 1e-6`, FENE-P and the Oldroyd-B limit to `≤ 1e-3`.
 - **Oldroyd-B limit.** Setting `α = 0` (Giesekus) or `ε = 0` (PTT, both
@@ -151,17 +159,17 @@ Each constitutive closure is validated independently before it appears here:
 - **External cross-validation (RheoTool).** The Oldroyd-B planar-extension
   conformation matches RheoTool's `rheoTestFoam` to machine precision in the
   Hookean (`L² → ∞`) limit. For finite `L²`, KrakeNN's FENE-P and RheoTool's
-  FENE-P differ by a documented `~11 %` in `C_xx` — a genuine **closure-variant**
-  difference (Peterlin argument `tr C` vs `tr A`), *not* a bug: KrakeNN's own
-  1000-step canary matches its own steady-state transcendental solution to
+  FENE-P differ by a documented `~11 %` in `C_xx` — a closure-variant
+  difference (Peterlin argument `tr C` vs `tr A`): KrakeNN's own
+  1000-step test matches its own steady-state transcendental solution to
   `1e-5` relative. See
   `benchmarks/results/rheotool_compare/viscoelastic_extensional_fenep_3d/`
   and the [Viscoelastic cylinder](viscoelastic-cylinder.md) page (Oldroyd-B,
   `< 1 %` on `C_d`).
 
-## Reproduce
+### Reproduce
 
-The four constitutive closures are exercised in CI by the single-cell canaries
+The four constitutive closures are exercised in CI by the single-cell tests
 above (CPU Float64):
 
 ```julia
@@ -173,8 +181,7 @@ Pkg.test("KrakeNN"; test_args=["test_fvfd_fenep_3d.jl"])
 ```
 
 The analytical comparison data and the figure generator are tracked under
-`benchmarks/results/repro/ve-constitutive-models/`. The data is **fully
-CI-reproducible** (single-cell, CPU Float64, ~1 min) — regenerate the CSV with
+`benchmarks/results/repro/ve-constitutive-models/`. The data can be rerun on CPU (single-cell, CPU Float64, ~1 min) — regenerate the CSV with
 the real KrakeNN solver:
 
 ```bash
@@ -223,25 +230,24 @@ conda run -n kraken-v0-3-figures python \
 The shipped viscoelastic `.krk` presets (sphere, extensional, cylinder) live in
 `benchmarks/krk/viscoelastic/`.
 
-## References
+### References
 
-- R. Fattal, R. Kupferman (2004), *Constitutive laws for the matrix-logarithm of
+- [R. Fattal, R. Kupferman (2004)](@cite fattal2004constitutive), *Constitutive laws for the matrix-logarithm of
   the conformation tensor*, J. Non-Newtonian Fluid Mech. **123**, 281–285 — the
   log-conformation representation shared by all four models.
-- H. Giesekus (1982), *A simple constitutive equation for polymer fluids based on
+- [H. Giesekus (1982)](@cite giesekus1982simple), *A simple constitutive equation for polymer fluids based on
   the concept of deformation-dependent tensorial mobility*, J. Non-Newtonian
   Fluid Mech. **11**, 69–109.
-- N. Phan-Thien, R.I. Tanner (1977), *A new constitutive equation derived from
+- [N. Phan-Thien, R.I. Tanner (1977)](@cite phanthien1977new), *A new constitutive equation derived from
   network theory*, J. Non-Newtonian Fluid Mech. **2**, 353–365.
-- F. Pimenta, M.A. Alves (2017), *Stabilization of an open-source finite-volume
+- [F. Pimenta, M.A. Alves (2017)](@cite pimenta2017stabilization), *Stabilization of an open-source finite-volume
   solver for viscoelastic fluid flows*, J. Non-Newtonian Fluid Mech. **239**,
   85–104 — the RheoTool reference.
 
-## Planar stagnation-point flow (cross-slot strand)
+### Planar stagnation-point flow (cross-slot strand)
 
 The Poiseuille channel above separates the closures through wall **shear**. The
-complementary — and for polymer solutions far more demanding — test is strong
-**extension**. The cleanest extensional flow is the **planar stagnation point**:
+complementary test is strong **extension**. The cleanest extensional flow is the **planar stagnation point**:
 the kinematic core of a cross-slot device, where two opposed inlets feed two
 opposed outlets and the streamlines cross at a central stagnation point. We
 idealise that core directly with the imposed straining field
@@ -256,10 +262,10 @@ the centre, then accelerates out along the outflow (`x`) axis: it spends a long
 residence time in the extensional region, so the conformation tensor `C` builds
 a high-stretch **strand** along the outflow axis while relaxing back toward
 equilibrium `tr C = 3` along the inflow axis. This is the lattice-scale origin
-of the cross-slot's iconic central **birefringent strand**. Crucially, it is
+of the cross-slot's central **birefringent strand**. It is
 driven by conformation **advection** (the `∇uᵀ·C + C·∇u` transport): even though
 the imposed strain rate is spatially *uniform*, the resulting `tr C` field is
-strongly **non-uniform** — exactly the strand. (A literal four-arm cross-slot
+strongly **non-uniform** — the strand. (A literal four-arm cross-slot
 geometry, with the stagnation point produced by the flow rather than imposed, is
 a natural future extension; here we isolate its essential kinematics.)
 
@@ -267,7 +273,7 @@ We drive the same straining field through all four closures with the real FVFD
 log-conformation pipeline (`run_viscoelastic_fvfd_extensional_3d`,
 `velocity_mode=:imposed`: the conformation is advected + relaxed by the actual
 solver while the velocity is held at the analytical stagnation field). The
-operating point is matched to the validated extensional canary — a small strain
+operating point is matched to the validated extensional test — a small strain
 rate `ε̇` in lattice units (so the coupled D3Q19 solvent step stays stable) with
 a large `λ` giving an extension number `λε̇ = 0.35`, a strong Oldroyd-B stretch
 safely below the coil-stretch pole `λε̇ = 0.5`.
@@ -276,14 +282,12 @@ safely below the coil-stretch pole `λε̇ = 0.5`.
 
 Top: the `tr C(x, y)` field in the `z`-mid plane for the four models on a shared
 colour scale. Each shows the bright **strand along the outflow (`x`) axis**
-through the stagnation point, fading to `tr C = 3` along the inflow (`y`) axis —
-the signature stagnation-point anisotropy. Bottom: `tr C` along the outflow axis,
-which cleanly ranks the four closures by strand intensity.
+through the stagnation point, fading to `tr C = 3` along the inflow (`y`) axis. Bottom: `tr C` along the outflow axis,
+which ranks the four closures by strand intensity.
 
 ### Key numbers (`λε̇ = 0.35`, `β = 0.5`, `Nx = Ny = 32`)
 
-Ranked by strand intensity (peak `tr C` on the outflow axis), the models order
-exactly as the constitutive nonlinearity predicts:
+Ranked by strand intensity (peak `tr C` on the outflow axis), the models order as follows:
 
 | Model | strand peak `tr C` | inflow `tr C` (`r = 8`) | outflow/inflow anisotropy |
 |-------|-------------------:|------------------------:|--------------------------:|
@@ -295,8 +299,6 @@ exactly as the constitutive nonlinearity predicts:
 Oldroyd-B builds the most intense strand because nothing caps its extensional
 stretch; FENE-P sits below it (the `L² = 50` extensibility limit), and the two
 trace-based closures shed the most — Giesekus and PTT cap extension hardest, so
-their strands are the weakest. This is the **same ordering** as the homogeneous
-extension figure (`C_xx` plateaus) and the coupled Poiseuille near-wall stretch,
-now produced by a stagnation-point flow with a spatially varying field — the
-practical signature a viscoelastic solver must reproduce to predict cross-slot
-behaviour. All four runs are NaN-free and reach a steady strand.
+their strands are the weakest. The ordering is the same as in homogeneous
+extension (`C_xx` plateaus) and in the coupled Poiseuille near-wall stretch. All four runs are NaN-free and reach a steady strand.
+:::

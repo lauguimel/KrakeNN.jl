@@ -2,7 +2,7 @@
 
 This page documents the temperature part of the steady colocated finite-volume
 (FV) solver: the Newton solver `fv_newton!` of the steady residual (see
-[Incompressible steady Navier–Stokes](incompressible-navier-stokes.md) for the
+[Newton's method](../methods/fv-newton.md) for the
 flow part), extended with an energy equation, a viscosity that depends on the
 temperature, and a discrete adjoint that differentiates through the
 temperature. Everything here is 2D, steady, Float64 on CPU and on CUDA (through
@@ -263,8 +263,10 @@ inverse of the Jacobian that is cheap to apply; the tag offers five:
 
 The default (`precond = :auto`) picks one from the Jacobian:
 
-- 3D problems without energy equation: Vanka multigrid with
-  `vanka_prolong = :constant` and `vanka_omega = 0.5`;
+- 3D problems without energy equation, with or without conformation
+  unknowns: Vanka multigrid with `vanka_prolong = :constant` and
+  `vanka_omega = 0.5`. With conformation unknowns this also holds on a planar
+  grid (Nz = 1); without them, a grid with Nz = 1 follows the 2D rule;
 - 3D problems with an energy equation: block LSC with `mg_cycles = 4`;
 - 2D problems: ILU(0), as before.
 
@@ -308,6 +310,47 @@ error: switch preconditioner or use the direct backend for that case. ILU(0)
 alone stalls on 32³ ducts with an imposed flow rate; the iteration counts and
 memory of every preconditioner are measured by
 `benchmarks/fv3d/i4_krylov_measure.jl`.
+
+## Several transported scalars
+
+KrakeNN can compute temperature and concentration together in the steady FV
+problem (in development). Pass a tuple of `FVEnergy` models to `energy`:
+each model adds a transported field, with its own diffusivity, heating,
+source, wall values and reference offset. Tuple order defines scalar order.
+For concentration, set `alpha` to its diffusivity and disable heating.
+
+`FVStateScalar(k)` lets a viscosity law read the corresponding scalar;
+`FVStateTemperature()` continues to select the first scalar. Each selector
+returns absolute values by adding that scalar's `T_ref` to its stored value.
+Interior faces use the mean of the neighbouring fluid values, while wall and
+heating evaluations use the fluid-cell value.
+
+```julia
+using KrakeNN
+D = 0.01
+law = LearnedViscosity(TinyMLP{3,4,1}(;
+    shift=(0.0, 300.0, 0.5), scale=(1.0, 10.0, 0.5)); nu_ref=0.2)
+theta = law_init(law)
+visc = FVLawViscosity(law, theta, (FVStateTemperature(), FVStateScalar(2)))
+problem = fv_steady_problem(24, 16;
+    bc=(W=:periodic, E=:periodic, S=:wall, N=:wall),
+    source=(x,y)->(0.02, 0.0, 0.0), viscosity=visc,
+    energy=(FVEnergy(alpha=0.02, sigma=0.1, bottom=300.0, top=310.0, T_ref=300.0),
+            FVEnergy(alpha=D, sigma=0, bottom=0.1, top=0.8, T_ref=0.5)))
+solution = solve_incns_fv_newton(; problem)
+u, v, p, T, c = fv_fields(problem, solution.U)
+```
+
+The Jacobian includes the dependence of every equation on every scalar read
+by the law. The law-parameter adjoint sums contributions from all transported
+equations, including through face viscosity and heating. A velocity-only
+`FVStateObs` objective can therefore differentiate through computed scalar
+fields without observing them. This computes a gradient; whether velocity
+data determine a unique law depends on the observations and the chosen model.
+Every connected fluid region needs a prescribed value for each scalar;
+immersed obstacles may provide these values through each model's `solid`.
+
+`.krk` cannot express a tuple of transported scalars or `FVStateScalar(k)`.
 
 ## Validation
 
@@ -409,10 +452,16 @@ viscosity model returned by `die_viscosity(c)` in a file named by
 writes `summary.toml` (Δp, `Δp / dp_scale`, mass and energy balances,
 mixing-cup outlet temperature, Newton statistics) and the fields on the LBM
 cells; with `KRAKEN_DIE_TRUTH` it also compares them with the LBM fields. See
-`benchmarks/fv_thermal/README.md`. Not yet run at the paper resolution.
+`benchmarks/fv_thermal/README.md`. Two variants sit next to it: `die_ib.jl`
+draws the die walls as immersed walls instead of a voxel mask, and `die_learned.jl`
+runs the same die with a learned law.
 
 ## Known limits
 
+- Multiple transported scalars are restricted to the steady planar problem.
+  Temperature objectives (`fv_mean_temperature`, `fv_temperature_l2`), the
+  frozen-flow energy solve, heating continuation and `fv_immersed_wall_heat`
+  still require a single transported scalar and reject multiple fields.
 - Two grids only (300x100 and 600x200). Two points do not establish a
   convergence order of the FV–LBM difference; the figures above are
   measurements, not an extrapolation.
@@ -429,3 +478,209 @@ cells; with `KRAKEN_DIE_TRUTH` it also compares them with the LBM fields. See
   the iterate is closer to the exact discrete solution than that.
 - `fv_thermal_continuation` has no arclength step: it cannot follow a branch past
   a fold.
+
+## Conformation tensor (viscoelastic, 3D)
+
+The 3D steady problem accepts an opt-in conformation equation, solved in the
+same Newton system as `(u, v, w, p)`:
+
+```julia
+conf = FVConformation3D(; lambda = 1.0, nu_p = 0.5, alpha = 0.4)   # alpha = 0: Oldroyd-B
+p = fv_steady_problem(2, 32, 2; nu = 0.5, conformation = conf,
+                      bc = (W = :periodic, E = :periodic, S = :wall, N = :wall,
+                            B = :periodic, T = :periodic),
+                      source = (x, y, z) -> (2.0, 0.0, 0.0, 0.0))
+U = fv_state(p, zeros(2, 32, 2), zeros(2, 32, 2), zeros(2, 32, 2), zeros(2, 32, 2))
+fv_newton!(fv_newton_solver(p), U)
+c = fv_conformation_fields(p, U)          # (; xx, xy, xz, yy, yz, zz)
+```
+
+The unknown is `c` itself (six components per cell, the last six cell slots),
+not `log c`. Each fluid cell solves
+`u·∇c − L c − c Lᵀ + Rlx(c)/λ = 0`, `L_ij = ∂u_i/∂x_j`, and the momentum
+traction gains `τ_p = (ν_p/λ) S(c)`, `S(c) = c − I` except for FENE-P; `nu` is
+the solvent viscosity. The relaxation term has the general isotropic form
+`Rlx(c) = b0 I + b1 (c − I) + b2 (c − I)²` (by the Cayley–Hamilton theorem every
+isotropic function of the symmetric `c` can be written so), with scalar
+coefficients of the invariants of `c` and of the parameters `theta`:
+
+| law | `theta` | `(b0, b1, b2)` | `S(c)` |
+|-----|---------|----------------|--------|
+| `PolynomialRelaxation()` Oldroyd-B / Giesekus | `(1, 0)` / `(1, α)` | `(0, 1, α)` | `c − I` |
+| `LinearPTTRelaxation()` | `(ε,)` | `(0, 1 + ε(tr c − 3), 0)` | `c − I` |
+| `ExponentialPTTRelaxation()` | `(ε,)` | `(0, exp(ε(tr c − 3)), 0)` | `c − I` |
+| `FENEPRelaxation()` | `(L²,)` | `(f − 1, f, 0)`, `f = (L² − 3)/(L² − tr c)` | `f c − I` |
+
+PTT is the upper-convected form (`ξ = 0`): the Gordon–Schowalter term
+`ξ (D τ + τ D)` depends on the rate of deformation, not on `c` alone, so it is not
+of this form and is not implemented. FENE-P is defined only while `tr c < L²`;
+nothing clips an iterate that crosses the bound. In simple shear (`Wi = λ γ̇`)
+all three give `η_p(γ̇) = η_p/f`, `Ψ1 = 2 η_p λ/f²`, `Ψ2 = 0`, with
+`f³ − f² = 2εWi²` (linear PTT), `f³ − f² = 2Wi²/L²` (FENE-P) and
+`f² ln f² = 4εWi²` (exponential PTT); references and DOIs are in the
+docstrings. A new law subtypes `AbstractRelaxationLaw` and returns
+`(b0, b1, b2)` (or `(b1, b2)`, meaning `b0 = 0`) from the invariants of `c`,
+optionally with its own `relaxation_stress`, so the law can later be learned
+without touching the residual. Discretisation: first-order upwind advection with the Rhie–Chow mass
+flux, Green–Gauss velocity gradient, face mean of `c` in the polymer stress and
+linear extrapolation `(3 c_P − c_O)/2` on wall faces. There is no boundary
+condition on `c` (walls carry no flux). The Jacobian comes from the same
+coloured ForwardDiff assembly; `conformation = nothing` leaves the problem
+unchanged.
+
+Validation (`test/analytical/incns_fv3d_conformation_test.jl`): Oldroyd-B plane
+Poiseuille (velocity equal to the Newtonian `η_0 = η_s + η_p` solution, `c_xy`,
+`N1 = 2 η_p λ γ̇²` and `N2 = 0` at the cell centres); Giesekus, linear and
+exponential PTT and FENE-P simple shear (pointwise, BigFloat) and plane Couette
+against the closed-form viscometric functions above; dual derivatives of each
+law against central differences.
+
+Pseudo-transient continuation on the conformation rows is opt-in:
+`fv_newton!(s, U; dtau0 = 1.0, shift_conformation = true)` adds the same
+diagonal shift `h³/Δτ` (the term `∂c/∂τ`) to the six `c` rows as to the
+momentum rows. Only the Newton path changes; the residual is the steady one, so
+the converged state is the same (checked against plain Newton in the test). It
+is not a transient solver.
+
+### Square-duct slice and continuation in De
+
+`fv_set_conformation!(solver, conf)` replaces `lambda`, `nu_p` and `theta` of a
+conformation-active solver in place (same law type), so a continuation in the
+Deborah number keeps the Jacobian pattern, the colouring and the one symbolic
+analysis:
+
+```julia
+for De in (0.1, 0.3, 0.6, 1.0)
+    fv_set_conformation!(s, FVConformation3D(; lambda = De, nu_p = 1.0, alpha = 0.4))
+    fv_newton!(s, U)                      # starts from the previous solution
+end
+```
+
+`benchmarks/ve_duct/slice_conformation.jl` solves the secondary flow of a
+Giesekus fluid in a square duct on one periodic slice (`Nx = 1`, walls on y and
+z, imposed mean axial velocity) on the CPU or on CUDA (`VE_BACKEND`), with this
+continuation (plain Newton, then a damped retry, then halved De steps), and
+writes a TOML summary (iterations per De, `max|u_xy|/U`, RMS secondary speed,
+smallest eigenvalue of `c`, symmetry defect, device memory) plus one CSV of cell
+fields per De. The case is the RheoTool reference of
+kraken-research/hidden-rheology/ve-duct: side `H = 1`, `U_mean = 1`,
+`η_s = η_p = 1` (`β = 0.5`, `Re = ρ U H / η_0 = 0.5`), `α = 0.4`,
+`De = λ U_mean / H` (the RheoTool runs set `λ = De`). Test (h) of the
+conformation test file checks a 12 × 12 slice at De 0.1: the mirror and diagonal
+symmetries, the eight-vortex sense of the RheoTool solution (along the diagonals
+from the corners toward the centre, along the wall bisectors toward the walls)
+and, for Oldroyd-B, `N2 = 0` and no secondary flow.
+
+Adjoint and sensitivities: `FVRelaxationParameters(:lambda, :nu_p, :theta,
+:nu_s)` (any non-empty subset, `θ` in that order) maps the relaxation time, the
+polymer viscosity (`G = ν_p/λ` follows both), the free law parameters (default:
+`α` for Giesekus with `b1 = 1` fixed, `ε` for PTT, `L²` for FENE-P; other entries
+through `theta_slots`) and the uniform solvent viscosity. It plugs into
+`fv_steady_adjoint`, `fv_steady_tangent`, `fv_steady_gradient` and
+`fv_set_params!` like the other parameter maps; the coefficient derivatives are
+taken by dual numbers in the conformation residual kernel, on CPU and GPU.
+Values outside the admissible range (`λ, ν_p, ν_s ≤ 0`, `α ∉ [0, 1/2]`, `ε < 0`,
+`L² ≤ 3`) raise `ArgumentError`; they are never clipped. The adjoint and the
+tangent first call `fv_check_conformation_domain(prob, U)`, which raises
+`DomainError` when `c` is not positive definite in some fluid cell or, for
+FENE-P, when `max tr c ≥ L²`; `fv_conformation_domain` returns the smallest
+eigenvalue, the largest trace and the FENE-P margin without throwing.
+Combinations covered by the derivative gate (test file `incns_fv3d_conformation_gate_test.jl`, square
+duct slice, objective = section PIV + `Fx` + mean `N1/G`): Oldroyd-B, Giesekus,
+linear and exponential PTT, FENE-P with `λ, ν_p, ν_s` and the law parameter, the
+learned law (network weights), on CPU and GPU at 8 × 8, and Giesekus `λ, α` and
+one learned-law weight on GPU at 24 × 24; adjoint against
+tangent, centred finite differences and the dual chunk size. For Oldroyd-B in a
+straight duct the velocity and `Fx` do not depend on `λ` (zero derivative,
+checked): only a conformation term in the objective makes `λ` identifiable.
+
+Transposed solve at 10 unknowns per cell (`benchmarks/fv3d/ve_transpose_measure.jl`,
+Giesekus square duct N³, De 0.1 → 0.3, `rtol_transpose = 1e-10`, GPU, 2026-11-16).
+The direct cuDSS solve needs 1.2, 6.8 and 23 GB at its peak at N = 16, 24, 32 and
+runs out of memory at 48³ on an 80 GB GPU. With a rib of solid cells at 32³ its
+transposed residual is 1.7e-7, against 1e-11 to 1e-15 everywhere else. GMRES with
+the `:auto` preconditioner, which was then ILU(0) at 10 fields, does not converge at
+N ≥ 24 (500 iterations). The other preconditioners converge:
+
+- block LSC (`precond = :mg, block = :upper, schur_approx = :lsc, mg_cycles = 4`)
+  converges in 44, 65, 115 and 168 transposed iterations (0.5 to 9.5 s) at
+  N = 16, 24, 32, 48;
+- Vanka multigrid (`precond = :vanka`) converges in 70, 119, 137 and 289
+  iterations (0.2 to 8.2 s).
+
+Since these measurements, `:auto` resolves to this Vanka multigrid (constant
+prolongation) when conformation unknowns are present: it converges on the duct
+and on the slice, and it was the fastest on the slice (below). The same script, with `FV3D_VE_GEOM=slice`, measures the
+1 × N × N slice. With `FV3D_VE_REFINE=k`, it adds `k` steps of iterative
+refinement to the direct transposed solve.
+
+Planar and 3D cases (`benchmarks/fv3d/ve_adjoint_cases.jl`, Giesekus `λ, α`,
+same gates G1/G2 as the test file). The first case is a periodic array of
+cylinders between two walls, made of solid cells, N × N × Nz with z periodic.
+Nz = 1 and Nz = 2 must give the same state to 1e-12, with `w, c_xz, c_yz` below
+1e-13. The second is a periodic square duct N³ with a solid constriction (half
+the side open), at 24³ on the GPU, with block LSC and with cuDSS. The script
+reports the adjoint time divided by the Newton time. GPU run (2026-11-16), at
+De 0.5: on the 32 × 32 planar case the two states agree to 7e-16 and `w, c_xz,
+c_yz` are exactly 0; G1/G2 pass for both Nz. The objective then differed by
+6e-4 between Nz = 1 and Nz = 2: the benchmark normalised the PIV weights by the
+sum over the whole 3D field, which doubles with Nz = 2. The weights now use the
+sampled plane, and the script also checks that `J` agrees to 1e-12 and the
+gradient to 1e-10 between the two Nz (not run again yet). On the 24³ duct,
+G1/G2 pass with block LSC and with cuDSS. With cuDSS, the two-parameter adjoint
+takes 0.35 s with refactorisation (1.07 × one Newton iteration) and 0.055 s
+with the factors reused. With block LSC at rtol 1e-12, one Newton iteration
+takes 7.8 s and the adjoint 1.18 s.
+
+On the 1 × N × N slice (N = 24, 100, 200), the cuDSS factorisation takes 0.09,
+1.6 and 7.3 s, each solve 1 to 3 ms, with a peak of 0.04, 0.84 and 3.7 GB. The
+transposed solve takes 21, 29 and 32 iterations with Vanka (0.54 s at
+N = 200), 32, 72 and 113 with block LSC (4.6 s), and ILU(0) fails at N ≥ 100.
+On the 32³ rib, one iterative-refinement step (with the assembled `J`) brings
+the true transposed residual of cuDSS from 2.0e-7 to 1.3e-14 (0.014 s).
+
+Since then, with a direct backend (UMFPACK on the CPU, cuDSS on the GPU),
+`fv_steady_adjoint` (and so `fv_steady_gradient`) does one such step by
+default. It computes `r = g − Jᵀλ` with the assembled `J`, solves `Jᵀd = r`
+with the same factors and adds `d` to `λ`. It then checks the true residual
+`‖g − Jᵀλ‖ / ‖g‖`. Above 1e-10 it logs a warning, not an error: 1e-10 is the
+accuracy that the transposed-solve test and the tangent/adjoint check G1
+assume. The keyword `refine` (default 1) sets the number of steps, and
+`refine = 0` keeps only the check. The residuals before and after are
+returned as `transpose_relres_initial` and `transpose_relres`. The same step
+and check apply to the forward solve of `fv_steady_tangent`, which is local
+and costs one solve and two sparse products. The Newton solve is not refined,
+because its own iterations correct it. Krylov backends are left unchanged:
+GMRES already iterates on the true residual.
+
+Identifiability and calibration on the slice (`benchmarks/fv3d/ve_calibration.jl`,
+Giesekus α = 0.4, De 0.1 and 1, direct solver). Observations are the axial and
+secondary velocities at the cell centres of the section, plus `Fx`. The script
+computes three things. First, the singular values of the sensitivity matrix
+with respect to `q = (log λ, log ν_p, log ν_s, α/0.5)`, and with respect to
+`(log λ, α/0.5)` alone. Second, the Fisher standard deviations of λ and α for
+noise of 1 % and 5 % of the largest secondary velocity (and 1 % on `Fx`).
+Third, a twin experiment at N = 48: the data come from KrakeNN at the true
+values, Levenberg–Marquardt starts from (2λ, α = 0.1), and the gate is λ and α
+recovered to 1e-6 without noise; with noise it reports bias, dispersion and
+2σ coverage over 10 draws. `ve_rheotool_export.py` puts the RheoTool duct
+velocities (one instant, t = 30, so not shown to be steady) on a 50 × 50 grid
+of the quarter section. The driver then fits λ and α to them at N = 48, 100
+and 200, and separates the gap to the nominal values from the change with
+the grid. Not run yet.
+
+Limits: wall (zero normal velocity) and periodic sides only; Newtonian
+solvent; no energy equation together with conformation; PTT with `ξ ≠ 0` not
+available; the duct benchmark's damped retry still shifts the momentum rows only
+(`shift_conformation` is not passed there).
+
+Learned relaxation law: `NeuralRelaxation{H}(; alpha0, scale)` gives
+`(b0, b1, b2) = (0, 1, alpha0) + M(x) − M(0)`, `M` a one-hidden-layer tanh
+network of `x = (I1 − 3, I2 − 3, I3 − 1) / scale` with `H` units and no output
+bias (it would cancel), `7H` parameters stored as an array (host or GPU) rather
+than a tuple. `relaxation_init(law; rng, output_std = 0)` draws the hidden layer
+and sets the output weights to zero, so the law starts as Giesekus with mobility
+`alpha0`; `FVRelaxationParameters(:theta)` maps the weights (or a subset through
+`theta_slots`). The form does not guarantee a positive definite `c`; each state
+is checked by `fv_check_conformation_domain`, so the law is only known to work
+on the states that were tested.

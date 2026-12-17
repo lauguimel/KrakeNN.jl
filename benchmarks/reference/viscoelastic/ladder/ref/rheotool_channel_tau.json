@@ -2,7 +2,7 @@
   "type": "code_run_setup_only",
   "source": "rheoTool of90/tutorials/rheoFoam/Channel/Oldroyd-BLog (setup committed; tau output NOT precomputed in this project)",
   "provenance": {
-    "rt_path": "/Users/guillaume/Documents/Recherche/Codes CFD/rheotool/rheoTool/of90/tutorials/rheoFoam/Channel/Oldroyd-BLog",
+    "rt_path": "<path-to-rheotool>/rheoTool/of90/tutorials/rheoFoam/Channel/Oldroyd-BLog",
     "rt_constitutiveProperties": "constant/constitutiveProperties",
     "rt_blockMeshDict": "system/blockMeshDict",
     "rt_sampleDict": "system/sampleDict"

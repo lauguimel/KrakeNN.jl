@@ -104,7 +104,7 @@ function ehd_poisson_setup(Nx::Integer, Ny::Integer, eps; xbc::Symbol = :neumann
         catch err
             if occursin("Load CUDA and CUDSS", sprint(showerror, err))
                 if !_EHD_CUDSS_FALLBACK_WARNED[]
-                    @warn "CUDSS extension not loaded (`using CUDA, CUDSS`) — EHD :direct phi falls back to CPU UMFPACK with per-step host transfers"
+                    @warn "CUDSS extension not loaded (add CUDA to the active environment with `] add CUDA` and CUDSS with `] add CUDSS`, then `using CUDA, CUDSS`) — EHD :direct phi falls back to CPU UMFPACK with per-step host transfers"
                     _EHD_CUDSS_FALLBACK_WARNED[] = true
                 end
             else

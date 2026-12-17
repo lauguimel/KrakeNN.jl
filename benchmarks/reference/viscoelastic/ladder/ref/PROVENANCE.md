@@ -6,7 +6,7 @@ For each JSON, document where the data originated and how to reproduce it.
 
 ## `basilisk_lid_oldroydb.json`
 
-Source: `/Users/guillaume/Documents/Recherche/Codes CFD/basilisk/src/test/lid-oldroydb.{c,ref,ux,uy,kinetic}`.
+Source: `<path-to-basilisk>/src/test/lid-oldroydb.{c,ref,ux,uy,kinetic}`.
 
 Content extracted:
 - `kinetic_fattal_kupferman_2005`: 52-pt digitised kinetic energy time series
@@ -34,7 +34,7 @@ To reproduce: clone Basilisk, `cd src/test`, `make lid-oldroydb.tst`.
 
 ## `basilisk_poiseuille_oldb.json`
 
-Source: `/Users/guillaume/Documents/Recherche/Codes CFD/basilisk/src/test/poiseuille-oldroydb.{c,ref}`.
+Source: `<path-to-basilisk>/src/test/poiseuille-oldroydb.{c,ref}`.
 
 Content extracted: the full `.ref` (153 rows × 5 columns: t/λ,
 u_centerline/u_avg from Basilisk, u_centerline/u_avg analytic Waters & King,
@@ -57,7 +57,7 @@ To reproduce: as above, `make poiseuille-oldroydb.tst`.
 ## `rheotool_channel_tau.json`
 
 Source: setup at
-`/Users/guillaume/Documents/Recherche/Codes CFD/rheotool/rheoTool/of90/tutorials/rheoFoam/Channel/Oldroyd-BLog`.
+`<path-to-rheotool>/rheoTool/of90/tutorials/rheoFoam/Channel/Oldroyd-BLog`.
 
 Content extracted: **setup parameters only**. No precomputed τ profile is
 committed in the rheoTool tutorial directory (only `0/` initial fields and

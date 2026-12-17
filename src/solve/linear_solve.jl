@@ -112,7 +112,7 @@ This is one of the TWO functions of the backend-parametric factorize-once seam
     the ALREADY-PINNED matrix as `A` plus an `A_unpinned` keyword; `pin_k0>0`
     there only drives the per-solve RHS pinning (done on device).
 
-Measured win (issue #8, Aqua A100): the factorize-once cuDSS pressure solve runs
+On an A100 GPU, the factorize-once cuDSS pressure solve runs
 ~30x faster than CPU CHOLMOD at 1M DOF, with the amortized back-substitution at
 4.7 ms/solve (`benchmarks/krk/inc_ns/poisson_gpu_bench.jl`). Registered in
 `src/KrakeNN.jl` THROUGH `solve/poisson.jl` (which tail-includes this file —
@@ -270,7 +270,7 @@ end
 
 # Minimum CUDSS.jl version with a working native transposed solve. CUDSS.jl
 # 0.6.5 + libcudss 0.7.1 accept `solve_mode = 'T'` and silently return A \ b
-# (measured on Aqua, J0 2026-11-02); CUDSS.jl 1.0 + libcudss 1.0 solve Aᵀ x = b
+# (measured 2026-11-02); CUDSS.jl 1.0 + libcudss 1.0 solve Aᵀ x = b
 # to 1e-12. Kept here (CUDA-free) so the gate is testable on CPU.
 const CUDSS_TRANSPOSE_MIN_VERSION = v"1.0.0"
 

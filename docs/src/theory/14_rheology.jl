@@ -8,9 +8,9 @@
 # suitable for direct GPU kernel arguments.
 #
 # **References**:
-# Krüger et al. (2017) [kruger2017lattice](@cite kruger2017lattice) §12,
-# Gabbanelli et al. (2005) [gabbanelli2005lattice](@cite gabbanelli2005lattice),
-# Boyd et al. (2007) [boyd2007analysis](@cite boyd2007analysis).
+# [Krüger et al. (2017)](@cite kruger2017lattice) §12,
+# [Gabbanelli et al. (2005)](@cite gabbanelli2005lattice),
+# [Boyd et al. (2007)](@cite boyd2007analysis).
 #
 # ## Generalized Newtonian fluids
 #
@@ -194,7 +194,7 @@
 #     \qquad (\dot{\gamma} > 0)
 # ```
 #
-# This is regularized using the **Papanastasiou (1987)** exponential
+# This is regularized using the **[Papanastasiou (1987)](@cite papanastasiou1987flows)** exponential
 # approximation, which is branchless and GPU-safe:
 # ```math
 # \eta(\dot{\gamma}) = \tau_y\,
@@ -385,7 +385,7 @@
 # cavity (see [thermal DDF](08_thermal_ddf.md)), at the same place as the no-slip
 # walls, so Ra, Pr and Nu use the cavity width ``H = N``.
 # With `cavity_powerlaw`, the reference viscosity ``\nu_0`` is the nominal
-# viscosity ``K(\alpha/H^2)^{n-1}`` of Turan et al. (2011), so Ra and Pr follow
+# viscosity ``K(\alpha/H^2)^{n-1}`` of [Turan et al. (2011)](@cite turan2011laminar), so Ra and Pr follow
 # their power-law definitions.
 # For a model without thermal coupling (``a_T = 1``), the viscosity still
 # depends on ``\dot\gamma`` only, and temperature acts through the buoyancy

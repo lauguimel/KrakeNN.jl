@@ -7,9 +7,9 @@
 # reconstruction with conservative advection.
 #
 # **References**:
-# Scardovelli & Zaleski (1999) [scardovelli1999direct](@cite scardovelli1999direct),
-# Rider & Kothe (1998) [rider1998reconstructing](@cite rider1998reconstructing),
-# Popinet (2009) [popinet2009accurate](@cite popinet2009accurate).
+# [Scardovelli & Zaleski (1999)](@cite scardovelli1999direct),
+# [Rider & Kothe (1998)](@cite rider1998reconstructing),
+# [Popinet (2009)](@cite popinet2009accurate).
 #
 # ## Volume fraction field
 #
@@ -80,7 +80,7 @@
 # such that the fluid area below the line equals ``C``.
 #
 # The line parameter ``\alpha`` is found by inverting the exact
-# area-fraction relation from Scardovelli & Zaleski (2000).
+# area-fraction relation from [Scardovelli & Zaleski (2000)](@cite scardovelli2000analytical).
 # In a unit cell ``[-1/2, 1/2]^2`` with normal ``(n_x, n_y)``:
 # ```math
 # \alpha(C) = \begin{cases}
@@ -112,7 +112,7 @@
 # where ``C_{\text{face}}`` is the fraction of the swept strip that is
 # filled with liquid, obtained from the PLIC geometry.
 #
-# The **Weymouth--Yue (2010)** compression correction is applied to
+# The **[Weymouth--Yue (2010)](@cite weymouth2010conservative)** compression correction is applied to
 # maintain boundedness:
 # ```math
 # C_i^{n+1} = C_i^n - (\Phi_R - \Phi_L)

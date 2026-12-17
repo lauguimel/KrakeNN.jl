@@ -5,6 +5,7 @@ using KernelAbstractions
 # ==========================================================================
 # 3D sphere in uniform x-flow with LI-BB V2 (Bouzidi pre-phase + TRT).
 #
+# Metal is optional: add it yourself (`] add Metal`) to use `Backend metal`.
 # Tries Metal GPU first (M-series Macs), else CUDA, else CPU with a
 # much smaller grid so runtests.jl stays cheap. GPU path is canonical
 # (project convention: always GPU locally).

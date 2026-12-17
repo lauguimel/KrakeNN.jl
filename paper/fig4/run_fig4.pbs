@@ -1,0 +1,100 @@
+#!/bin/bash -l
+#PBS -N krk_fig4
+#PBS -l select=1:ncpus=8:ngpus=1:mem=64GB:gpu_id=H100
+#PBS -l walltime=01:00:00
+#PBS -j oe
+#PBS -m n
+set -euo pipefail
+
+# Stage these scripts in W/fig4. The coordinator supplies the allocation to qsub.
+# Smoke and Stage 0 each prepare an environment in their own FIG4_OUT/setup.
+# Fits use the Stage 0 manifest and depot, with a job-private writable depot first.
+: "${PBS_JOBID:?submit through PBS}"
+: "${W:?set W to the campaign directory containing fig4/}"
+: "${KRAKEN_SRC:?set KRAKEN_SRC to the extracted KrakeNN 0.8.0 tree}"
+: "${KRAKEN_COMMIT:?set KRAKEN_COMMIT to the commit of that tree}"
+: "${FIG4_OUT:?set FIG4_OUT to the smoke or production output directory}"
+: "${FIG4_STEP:?set FIG4_STEP to smoke, stage0 or fits}"
+
+# The run excluded here one GPU node of its cluster whose driver failed at start;
+# add a similar host guard for your own cluster if needed. The Julia script
+# stops at start with an error if CUDA is not functional.
+case "$FIG4_STEP" in
+    smoke|stage0|fits) ;;
+    *) echo "Invalid FIG4_STEP: $FIG4_STEP"; exit 2 ;;
+esac
+for path in "$W" "$KRAKEN_SRC" "$FIG4_OUT"; do
+    [[ "$path" = /* ]] || { echo "Use absolute paths: $path"; exit 2; }
+done
+src="$W/fig4"
+[[ -f "$src/hidden_cylinders_windows.jl" && -f "$src/Project.toml" ]]
+[[ -f "$KRAKEN_SRC/Project.toml" ]]
+
+mkdir -p "$W/jobs" "$FIG4_OUT"
+job="$W/jobs/$PBS_JOBID"
+mkdir "$job"
+printf 'Started %s on %s for %s\n' "$(date -Is)" "$(hostname -s)" "$FIG4_STEP" > "$job/status.txt"
+trap 'status=$?; printf "Finished %s with exit=%s\n" "$(date -Is)" "$status" >> "$job/status.txt"' EXIT
+nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader > "$job/gpu.txt"
+cat "$job/gpu.txt"
+
+if [[ -z "${JULIA_BIN:-}" ]]; then
+    JULIA_BIN=$(compgen -G "$HOME/.julia/juliaup/julia-1.12*/bin/julia" | sort -V | tail -n 1) ||
+        { echo "Set JULIA_BIN to the Julia 1.12 executable"; exit 6; }
+fi
+[[ -x "$JULIA_BIN" ]] || { echo "Julia not executable: $JULIA_BIN"; exit 6; }
+read -r -a cpu_flags <<< "${JULIA_CPU_FLAGS:--C x86-64-v3}"
+export JULIA_NUM_THREADS=${NCPUS:-8}
+export JULIA_CUDA_USE_COMPAT=false
+export JULIA_PKG_OFFLINE=true
+export JULIA_LOAD_PATH=@:@stdlib
+export HO_BACKEND=cuda
+unset FIG4_CHECK_PARAMS
+
+setup="$FIG4_OUT/setup"
+ENVD="$setup/env"
+depot="$setup/depot"
+J=("$JULIA_BIN" --startup-file=no "${cpu_flags[@]}" "--project=$ENVD")
+if [[ "$FIG4_STEP" = fits ]]; then
+    [[ -s "$FIG4_OUT/stage0/ready.toml" && -s "$ENVD/Manifest.toml" && -d "$depot" ]] ||
+        { echo "Stage 0 must finish successfully before fits"; exit 5; }
+    mkdir "$job/depot"
+    export JULIA_DEPOT_PATH="$job/depot:$depot${SEED_DEPOT:+:$SEED_DEPOT}"
+else
+    # mkdir claims this directory exclusively. A second setup cannot write to it.
+    mkdir "$setup"
+    mkdir "$ENVD" "$depot"
+    cp "$src/Project.toml" "$ENVD/Project.toml"
+    ln -s "$KRAKEN_SRC" "$setup/krakenn-src"
+    export JULIA_DEPOT_PATH="$depot${SEED_DEPOT:+:$SEED_DEPOT}"
+    # Packages are installed inside the job (never on the login node), online as in
+    # run_hidden_obstacles.pbs; every Julia call after this setup runs offline.
+    if ! JULIA_PKG_OFFLINE=false "${J[@]}" -e '
+        using Pkg
+        isempty(Pkg.Registry.reachable_registries()) && Pkg.Registry.add("General")
+        Pkg.resolve()
+        Pkg.instantiate()
+        Pkg.precompile()
+        using CUDA, CUDSS
+        CUDA.precompile_runtime()
+    ' > "$job/setup.txt" 2>&1; then
+        tail -n 40 "$job/setup.txt"
+        exit 5
+    fi
+fi
+
+run=("${J[@]}" "$src/hidden_cylinders_windows.jl")
+printf -v FIG4_COMMAND '%q ' "${run[@]}"
+export FIG4_COMMAND
+printf '%s\n' "$FIG4_COMMAND" > "$job/command.txt"
+rc=0
+"${run[@]}" > "$job/run.txt" 2>&1 || rc=$?
+summary="$FIG4_OUT/$FIG4_STEP/summary.txt"
+if [[ -f "$summary" ]]; then
+    cat "$summary"
+fi
+if [[ "$rc" -ne 0 ]]; then
+    tail -n 35 "$job/run.txt"
+fi
+echo "Fig. 4 $FIG4_STEP exit=$rc, logs: $job, outputs: $FIG4_OUT"
+exit "$rc"

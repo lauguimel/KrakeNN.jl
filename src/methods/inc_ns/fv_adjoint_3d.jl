@@ -18,10 +18,16 @@
 _fv_nflow(p::FVSteadyProblem3D) = 4
 
 _fv_with(p::FVSteadyProblem3D; nu = p.nu, bvel = p.bvel, src = p.src, visc = p.visc,
-         immersed = p.immersed, energy = p.energy, flowrate = p.flowrate) =
-    FVSteadyProblem3D(p.grid, p.tag, nu, bvel, src, visc, immersed, energy, flowrate)
+         immersed = p.immersed, energy = p.energy, flowrate = p.flowrate,
+         conformation = p.conformation) =
+    FVSteadyProblem3D(p.grid, p.tag, nu, bvel, src, visc, immersed, energy, flowrate, conformation)
 
 _fv_host_problem(p::FVSteadyProblem3D) = p.nu isa Array ? p : fv_adapt(Array, p)
+
+# fv_set_params! keeps the state-independent law data of the mapped problem:
+# viscosity model and conformation coefficients (lambda, nu_p, theta). Copying
+# the viscosity model alone would silently keep the old relaxation coefficients.
+_fv_with_law(p::FVSteadyProblem3D, P) = _fv_with(p; visc = P.visc, conformation = P.conformation)
 
 # fv_set_params! validates the mapped viscosity model against the grid
 _fv_validate_viscosity(v::FVLawViscosity, g::FVGrid3D, nu) = _fv3_validate_viscosity(v, g, nu)
@@ -122,6 +128,14 @@ end
 _fv_nu_gather!(backend, ws, prob::FVSteadyProblem3D, off, ::Val{N}) where {N} =
     _fv3_nu_gather_kernel!(backend, 64)(ws.s, ws.λ, ws.Rd, prob.tag, ws.nucolors, prob.grid, off,
                                         Val(N); ndrange = (prob.grid.Nx, prob.grid.Ny, prob.grid.Nz))
+
+# Immersed sections (fv_immersed_section_3d.jl): the adjoint, tangent and PIV
+# gradient paths do not differentiate the immersed wall branch; refuse them.
+# The second method keeps law problems unambiguous against _FVLawProblem3D.
+_fv3_immersed_adjoint_error() = throw(ArgumentError(
+    "the 3D adjoint is not available with an immersed section (FVImmersedSection3D)"))
+_fv_require_adjoint_map(prob::_FVImmersedProblem3D, map) = _fv3_immersed_adjoint_error()
+_fv_require_adjoint_map(prob::_FVImmersedLawProblem3D, ::FVLawParameters) = _fv3_immersed_adjoint_error()
 
 # ------------------------------------------------------------------ law parameters
 const _FVLawProblem3D = FVSteadyProblem3D{<:FVGrid3D,<:Any,<:Any,<:Any,<:Any,<:FVLawViscosity}
@@ -228,8 +242,9 @@ end
     @inbounds nuP = prob.nu[i, j, k]
     # bound to the state temperature when the law reads it (identity otherwise)
     visc = _fv_bind_viscosity(prob.visc, U, g)
-    nuw = _fv_wall_nu3(visc, nuP, _fv3_face_grad(Gt, n, sx, du, dv, dw), i, j, k)
-    t = _fv3_traction(nuw, n, sx, du, dv, dw, Gt)
+    Gf = _fv3_face_grad(Gt, n, sx, du, dv, dw)
+    nuw = _fv_wall_nu3(visc, nuP, Gf, i, j, k)
+    t = _fv3_wall_stress(visc, _fv3_traction(nuw, n, sx, du, dv, dw, Gt), Gf, n, sx, i, j, k)
     pf = pP
     if f.pressure === :linear
         dop = isodd(d) ? d + 1 : d - 1

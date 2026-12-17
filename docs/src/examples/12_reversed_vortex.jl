@@ -155,7 +155,7 @@ result_cls = run_advection_2d(; Nx=N, Ny=N, max_steps=max_steps,
 # The error map shows that the largest deviations from the initial shape occur
 # along the path traced by the thin filament.  This is expected: the thinnest
 # parts of the filament (near the spiral tip) are most affected by numerical
-# diffusion, and this diffused material cannot be fully recovered during the
+# diffusion, and this diffused material cannot be recovered completely during the
 # reversal phase.
 #
 # ---

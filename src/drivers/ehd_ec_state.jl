@@ -24,8 +24,7 @@ Everything the 2D electroconvection solver carries from one cycle to the next.
   where each potential solve stops, hence the trajectory: it belongs to the
   `identity` class of the EC checkpoint like `phi_tol` (src/drivers/ehd_ec_checkpoint.jl,
   `docs/platform/07-STATE-CONTRACT.md`, section 3). A restore with a different or
-  missing `field_tol` is refused; there is no identity default, since no EC
-  checkpoint (schema 1) was released before issue #23.
+  missing `field_tol` is refused; there is no identity default.
 - Dynamic state: the three population pairs (`phi_f_*`, `q_f_*`, `f_*`), the force
   history `Fx_prev` / `Fy_prev`, `qfield`, and `phi` (under `phi_scheme = :direct`
   it lags the charge by one cycle and cannot be rebuilt from populations).
@@ -127,7 +126,7 @@ and the field is zero. `field_tol` bounds that change, not the error of `E`: onc
 diffusive mode of the pseudo-time iteration dominates, the relative error is about
 `κ * field_tol`, `κ ≈ (Ny - 1)^2 / (8 * gamma * π^2)` (about 5, 22 and 380 on
 8x12, 16x24 and 60x96 at `gamma = 0.3`). `field_tol = Inf` disables the field check
-(the rule before issue #23) and is reserved for non-regression comparisons. In
+and is reserved for non-regression comparisons with potential-only stopping. In
 `Float32` on grids with `Ny - 1 ≳ 100` the iteration freezes at bit level before
 `E` converges and the check accepts regardless of `field_tol`: use
 `phi_scheme = :direct` or `Float64` for an accurate `E`. Keep `phi_max_iter` a

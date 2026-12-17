@@ -213,10 +213,11 @@ function _fv_gnf_jacobian_pattern(prob::FVSteadyProblem2D)
                 for c in cells
                     pushuv(row, c)
                 end
-                if _fv_has_state_temperature(prob.visc)
-                    push!(I, row); push!(J, fv_index(g, i, j, _fv_scalar_slot(g.layout, 1)))
+                for scalar in _fv_state_scalar_slots(prob.visc)
+                    slot = _fv_scalar_slot(g.layout, scalar)
+                    push!(I, row); push!(J, fv_index(g, i, j, slot))
                     if kind == _FV_F_INT
-                        push!(I, row); push!(J, fv_index(g, ii, jj, _fv_scalar_slot(g.layout, 1)))
+                        push!(I, row); push!(J, fv_index(g, ii, jj, slot))
                     end
                 end
             end

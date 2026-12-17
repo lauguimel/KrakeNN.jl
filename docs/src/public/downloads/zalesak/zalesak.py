@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-r"""Reproduce the Kraken.jl example-11 Zalesak-disk VOF field figure.
+r"""Reproduce the KrakeNN.jl example-11 Zalesak-disk VOF field figure.
 
 Reads ``zalesak.csv`` (tidy columns: x, y, C) sitting next to this script,
 pivots it back to a 2-D lattice and draws the volume-fraction heatmap (the final
@@ -14,7 +14,7 @@ Styling: uses the shared ``krakendark`` layer if it can be found (via
 otherwise falls back to a clean self-contained dark matplotlib style, so the
 script is portable for anyone who downloads it.
 
-Env (Kraken docs): conda run -n kraken-v0-3-figures python zalesak.py
+Env (KrakeNN docs): conda run -n kraken-v0-3-figures python zalesak.py
 """
 from __future__ import annotations
 

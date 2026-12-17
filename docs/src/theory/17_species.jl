@@ -8,8 +8,8 @@
 # hydrodynamic solver but have their own relaxation rate.
 #
 # **References**:
-# He et al. (1998) [he1998novel](@cite he1998novel),
-# Krüger et al. (2017) [kruger2017lattice](@cite kruger2017lattice) §6.
+# [He et al. (1998)](@cite he1998novel),
+# [Krüger et al. (2017)](@cite kruger2017lattice) §6.
 #
 # ## Governing equation
 #

@@ -40,28 +40,44 @@ const sectionedSidebar: Record<string, any[]> = {
   // Guide
   '/installation': section('Guide'),
   '/getting_started': section('Guide'),
-  '/concepts_index': section('Guide'),
-  '/capabilities': section('Guide'),
-  '/architecture': section('Guide'),
-  '/users/krk-reference': section('Guide'),
-  '/users/incompressible-navier-stokes': section('Guide'),
+  '/users/fv-thermal': section('Guide'),
   '/users/simulation-state-checkpoints': section('Guide'),
-  // Examples (grouped by physics; two pages re-homed from users/tutorials/)
+  // Learn from a flow (parameter catalogue, fit loop, networks as laws)
+  '/users/learn-from-a-flow': section('Learn from a flow'),
+  '/users/how-a-fit-works': section('Learn from a flow'),
+  '/users/how-the-gradient-is-computed': section('Learn from a flow'),
+  '/users/networks-as-laws': section('Learn from a flow'),
+  // Examples (fit and gradient examples, then classical flows; two classical
+  // pages live under users/tutorials/). The four former examples below are
+  // validation cases now: VitePress sorts keys by path depth and keeps this
+  // order on ties, so these entries win over '/examples/'.
+  '/examples/02_couette_2d': section('Validation'),
+  '/examples/03_taylor_green_2d': section('Validation'),
+  '/examples/07_heat_conduction': section('Validation'),
+  '/examples/09_hagen_poiseuille': section('Validation'),
   '/users/tutorials/': section('Examples'),
   '/examples/': section('Examples'),
-  // Benchmarks (validation cases + performance)
-  '/users/benchmarks/': section('Benchmarks'),
-  '/benchmarks/': section('Benchmarks'),
-  // Reference (.krk DSL + API + Julia API + Theory)
+  // Methods (finite volumes, lattice Boltzmann theory, physics modules)
+  '/users/incompressible-navier-stokes': section('Methods'),
+  '/methods/': section('Methods'),
+  '/concepts_index': section('Methods'),
+  '/theory/': section('Methods'),
+  // Validation (overview, one page per solver family, execution; hidden case pages)
+  '/users/benchmarks/': section('Validation'),
+  '/benchmarks/': section('Validation'),
+  // Reference (capabilities, architecture, .krk, API, bibliography)
+  '/capabilities': section('Reference'),
+  '/architecture': section('Reference'),
+  '/users/krk-reference': section('Reference'),
   '/krk/': section('Reference'),
   '/api/': section('Reference'),
-  '/theory/': section('Reference'),
   '/references': section('Reference'),
   '/': flatSidebar,
 }
 
+// The top menu shows the six sections only; the logo already links home.
 const nav = [
-  ...navTemp.nav as unknown as any[],
+  ...(navTemp.nav as unknown as any[]).filter((x: any) => !(x && x.text === 'Home')),
   {
     component: 'VersionPicker'
   }

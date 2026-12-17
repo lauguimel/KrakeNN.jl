@@ -11,8 +11,8 @@
 # existing stream/collide/BC kernels unchanged.
 #
 # **References**:
-# Filippova & Hänel (1998) [filippova1998grid](@cite filippova1998grid),
-# Dupuis & Chopard (2003) [dupuis2003theory](@cite dupuis2003theory).
+# [Filippova & Hänel (1998)](@cite filippova1998grid),
+# [Dupuis & Chopard (2003)](@cite dupuis2003theory).
 #
 # ## Refinement structure
 #

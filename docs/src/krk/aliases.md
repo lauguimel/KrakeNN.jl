@@ -115,4 +115,4 @@ elseif axis == "y"
 end
 ```
 
-Source: `src/io/kraken_parser.jl`.
+Source: `src/io/krk/directives.jl`.

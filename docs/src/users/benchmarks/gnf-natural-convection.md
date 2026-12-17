@@ -1,22 +1,23 @@
 # Generalised Newtonian natural convection
 
-Natural convection of a generalised Newtonian fluid (viscosity depending on the
-local shear rate) in a differentially heated square cavity: hot west wall, cold east
-wall, adiabatic top and bottom, no-slip walls. Driver
-`run_natural_convection_gnf_2d`, which couples the thermal double-distribution
-D2Q9 solver of the [Newtonian cavity](thermal-natural-convection.md) to the
-shear-rate-dependent collision of the rheology chapter of the theory section
-([rheology theory page](../../theory/14_rheology.md)).
+This page checks natural convection of a power-law fluid in a differentially heated
+square cavity (hot west wall, cold east wall, adiabatic top and bottom) against published
+Nusselt numbers.
 
-> **Status: CPU-validated, N ≤ 96; GPU run at N = 64, 128 and 256.** The
-> Newtonian limit, one De Vahl Davis point and two power-law points of Turan et
-> al. (2011) are checked by the unit test. Eight power-law cases of that paper
-> were run on CPU at N = 32 to 96, and the six Pr = 10 cases on one A100 at
-> N = 64, 128 and 256 (see [the GPU comparison](#Comparison-with-Turan-et-al.-(2011),-GPU)).
-> One of the six, Ra = 10⁴ with ``n`` = 1.8, is not converged.
+**Reference**: [Turan et al. (2011)](@cite turan2011laminar), Nu read from their figures,
+Pr = 10; Newtonian limit against [de Vahl Davis (1983)](@cite devahldavis1983).
+
+**Setup**:
+
+- Driver `run_natural_convection_gnf_2d`: the thermal solver of the
+  [Newtonian cavity](thermal-natural-convection.md) with a shear-rate-dependent
+  viscosity ([rheology theory page](../../theory/14_rheology.md)).
+- Power law built by `cavity_powerlaw`, so Ra and Pr follow the paper's definitions.
+- CPU, Float64, N = 32 to 96; the six Pr = 10 cases also on one A100 at N = 64 to 256.
+- Viscosity clipped to `[1e-3, 2.0]`.
 
 !!! warning "Turan et al. comparisons measured before v0.7"
-    The two Turan et al. (2011) tables, the `nu0` check of the correspondence
+    The two [Turan et al. (2011)](@cite turan2011laminar) tables, the `nu0` check of the correspondence
     section and the readings that follow each table were measured before
     v0.7: Nu was averaged over rows `2 … N − 1`, and the adiabatic top and
     bottom walls bounced back the diagonal thermal populations. Since v0.7,
@@ -26,10 +27,27 @@ shear-rate-dependent collision of the rheology chapter of the theory section
     re-measured (the GPU ones on GPU), treat them as pre-v0.7 values. On CPU at N = 48,
     the change moves Nu from 1.9933 to 1.9843 at Ra = 10³, ``n`` = 0.6, and
     the Ra = 10⁴ extrapolated value from 5.393 to 5.3765. The code outputs and
-    the [What was validated](#What-was-validated) table are re-measured for
-    v0.7.
+    the test table in the block below are re-measured for v0.7.
 
-## Definitions
+| Ra | ``n`` | Turan et al. Nu | KrakeNN Nu (N = 64) |
+|---|---|---|---|
+| 10³ | 0.6 | 2.07 ± 0.07 | 1.9931 |
+| 10³ | 1.0 | 1.14 ± 0.02 | 1.1201 |
+| 10³ | 1.8 | 1.01 ± 0.005 | 1.0088 |
+| 10⁴ | 0.6 | 5.40 ± 0.02 | 5.3678 |
+| 10⁴ | 0.8 | 3.38 ± 0.02 | 3.3564 |
+| 10⁴ | 1.0 | 2.29 ± 0.015 | 2.2980 |
+| 10⁴ | 1.4 | 1.36 ± 0.01 | 1.3676 (`nu0` = 0.1) |
+| 10⁴ | 1.8 | 1.10 ± 0.01 | not converged |
+
+**Verdict**: at Ra = 10⁴, for ``n`` = 0.6 to 1.4, KrakeNN agrees with the paper within
+0.7 % on a 64² grid. At Ra = 10³, ``n`` = 0.6, it is 3.7 % below, a gap that does not
+change with the grid and is probably a figure-reading offset (not proved). Ra = 10⁴,
+``n`` = 1.8 has no validated value.
+
+::: details How this is tested
+
+### Definitions
 
 Ra and Pr are defined with the **reference kinematic viscosity** ``\nu_0``
 (`nu0`), not with a reference shear rate:
@@ -52,9 +70,9 @@ K = \nu_0\left(\frac{\alpha}{H^2}\right)^{1-n},
 
 so that the viscosity equals ``\nu_0`` at the shear rate ``\alpha/H^2``.
 
-### Correspondence with Turan et al. (2011)
+#### Correspondence with Turan et al. (2011)
 
-Turan, Sachdeva, Chakraborty and Poole (2011) define a nominal viscosity from
+[Turan, Sachdeva, Chakraborty and Poole (2011)](@cite turan2011laminar) define a nominal viscosity from
 the characteristic shear rate ``\alpha/L^2`` (their Eq. 5),
 ``\nu_\text{nom} = (K/\rho)\,(\alpha/L^2)^{n-1}``, and use it in Ra and Pr
 (their Eq. 6):
@@ -69,7 +87,7 @@ With `cavity_powerlaw`, ``\nu_0`` is exactly their ``\nu_\text{nom}``: inserting
 expressions with ``L = H``. Their shear-rate invariant
 ``\sqrt{e_{kl}e_{kl}/2}`` (with ``e_{ij} = 2S_{ij}``) is the one used by KrakeNN.
 
-| Turan et al. (2011) | KrakeNN keyword or quantity |
+| [Turan et al. (2011)](@cite turan2011laminar) | KrakeNN keyword or quantity |
 |---|---|
 | ``L`` | `H = N` (lattice units) |
 | ``K/\rho`` | `K` of the `PowerLaw` built by `cavity_powerlaw` |
@@ -107,7 +125,7 @@ equations with a finite-volume code on a 100 × 100 non-uniform mesh):
 - the paper's power-law data are for Pr ≥ 10; Pr = 0.71 is used here only for the
   Newtonian benchmark.
 
-## Run it on CPU
+### Run it on CPU
 
 This runs in about two seconds per index on a laptop CPU (N = 32, Ra = 10⁴,
 Pr = 0.71):
@@ -127,7 +145,7 @@ for n in (0.8, 1.0, 1.2)
 end
 ```
 
-Output measured on 2026-11-04 (v0.7, CPU, Float64):
+Output (v0.7, CPU, Float64):
 
 ```
 n=0.8 Nu=3.013 steps=8000 converged=true clamped=0.0
@@ -135,7 +153,7 @@ n=1.0 Nu=2.239 steps=8000 converged=true clamped=0.0
 n=1.2 Nu=1.689 steps=8000 converged=true clamped=0.0
 ```
 
-Pr = 0.71 lies outside the power-law data of Turan et al. (2011), so these values
+Pr = 0.71 lies outside the power-law data of [Turan et al. (2011)](@cite turan2011laminar), so these values
 have no published counterpart. For a case of the paper, use Pr = 10 or more:
 
 ```julia
@@ -172,7 +190,7 @@ write in the block; the `cavity_powerlaw` scaling is not applied, so Ra and Pr
 follow the Turan definitions only if you write ``K = \nu_0(\alpha/H^2)^{1-n}``
 yourself.
 
-## Comparison with Turan et al. (2011), CPU
+### Comparison with Turan et al. (2011), CPU
 
 Pr = 10. Paper values are read from their figures (no table gives them), with the
 reading uncertainty in brackets; page numbers are journal pages. KrakeNN: CPU,
@@ -212,8 +230,8 @@ Reading of the table:
 - At Ra = 10⁴, for ``n`` = 0.6 to 1.4 (``n`` = 1.4 with `nu0` = 0.1), KrakeNN
   agrees with the paper within 0.7 % on a 64² grid, and within 0.2 % after
   extrapolation for ``n`` = 0.6. The same
-  mapping of Ra and Pr is used at every point, so this rules out a mismatch of
-  definitions between KrakeNN and the paper.
+  mapping of Ra and Pr is used at every point, so a mismatch of
+  definitions is unlikely between KrakeNN and the paper.
 - At Ra = 10³, ``n`` = 0.6, KrakeNN is 3.7 % below the paper value, just outside
   its reading uncertainty. This gap is not a grid error: Nu changes by 0.05 %
   from N = 48 to N = 96 and by 0.08 % when `nu0` is divided by 3. Its origin is
@@ -236,10 +254,10 @@ Reading of the table:
   last relative change 1.8e-5 per 1000 steps), with 0.1 % of the nodes at
   `nu_max`, and stands 1.1 % below the paper.
 
-## Comparison with Turan et al. (2011), GPU
+### Comparison with Turan et al. (2011), GPU
 
 Same cases and paper values as above, run on one A100 (CUDA, Float64, Julia
-1.12.5) at N = 64, 128 and 256 from commit 1c70037 (tag `archive/gnf-thermal-turan-gpu`); the 20-minute job is archived
+1.12.5) at N = 64, 128 and 256; the 20-minute job is archived
 in `benchmarks/validation/natconv_gnf/results/`. `nu0` is 0.3, except 0.05 for
 ``n`` = 1.8. Each cell is KrakeNN Nu and its signed gap to the paper value; the
 paper values are figure readings with the uncertainty given in the CPU table.
@@ -273,20 +291,19 @@ paper values are figure readings with the uncertainty given in the CPU table.
 
 The 3D refined thermal check (`benchmarks/validate_thermal_ref_3d_gpu.jl`)
 reproduces on GPU the defect seen on CPU (conduction error 3.5e-2 against a 0.02
-gate; refined coarse Nu 7.12 against 1.085); grid refinement is under development
-and not validated (issue #98).
+gate; refined coarse Nu 7.12 against 1.085); grid refinement is in development
+and not validated.
 
-## What was validated
+### What was validated
 
-All checks are in `test/test_natconv_gnf.jl` (CPU, Float64), run on 2026-11-04
-with v0.7; all 52 assertions passed (83 s).
+All checks are in `test/test_natconv_gnf.jl` (CPU, Float64), run with v0.7; all 52 assertions passed (83 s).
 
 | Check (testset) | Measured | Gate |
 |---|---|---|
 | ``n = 1`` against the Newtonian driver `run_natural_convection_2d`, N = 64, Ra = 10³ ("Newtonian limit and De Vahl Davis") | Nu = 1.1175 for both, relative gap 0 | gap < 1e-6 |
-| Nu against De Vahl Davis (1983), hot-wall Nu₀ = 1.117 (cavity average 1.118; the test gate uses 1.118), same case | +0.05 % against 1.117 (−0.04 % against 1.118) | < 0.5 % (same frozen gate as `test_thermal.jl`) |
+| Nu against [De Vahl Davis (1983)](@cite devahldavis1983), hot-wall Nu₀ = 1.117 (cavity average 1.118; the test gate uses 1.118), same case | +0.05 % against 1.117 (−0.04 % against 1.118) | < 0.5 % (same frozen gate as `test_thermal.jl`) |
 | Nu against the power-law index, N = 32, Ra = 10⁴, Pr = 0.71 ("QUALITATIVE literature trend") | Nu = 3.013 / 2.239 / 1.689 for ``n`` = 0.8 / 1.0 / 1.2 | Nu(0.8) > Nu(1.0) > Nu(1.2); Nu drift < 1e-5 over three successive 1000-step checks; clamped fraction < 1 % (measured 0.0) |
-| Turan et al. (2011), Ra = 10⁴, Pr = 10, ``n`` = 0.6, N = 32 and 48 extrapolated in 1/N² ("Turan et al. (2011) power-law points, CPU") | Nu = 5.3765, −0.44 % against 5.40 | < 1 %: the reference's own uncertainty (figure reading ± 0.02, i.e. 0.37 %, plus their mesh uncertainty ≤ 0.35 %), rounded up; converged; clamped fraction 0 |
+| [Turan et al. (2011)](@cite turan2011laminar), Ra = 10⁴, Pr = 10, ``n`` = 0.6, N = 32 and 48 extrapolated in 1/N² ("Turan et al. (2011) power-law points, CPU") | Nu = 5.3765, −0.44 % against 5.40 | < 1 %: the reference's own uncertainty (figure reading ± 0.02, i.e. 0.37 %, plus their mesh uncertainty ≤ 0.35 %), rounded up; converged; clamped fraction 0 |
 | Same testset, Ra = 10³, ``n`` = 0.6, N = 48 | Nu = 1.9843 (−4.1 % against 2.07) | within 0.1 % of KrakeNN's own converged value 1.98434 (regression gate); the gap to the paper is documented above, not gated |
 | Carreau-Yasuda, N = 8, 5 steps ("Carreau-Yasuda cavity API") | finite fields, viscosity between ``\eta_\infty`` and ``\eta_0`` | smoke test only |
 | `.krk` case reaches the driver ("Parsed thermal rheology reaches run_simulation") | `power_law` block routed, 5 steps, finite fields | smoke test only |
@@ -310,7 +327,7 @@ Reading of the table:
   any change of the discrete solution fails, and the 4.1 % gap stays
   documented.
 
-## Not yet verified
+### Not yet verified
 
 - **GPU coverage.** The six cases were run on one A100 only. Ra = 10⁴ with
   ``n`` = 1.8 did not converge at any N, so it has no validated value. The older
@@ -324,13 +341,14 @@ Reading of the table:
 - **Pr dependence** is not checked: all power-law comparisons use Pr = 10.
 - **Float32** was not tested.
 
-## References
+### References
 
-de Vahl Davis, G. (1983), *Natural convection of air in a square cavity: a bench
+[de Vahl Davis, G. (1983)](@cite devahldavis1983), *Natural convection of air in a square cavity: a bench
 mark numerical solution*, Int. J. Numer. Methods Fluids 3, 249-264,
 DOI 10.1002/fld.1650030305.
 
-Turan, O., Sachdeva, A., Chakraborty, N., Poole, R.J. (2011), *Laminar natural
+[Turan, O., Sachdeva, A., Chakraborty, N., Poole, R.J. (2011)](@cite turan2011laminar), *Laminar natural
 convection of power-law fluids in a square enclosure with differentially heated
 side walls subjected to constant temperatures*, J. Non-Newtonian Fluid Mech. 166,
 1049-1063, DOI 10.1016/j.jnnfm.2011.06.003.
+:::

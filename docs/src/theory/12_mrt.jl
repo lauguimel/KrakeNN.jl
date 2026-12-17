@@ -13,9 +13,9 @@
 # by relaxing each moment independently, providing additional free parameters
 # to damp non-physical modes without affecting the hydrodynamic behaviour.
 #
-# **References**: Lallemand & Luo (2000) [lallemand2000theory](@cite lallemand2000theory),
-# d'Humières (2002) [dhumieres2002multiple](@cite dhumieres2002multiple),
-# Krüger et al. (2017) [kruger2017lattice](@cite kruger2017lattice) §10.
+# **References**: [Lallemand & Luo (2000)](@cite lallemand2000theory),
+# [d'Humières (2002)](@cite dhumieres2002multiple),
+# [Krüger et al. (2017)](@cite kruger2017lattice) §10.
 #
 # ## Moment space transform
 #
@@ -40,7 +40,7 @@
 # - ``q_x, q_y`` — energy flux components
 # - ``p_{xx}, p_{xy}`` — stress tensor components
 #
-# The transformation matrix ``\mathsf{M}`` from Lallemand & Luo (2000)
+# The transformation matrix ``\mathsf{M}`` from [Lallemand & Luo (2000)](@cite lallemand2000theory)
 # for D2Q9 with ordering (rest, E, N, W, S, NE, NW, SW, SE) is:
 #
 # ```math

@@ -156,7 +156,7 @@ We load the Basilisk interface data for the same (Re, δ) at a matching
 physical time.
 
 ```julia
-basilisk_dir = "/Users/guillaume/Documents/Recherche/Rheodrop/data/numerical/ds_num"
+basilisk_dir = "<path-to-basilisk-data>"
 t_phys = 10_000 * u_lb / R0
 
 bas_file = find_basilisk_snapshot(basilisk_dir, Re, δ, 155.0; tol=1.0)

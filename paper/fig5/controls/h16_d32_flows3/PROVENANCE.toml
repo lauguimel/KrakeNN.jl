@@ -1,0 +1,12 @@
+# Written after the run from ../../run.log and ../../env/setup.log (the fit script itself stores no commit).
+run = "h16_d32_flows3"
+archive_commit = "eae5e52292e7440267aaa3e69623228620efb77b"   # git get-tar-commit-id of release.tar, run.log line 2
+archive_sha256 = "593c4226c70ca08abd44c67b723b7349ed5190eb608d2fcc30590ed4d2a99156"   # run.log line 3
+host = "<workstation>"
+gpu = "NVIDIA RTX A6000, 49140 MiB, driver 535.309.01, <gpu-uuid>"   # run.log line 4
+julia = "1.12.6"
+packages = "KrakeNN 0.8.0-rc1 (archive), CUDA 6.4.1, CUDSS 1.0.0, ForwardDiff 1.4.7, KernelAbstractions 0.9.45; CUDA runtime 12.9.0 (artifact), driver for CUDA 12.2"
+start = "2026-12-01T21:00:59+01:00"
+end = "2026-12-01T21:03:33+01:00"
+wall_s_outer = 153   # run.log line 6, aqua_fit.sh call including Julia start-up
+command = "CYFIT_BACKEND=cuda CYFIT_H=1/16 CYFIT_DATA_H=1/32 CYFIT_NOISE=0.01 CYFIT_SEED=1 CYFIT_MAXITER=800 CYFIT_START=0.2,1.0,0.95,1.5 CYFIT_FIT_G=1 CYFIT_FORCES=1.25,5,20 CYFIT_TAG=h16_d32_flows3 bash src/benchmarks/fv_constriction_cy/aqua_fit.sh"

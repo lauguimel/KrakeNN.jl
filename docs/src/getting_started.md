@@ -1,21 +1,23 @@
 # Getting started
 
-This page walks you through your first KrakeNN simulation end-to-end:
-installing the package, running the classic 2D lid-driven cavity, looking
-at the result, and then pointing you to the parts of the documentation
-that match your interests.
+This page installs KrakeNN and runs a first flow, the classic 2D lid-driven
+cavity, from a `.krk` case file. It then points to the first fit: learning a
+flow parameter from flow data.
 
-If you already know Julia but have never run a Lattice Boltzmann
-simulation — the method this walkthrough uses — this is the right place
-to start.
+KrakeNN computes flows and, for a steady flow, the gradient of a measured
+quantity with respect to the flow parameters (the viscosity law, the driving force, a wall
+speed, a body shape), so that the parameters can be fitted to data. Running a
+plain flow first checks the install and shows how a case is described. The
+walkthrough uses the lattice Boltzmann method, because it is the solver a `.krk`
+file drives; the fits mostly use the steady finite-volume solver, from Julia.
 
 ## 1. Install KrakeNN
 
-From a Julia REPL (Julia 1.10 or later):
+From a Julia REPL (Julia 1.11 or later):
 
 ```julia
 using Pkg
-Pkg.add(url="https://github.com/lauguimel/KrakeNN.jl")
+Pkg.add(url="https://github.com/lauguimel/KrakeNN.jl", rev="v0.8.0")
 ```
 
 Or, if you have cloned the repository and want a development checkout:
@@ -26,8 +28,7 @@ Pkg.activate("/path/to/KrakeNN")
 Pkg.instantiate()
 ```
 
-See [Installation](installation.md) for GPU setup (Metal on Apple
-Silicon, CUDA on NVIDIA).
+See [Installation](installation.md) for GPU setup (CUDA on NVIDIA GPUs).
 
 ## 2. Your first simulation
 
@@ -47,8 +48,8 @@ println("Lattice: ", setup.lattice,
         "  grid: ", setup.domain.Nx, "×", setup.domain.Ny,
         "  steps: ", setup.max_steps)
 
-# Run on CPU (default). On Apple Silicon / NVIDIA, pass a GPU backend.
-result = run_simulation(setup)
+# Run on CPU (default). On an NVIDIA GPU, pass the CUDA backend (below).
+result = run_simulation("examples/cavity.krk"; max_steps=100)
 
 # A quick diagnostic: peak speed in the cavity
 using Statistics
@@ -62,8 +63,8 @@ working.
 To run on a GPU instead, pass the backend explicitly:
 
 ```julia
-using Metal                 # or: using CUDA
-run_simulation(setup; backend=MetalBackend())   # CUDABackend() for NVIDIA
+using CUDA
+run_simulation("examples/cavity.krk"; backend=CUDABackend(), max_steps=100)
 ```
 
 ## 3. Visualize the result
@@ -72,15 +73,16 @@ You have two options.
 
 ### Option A — ParaView via VTK
 
-The `.krk` file has an `Output` block that writes VTK snapshots to
-`results/`. After the run finishes, open the latest `.vti` / `.vtr` file
+The short check above stops before the file writes a snapshot. For a full run,
+use an NVIDIA GPU and remove `max_steps=100`. The `Output` block writes VTK
+snapshots to `output/`; after the run finishes, open the latest `.vti` / `.vtr` file
 in [ParaView](https://www.paraview.org). Good first fields to look at
 are velocity magnitude and pressure.
 
 ![Cavity centerline profiles](assets/figures/cavity_centerlines.png)
 
 The figure above compares KrakeNN's centerline velocity profiles
-against the reference data of Ghia et al. (1982).
+against the reference data of [Ghia et al. (1982)](@cite ghia1982high).
 
 ## 4. What just happened?
 
@@ -106,6 +108,11 @@ populations.
 
 ## 5. Where to go next
 
+- Fit a flow parameter: [What can be learned from a flow](users/learn-from-a-flow.md)
+  lists the parameters, and [How a fit works](users/how-a-fit-works.md) walks
+  through the loop (solve, compare with data, gradient, update) in Julia.
+- Put a network in place of a law of the flow, such as the viscosity:
+  [Networks as laws](users/networks-as-laws.md).
 - New to LBM? Read the [Concepts index](concepts_index.md) — it maps
   every theory page to the examples that use it.
 - Want a single-phase validation benchmark?

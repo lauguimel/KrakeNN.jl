@@ -83,13 +83,16 @@ apply) on the assembled matrix. Preconditioners, by `precond`:
 
 `precond = :auto` (default) is resolved per matrix by
 [`lin_factorize`](@ref) to the measured setting of each case (block layout
-and grid geometry as set by `fv_newton_solver`, grid with more than one cell
-along z):
+and grid geometry as set by `fv_newton_solver`; 4 and 5 fields per cell need
+a grid with more than one cell along z, 10 fields do not):
 
-- 3D without energy equation (4 fields per cell, pressure in slot 4): Vanka
-  multigrid, `precond = :vanka` with `vanka_prolong = :constant` (and
-  `vanka_omega`, default 0.5), the configuration that passes the D2 gate and
-  runs V5;
+- 3D without energy equation (4 fields per cell, pressure in slot 4), and 3D
+  with conformation unknowns (10 fields per cell, also on a planar grid with
+  Nz = 1): Vanka multigrid,
+  `precond = :vanka` with `vanka_prolong = :constant` (and `vanka_omega`,
+  default 0.5), the configuration that passes the D2 gate and runs V5; with
+  conformation, the only option measured to converge on both the duct and the
+  slice (ILU(0) fails from 24³ and from N = 100 on the slice);
 - 3D with energy equation (5 fields per cell, pressure in slot 4): block LSC,
   `precond = :mg, block = :upper, schur_approx = :lsc, mg_cycles = 4`, the
   configuration of the I3 energy runs;
@@ -193,13 +196,20 @@ function _krylov_with(tag::KrylovBackendTag; kw...)
 end
 
 # Tag actually used for the matrix `A` (`precond = :auto` resolved to the
-# measured setting): 3D (geometry with Nz > 1) with 4 fields per cell → P4
-# with constant prolongation (D2 gate, V5); 3D with 5 fields (energy) → P3L
-# with 4 multigrid cycles per block (I3 runs, `fv3d_p3_tag` of
-# benchmarks/fv3d/fv3d_common.jl); otherwise (2D, bare matrices) → P1.
+# measured setting): 3D (geometry with Nz > 1) with 4 fields per cell (flow)
+# or 10 (flow + conformation, any Nz: ILU(0) fails on the slices too, and the
+# Vanka hierarchy treats every axis alike, a one-cell axis included) → Vanka
+# multigrid with constant prolongation (D2 gate, V5; with conformation:
+# benchmarks/fv3d/ve_transpose_measure.jl, where ILU(0) fails from 24³ and
+# from the 100 × 100 slice); 3D with 5 fields
+# (energy) → block LSC with 4 multigrid cycles per block (I3 runs,
+# `fv3d_p3_tag` of benchmarks/fv3d/fv3d_common.jl); otherwise (2D, bare
+# matrices) → ILU(0).
 function _krylov_resolve(tag::KrylovBackendTag, A)
     tag.precond === :auto || return tag
-    is3d = A.nlocal > 0 && A.pslot == 4 && A.geom !== nothing && A.geom.dims[3] > 1
+    layout3d = A.nlocal > 0 && A.pslot == 4 && A.geom !== nothing
+    layout3d && A.nfields == 10 && return _krylov_with(tag; precond = :vanka, vanka_prolong = :constant)
+    is3d = layout3d && A.geom.dims[3] > 1
     is3d && A.nfields == 4 && return _krylov_with(tag; precond = :vanka, vanka_prolong = :constant)
     is3d && A.nfields == 5 &&
         return _krylov_with(tag; precond = :mg, block = :upper, schur_approx = :lsc, mg_cycles = 4)
@@ -581,7 +591,8 @@ end
 # ---- backend hooks: CPU methods here, CuArray methods in the CUDSS extension ----
 
 _krylov_noback(side) = throw(ArgumentError("KrylovBackendTag has no method for arrays of type " *
-    "$(typeof(side.A)); on GPU load `using CUDA, CUDSS` (cuSPARSE ILU(0) / SpSV)"))
+    "$(typeof(side.A)); on GPU add CUDA to the active environment (`] add CUDA`) " *
+    "and CUDSS (`] add CUDSS`), then load `using CUDA, CUDSS` (cuSPARSE ILU(0) / SpSV)"))
 _krylov_ilu0!(side::_KrylovSide) = _krylov_noback(side)
 _krylov_rebuild!(side::_KrylovSide, tag) = _krylov_noback(side)
 _krylov_precond!(z, side::_KrylovSide, v) = _krylov_noback(side)
@@ -945,7 +956,8 @@ end
 # Schur LU hooks: UMFPACK here (host arrays), cuDSS in the CUDSS extension.
 _simple_schur_lu(Srp, Scv, Sval, np) =
     throw(ArgumentError("schur = :lu has no method for arrays of type $(typeof(Sval)); " *
-                        "on GPU load `using CUDA, CUDSS`, or use schur = :ilu0"))
+                        "on GPU add CUDA to the active environment (`] add CUDA`) " *
+                        "and CUDSS (`] add CUDSS`), then load `using CUDA, CUDSS`, or use schur = :ilu0"))
 
 # S̃ is held in CSC form (the transposed CSR pattern), refreshed by a gather.
 struct _SchurCPU{F}

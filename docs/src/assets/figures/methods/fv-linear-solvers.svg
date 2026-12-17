@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="900" height="400" font-family="Inter, Helvetica, Arial, sans-serif">
+<!-- message: which linear solver the FV Newton solver uses: the linsolve keyword picks the branch, precond=:auto picks the preconditioner.
+     source: src/methods/inc_ns/fv_newton.jl (fv_newton_solver), src/solve/linear_solve.jl, ext/KrakeNNCUDSSExt.jl,
+             src/solve/linear_solve_krylov.jl (KrylovBackendTag, _krylov_resolve) -->
+  <defs>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b8b8c0"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="900" height="400" rx="10" fill="#1b1b1f"/>
+
+  <!-- root -->
+  <rect x="330" y="20" width="240" height="56" rx="8" fill="#26262c" stroke="#f0f0f0" stroke-width="1.5"/>
+  <text x="450" y="45" text-anchor="middle" fill="#f0f0f0" font-size="16" font-weight="600">J ΔU = −R</text>
+  <text x="450" y="65" text-anchor="middle" fill="#c8c8d0" font-size="13">keyword  linsolve =</text>
+
+  <!-- three branches -->
+  <rect x="20" y="120" width="260" height="90" rx="8" fill="#26262c" stroke="#4ea1d3" stroke-width="2"/>
+  <text x="150" y="146" text-anchor="middle" fill="#f0f0f0" font-size="15" font-weight="600">CPUBackendTag()</text>
+  <text x="150" y="166" text-anchor="middle" fill="#4ea1d3" font-size="13">default, 2D and 3D</text>
+  <text x="150" y="186" text-anchor="middle" fill="#c8c8d0" font-size="13">sparse LU on the CPU</text>
+  <text x="150" y="202" text-anchor="middle" fill="#c8c8d0" font-size="12">(UMFPACK)</text>
+
+  <rect x="320" y="120" width="260" height="90" rx="8" fill="#26262c" stroke="#55555e" stroke-width="1.5"/>
+  <text x="450" y="146" text-anchor="middle" fill="#f0f0f0" font-size="15" font-weight="600">CUDABackendTag()</text>
+  <text x="450" y="166" text-anchor="middle" fill="#c8c8d0" font-size="13">opt-in, NVIDIA GPU</text>
+  <text x="450" y="186" text-anchor="middle" fill="#c8c8d0" font-size="13">sparse LU on the GPU</text>
+  <text x="450" y="202" text-anchor="middle" fill="#c8c8d0" font-size="12">(cuDSS)</text>
+
+  <rect x="620" y="120" width="260" height="90" rx="8" fill="#26262c" stroke="#55555e" stroke-width="1.5"/>
+  <text x="750" y="146" text-anchor="middle" fill="#f0f0f0" font-size="15" font-weight="600">KrylovBackendTag()</text>
+  <text x="750" y="166" text-anchor="middle" fill="#c8c8d0" font-size="13">opt-in, CPU or GPU</text>
+  <text x="750" y="186" text-anchor="middle" fill="#c8c8d0" font-size="13">GMRES + preconditioner</text>
+  <text x="750" y="202" text-anchor="middle" fill="#c8c8d0" font-size="12">no factor stored</text>
+
+  <g stroke="#b8b8c0" stroke-width="2" fill="none" marker-end="url(#ag)">
+    <path d="M400,76 L150,116"/>
+    <line x1="450" y1="76" x2="450" y2="116"/>
+    <path d="M500,76 L750,116"/>
+    <path d="M750,210 L750,240"/>
+  </g>
+
+  <!-- precond auto -->
+  <text x="750" y="258" text-anchor="middle" fill="#c8c8d0" font-size="13">precond = :auto picks</text>
+  <rect x="470" y="276" width="130" height="80" rx="8" fill="#26262c" stroke="#55555e" stroke-width="1.5"/>
+  <text x="535" y="302" text-anchor="middle" fill="#f0f0f0" font-size="14" font-weight="600">2D</text>
+  <text x="535" y="324" text-anchor="middle" fill="#c8c8d0" font-size="13">ILU(0) of the</text>
+  <text x="535" y="341" text-anchor="middle" fill="#c8c8d0" font-size="13">whole matrix</text>
+
+  <rect x="615" y="276" width="130" height="80" rx="8" fill="#26262c" stroke="#55555e" stroke-width="1.5"/>
+  <text x="680" y="302" text-anchor="middle" fill="#f0f0f0" font-size="14" font-weight="600">3D</text>
+  <text x="680" y="324" text-anchor="middle" fill="#c8c8d0" font-size="13">Vanka</text>
+  <text x="680" y="341" text-anchor="middle" fill="#c8c8d0" font-size="13">multigrid</text>
+
+  <rect x="760" y="276" width="125" height="80" rx="8" fill="#26262c" stroke="#55555e" stroke-width="1.5"/>
+  <text x="822" y="302" text-anchor="middle" fill="#f0f0f0" font-size="14" font-weight="600">3D + energy</text>
+  <text x="822" y="324" text-anchor="middle" fill="#c8c8d0" font-size="13">LSC blocks</text>
+  <text x="822" y="341" text-anchor="middle" fill="#c8c8d0" font-size="13">+ multigrid</text>
+  <g stroke="#b8b8c0" stroke-width="1.5" fill="none" marker-end="url(#ag)">
+    <path d="M700,264 L535,272"/>
+    <line x1="720" y1="264" x2="690" y2="272"/>
+    <path d="M790,264 L822,272"/>
+  </g>
+
+  <text x="20" y="262" fill="#f0f0f0" font-size="14" font-weight="600">Nothing switches by itself</text>
+  <text x="20" y="286" fill="#c8c8d0" font-size="13">A 3D case stays on the CPU direct solver</text>
+  <text x="20" y="304" fill="#c8c8d0" font-size="13">unless you pass another backend.</text>
+  <text x="20" y="338" fill="#8a8a94" font-size="13">Direct: one analysis, then a numeric</text>
+  <text x="20" y="356" fill="#8a8a94" font-size="13">refactorisation per Newton step.</text>
+</svg>

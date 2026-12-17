@@ -2,7 +2,7 @@
     Prediction(observable, value)
 
 The result of [`observe`](@ref): an `AbstractObservable` paired with the value computed for
-it from a solution. This is the quantity compared against data in calibration (Phase 2).
+it from a solution. This is the quantity compared against data in calibration.
 """
 struct Prediction{O,V}
     observable::O
@@ -58,7 +58,7 @@ observe(sol::AbstractSolution, o::FieldReduction) = Prediction(o, o.reducer(samp
 
 Run `problem` with `method` and observe `o` in one call:
 `observe(solve(problem, method; kwargs...), o)`. This is the forward map a calibration loop
-will minimise/differentiate against data (Phase 2).
+will minimise/differentiate against data.
 """
 predict(problem, method::AbstractMethod, o::AbstractObservable; kwargs...) =
     observe(solve(problem, method; kwargs...), o)

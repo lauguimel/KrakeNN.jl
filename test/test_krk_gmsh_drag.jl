@@ -1,2 +1,1 @@
-include(joinpath(@__DIR__, "..", "tmp", "paper_bodyfit_run",
-                 "test_krk_msh_drag.jl"))
+include(joinpath(@__DIR__, "fixtures", "bodyfit", "test_krk_msh_drag.jl"))

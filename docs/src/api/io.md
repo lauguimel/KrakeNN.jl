@@ -18,8 +18,8 @@ optional cleanup.
 | `setup_output_dir` | Create (or clean) a run output directory |
 | `write_snapshot_2d!` | Write one 2D macroscopic snapshot (VTK) |
 | `write_snapshot_3d!` | Write one 3D macroscopic snapshot (VTK) |
-| `write_vtk_multiblock` | Write a multi-block VTK (used by the refinement code, which is under development and not validated) |
-| `write_snapshot_refined_2d!` | Write a refined-domain snapshot (grid refinement is under development and not validated) |
+| `write_vtk_multiblock` | Write a multi-block VTK (used by the refinement code, which is in development and not validated) |
+| `write_snapshot_refined_2d!` | Write a refined-domain snapshot (grid refinement is in development and not validated) |
 | `DiagnosticsLogger` | CSV diagnostics log descriptor |
 | `open_diagnostics` | Open a `DiagnosticsLogger` |
 | `log_diagnostics!` | Append one row (step, residuals, etc.) |

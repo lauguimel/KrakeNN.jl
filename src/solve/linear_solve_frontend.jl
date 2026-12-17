@@ -11,8 +11,8 @@
 #     `lin_factorize` / `lin_solve!` through LinearSolve.jl. Methods live in
 #     `ext/KrakeNNLinearSolveExt.jl`, loaded by `using LinearSolve`.
 #   * `CUDABackendTag` host-matrix entry + CuSparse methods via cuDSS. Methods
-#     live in `ext/KrakeNNCUDSSExt.jl`, loaded by `using CUDSS` (CUDA is already
-#     a strong dep, listed as an extra trigger).
+#     live in `ext/KrakeNNCUDSSExt.jl`, loaded by `using CUDA, CUDSS` after
+#     adding both optional packages to the active environment (`] add CUDA CUDSS`).
 #
 # This file is CPU-only and dependency-free: it defines the tag, the
 # ext-indirection stubs (the KrakeNNOptimExt `_fit_lbfgs` pattern: the stub
@@ -60,7 +60,7 @@ PoissonLinearSolve(; alg = nothing, kwargs...) =
 const _LINEARSOLVE_LOAD_ERROR =
     "Load LinearSolve to enable the PoissonLinearSolve front-end: `using " * "LinearSolve`"
 const _CUDSS_LOAD_ERROR =
-    "Load CUDA and CUDSS to enable the GPU direct backend: `using " * "CUDA, CUDSS`"
+    "Load CUDA and CUDSS to enable the GPU direct backend: add CUDA to the active environment (`] add CUDA`), add CUDSS (`] add CUDSS`), then `using CUDA, CUDSS`"
 
 # Ext-indirection stubs (KrakeNNOptimExt pattern): ext/KrakeNNLinearSolveExt.jl
 # adds the typed methods; these fallbacks raise the load hint.
