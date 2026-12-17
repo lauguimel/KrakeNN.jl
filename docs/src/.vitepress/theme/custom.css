@@ -365,3 +365,8 @@
   .vp-doc table.kraken-matrix th:first-child { width: 26%; padding-left: 6px; }
   .vp-doc table.kraken-matrix tbody th small { font-size: 10px; }
 }
+
+/* Results pages: figure first, then a short caption and a status label. */
+.kraken-result-figure img { width: 100%; height: auto; border-radius: 12px; }
+.kraken-result-figure figcaption { color: var(--vp-c-text-2); margin: 8px 0 20px; }
+.kraken-status { color: var(--vp-c-text-2); font-size: 0.9rem; }
