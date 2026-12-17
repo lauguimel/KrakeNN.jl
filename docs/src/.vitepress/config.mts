@@ -37,6 +37,8 @@ function sections(...names: string[]): any[] {
 }
 
 const sectionedSidebar: Record<string, any[]> = {
+  // Results (one page per result, figure first)
+  '/results/': section('Results'),
   // Guide
   '/installation': section('Guide'),
   '/getting_started': section('Guide'),
@@ -75,7 +77,7 @@ const sectionedSidebar: Record<string, any[]> = {
   '/': flatSidebar,
 }
 
-// The top menu shows the six sections only; the logo already links home.
+// The top menu shows the seven sections only; the logo already links home.
 const nav = [
   ...(navTemp.nav as unknown as any[]).filter((x: any) => !(x && x.text === 'Home')),
   {

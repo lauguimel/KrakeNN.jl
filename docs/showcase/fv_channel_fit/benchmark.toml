@@ -1,0 +1,64 @@
+# Public-safe provenance for the existing channel figure; no execution is implied.
+schema = 1
+id = "showcase-viscosity-channel"
+what = "A viscosity law fitted to solver-generated channel velocity observations."
+command = "FC_OUT=docs/showcase/fv_channel_fit/out julia --project=docs/showcase/fv_channel_fit docs/showcase/fv_channel_fit/fv_channel_fit.jl"
+hardware = "unknown"
+precision = "Float64"
+date = "unknown"
+commit = "unknown"
+status = "unindexed"
+figure = "docs/showcase/fv_channel_fit/plot_fv_channel_fit.py"
+software = "KrakeNN v0.8.0 documentation; original execution version unknown"
+claim_in = ["docs/src/results/viscosity-channel.md"]
+todo = ["Original execution date, hardware model and software revision are not recorded in the portable output summary.", "A documentation build checks files and does not rerun this fit."]
+
+[rerun_cost]
+wall_time = "unknown"
+gpus = 0
+
+[[data]]
+file = "out/fv_channel_fit_data.csv"
+format = "csv"
+[data.columns]
+"y" = "wall-normal coordinate in simulation units"
+"u_data" = "Recorded u data; see the figure-producing script for its definition"
+"sigma" = "noise scale in simulation velocity units"
+
+[[data]]
+file = "out/fv_channel_fit_iterations.csv"
+format = "csv"
+[data.columns]
+"iter" = "optimizer iteration index"
+"J" = "Recorded J; see the figure-producing script for its definition"
+"misfit_per_obs" = "Recorded misfit per obs; see the figure-producing script for its definition"
+"grad_inf" = "Recorded grad inf; see the figure-producing script for its definition"
+"step_inf" = "Recorded step inf; see the figure-producing script for its definition"
+"alpha" = "line search step size"
+"backtracks" = "Recorded backtracks; see the figure-producing script for its definition"
+"law_err_max" = "Recorded law err max; see the figure-producing script for its definition"
+"law_err_rms" = "Recorded law err rms; see the figure-producing script for its definition"
+"nu_s1" = "Recorded nu s1; see the figure-producing script for its definition"
+"nu_s2" = "Recorded nu s2; see the figure-producing script for its definition"
+"nu_s3" = "Recorded nu s3; see the figure-producing script for its definition"
+"nu_s4" = "Recorded nu s4; see the figure-producing script for its definition"
+"nu_s5" = "Recorded nu s5; see the figure-producing script for its definition"
+
+[[data]]
+file = "out/fv_channel_fit_law.csv"
+format = "csv"
+[data.columns]
+"gamma" = "shear rate in simulation units"
+"nu_true" = "hidden viscosity in simulation units"
+"nu_start" = "initial viscosity in simulation units"
+"nu_fit" = "fitted viscosity in simulation units"
+"in_flow" = "Recorded in flow; see the figure-producing script for its definition"
+
+[[data]]
+file = "out/fv_channel_fit_profile.csv"
+format = "csv"
+[data.columns]
+"y" = "wall-normal coordinate in simulation units"
+"u_true" = "hidden-law velocity in simulation units"
+"u_start" = "initial-law velocity in simulation units"
+"u_fit" = "fitted-law velocity in simulation units"

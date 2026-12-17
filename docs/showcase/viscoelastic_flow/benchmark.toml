@@ -1,0 +1,34 @@
+# Public-safe index of existing figure data, without a new execution claim.
+schema = 1
+id = "showcase-viscoelastic-flow"
+what = "Existing figure data for viscoelastic-flow."
+command = "python3 benchmarks/results/repro/ve-constitutive-models/plot_poiseuille.py"
+hardware = "unknown"
+precision = "unknown"
+date = "unknown"
+commit = "unknown"
+status = "unindexed"
+figure = "benchmarks/results/repro/ve-constitutive-models/plot_poiseuille.py"
+claim_in = ["docs/src/results/viscoelastic-flow.md"]
+todo = ["Original execution date, hardware model, precision and software revision need a portable execution record.", "A figure-data index is not evidence that the documented release reran this case."]
+
+source_data = "benchmarks/results/repro/ve-constitutive-models/ve_poiseuille_profiles.csv"
+
+[rerun_cost]
+wall_time = "unknown"
+gpus = 0
+
+[[data]]
+file = "out/ve_poiseuille_profiles.csv"
+format = "csv"
+[data.columns]
+"model" = "Recorded model; see source plotting procedure for units"
+"j" = "Recorded j; see source plotting procedure for units"
+"u" = "Recorded u; see source plotting procedure for units"
+"gamma" = "Recorded gamma; see source plotting procedure for units"
+"Cxx" = "Recorded Cxx; see source plotting procedure for units"
+"Cyy" = "Recorded Cyy; see source plotting procedure for units"
+"Czz" = "Recorded Czz; see source plotting procedure for units"
+"Cxy" = "Recorded Cxy; see source plotting procedure for units"
+"trC" = "Recorded trC; see source plotting procedure for units"
+"N1" = "Recorded N1; see source plotting procedure for units"
