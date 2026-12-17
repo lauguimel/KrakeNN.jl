@@ -4,9 +4,10 @@ using DocumenterVitepress
 using Literate
 using NodeJS_20_jll
 using PlutoStaticHTML
-using Kraken
+using KrakeNN
 
 const DOCS_LINKCHECK = lowercase(get(ENV, "DOCUMENTER_LINKCHECK", "false")) in ("1", "true", "yes")
+const DOCS_DEV_BRANCH = "dev/platform"
 
 function lint_implication_maps()
     agent_dir = joinpath(@__DIR__, "agent")
@@ -136,77 +137,106 @@ bib = CitationBibliography(joinpath(@__DIR__, "refs.bib"); style=:numeric)
 
 # --- Build documentation ---
 
-# Note: on Julia 1.12+ with Metal.jl, makedocs may segfault due to libgit2.
+# Note: on Julia 1.12+, makedocs may segfault due to libgit2.
 # Workaround: run from a temp directory with remotes=nothing, or use CI.
 
 makedocs(;
-    sitename = "Kraken.jl",
-    modules = [Kraken],
+    sitename = "KrakeNN",
+    modules = [KrakeNN],
     plugins = [bib],
     format = DocumenterVitepress.MarkdownVitepress(
-        repo = "github.com/lauguimel/Kraken.jl",
+        repo = "github.com/lauguimel/KrakeNN.jl",
         devurl = "dev",
-        devbranch = "release/v0.5",
+        devbranch = DOCS_DEV_BRANCH,
         build_vitepress = false,
         keep = :patch,
     ),
     pages = [
         "Home" => "index.md",
         "Guide" => [
-            "Getting started" => "getting_started.md",
             "Installation" => "installation.md",
-            "Concepts" => "concepts_index.md",
-            "Capabilities" => "capabilities.md",
-            "Architecture" => "architecture.md",
-            "KRK reference" => "users/krk-reference.md",
-            "Incompressible Navier–Stokes (FVFD/SIMPLE)" => "users/incompressible-navier-stokes.md",
-            "Simulation state and checkpoints" => "users/simulation-state-checkpoints.md",
+            "First steps" => "getting_started.md",
+            "Thermal flows (steady FV)" => "users/fv-thermal.md",
+            "Checkpoints" => "users/simulation-state-checkpoints.md",
+        ],
+        "Learn from a flow" => [
+            "What can be learned" => "users/learn-from-a-flow.md",
+            "How a fit works" => "users/how-a-fit-works.md",
+            "How the gradient is computed" => "users/how-the-gradient-is-computed.md",
+            "Networks as laws" => "users/networks-as-laws.md",
         ],
         "Examples" => [
-            "Newtonian" => [
-                "Poiseuille (2D)" => "examples/01_poiseuille_2d.md",
-                "Couette (2D)" => "examples/02_couette_2d.md",
-                "Taylor–Green (2D)" => "examples/03_taylor_green_2d.md",
-                "Lid-driven cavity (2D & 3D)" => "examples/04_cavity_2d.md",
-                "Cylinder (2D)" => "examples/06_cylinder_2d.md",
-                "Hagen–Poiseuille" => "examples/09_hagen_poiseuille.md",
+            # Two groups only: the top menu renders one level of grouping.
+            "Fit and gradient examples" => [
+                "Viscosity law from PIV (3D duct)" => "examples/nn_piv_viscosity_3d.md",
+                "Hidden obstacles from the flow" => "examples/hidden_obstacles.md",
+                "Viscosity law fitted in a 2D channel" => "examples/fv_channel_viscosity_fit.md",
+                "Carreau law fitted with lattice Boltzmann" => "examples/lbm_carreau_fit.md",
+                "Wall slip length fitted" => "examples/fv_slip_length_fit.md",
+                "Cylinder radius from its drag" => "examples/krk_cylinder_radius_fit.md",
+                "Gradient of a viscosity law" => "examples/viscosity_law_gradient.md",
+                "Sensitivity to a shape" => "examples/shape_sensitivity.md",
             ],
-            "Thermal" => [
-                "Heat conduction" => "examples/07_heat_conduction.md",
-                "Rayleigh–Bénard" => "examples/08_rayleigh_benard.md",
-            ],
-            "Non-Newtonian" => [
+            "Classical flows" => [
+                "Poiseuille channel" => "examples/01_poiseuille_2d.md",
+                "Lid-driven cavity" => "examples/04_cavity_2d.md",
+                "Flow past a cylinder" => "examples/06_cylinder_2d.md",
+                "Rayleigh–Bénard convection" => "examples/08_rayleigh_benard.md",
                 "Viscoelastic cylinder" => "users/tutorials/viscoelastic-cylinder.md",
-            ],
-            "Geometry / STL" => [
-                "Sphere drag 3D" => "users/tutorials/sphere-drag-3d.md",
-            ],
-            "Configuration (.krk)" => [
-                "KRK config" => "examples/10_krk_config.md",
+                "Sphere from an STL file (3D)" => "users/tutorials/sphere-drag-3d.md",
             ],
         ],
-        "Benchmarks" => [
-            "Validation matrix" => "users/benchmarks/validation-matrix.md",
-            "Cartesian cavity" => "users/benchmarks/cartesian-cavity.md",
-            "Thermal natural convection" => "users/benchmarks/thermal-natural-convection.md",
-            "Generalised Newtonian natural convection" => "users/benchmarks/gnf-natural-convection.md",
-            "Sphere drag 3D" => "users/benchmarks/sphere-drag-3d.md",
-            "Viscoelastic cylinder (Oldroyd-B)" => "users/benchmarks/viscoelastic-cylinder.md",
-            "Viscoelastic constitutive models" => "users/benchmarks/ve-constitutive-models.md",
-            "Viscoelastic Poiseuille (FVFD 3D)" => "users/benchmarks/ve3d-poiseuille-convergence.md",
-            "Generalised-Newtonian channel (3D)" => "users/benchmarks/gnf3d-channel-convergence.md",
-            "Steady shape sensitivity (AD)" => "users/benchmarks/ad-shape-sensitivity.md",
-            "Steady shape sensitivity — viscoelastic (AD)" => "users/benchmarks/ad-shape-sensitivity-viscoelastic.md",
-            "GNF adjoint gradient" => "users/benchmarks/gnf-adjoint-gradient.md",
-            "GPU certification" => "users/benchmarks/gpu-certification.md",
-            "Electroconvection (EHD)" => "users/benchmarks/electroconvection.md",
-            "Performance" => "benchmarks/performance.md",
-            "Accuracy" => "benchmarks/accuracy.md",
-            "External comparisons" => "benchmarks/external.md",
-            "Hardware" => "benchmarks/hardware.md",
+        "Methods" => [
+            "Overview" => "methods/index.md",
+            "Finite volumes" => [
+                "Overview" => "users/incompressible-navier-stokes.md",
+                "Cells and residual" => "methods/fv-concepts.md",
+                "Newton's method" => "methods/fv-newton.md",
+                "Linear solvers" => "methods/fv-linear-solvers.md",
+                "SIMPLE" => "methods/fv-simple.md",
+            ],
+            "Gradients" => "methods/gradients.md",
+            "Network slot" => "methods/network-slot.md",
+            "Lattice Boltzmann" => [
+                "Concepts" => "concepts_index.md",
+                "theory/01_lbm_fundamentals.md",
+                "theory/02_d2q9_lattice.md",
+                "theory/03_bgk_collision.md",
+                "theory/04_streaming.md",
+                "theory/05_boundary_conditions.md",
+                "theory/06_from_2d_to_3d.md",
+                "theory/07_body_forces.md",
+                "theory/10_limitations.md",
+                "theory/12_mrt.md",
+                "theory/19_spatial_bcs.md",
+            ],
+            "Physics modules" => [
+                "theory/08_thermal_ddf.md",
+                "theory/09_axisymmetric.md",
+                "theory/14_rheology.md",
+                "theory/15_viscoelastic.md",
+            ],
+        ],
+        "Validation" => [
+            # One page per solver family; the per-case pages are reached from
+            # these pages and kept through VITEPRESS_KEEP_HIDDEN.
+            "Overview" => "users/benchmarks/validation-matrix.md",
+            "Lattice Boltzmann" => "users/benchmarks/lbm.md",
+            "Finite volumes" => "users/benchmarks/fv.md",
+            "Gradients" => "users/benchmarks/gradients.md",
+            "Execution and performance" => [
+                "GPU certification" => "users/benchmarks/gpu-certification.md",
+                "SIMPLE on GPU" => "users/benchmarks/incns-simple-gpu.md",
+                "Performance" => "benchmarks/performance.md",
+                "External comparisons" => "benchmarks/external.md",
+                "Hardware" => "benchmarks/hardware.md",
+            ],
         ],
         "Reference" => [
-            ".krk DSL" => [
+            "Capabilities" => "capabilities.md",
+            "Architecture" => "architecture.md",
+            ".krk" => [
+                "KRK reference" => "users/krk-reference.md",
                 "krk/overview.md",
                 "krk/directives.md",
                 "krk/bc_types.md",
@@ -229,6 +259,7 @@ makedocs(;
                 "Backend" => "api/backend.md",
                 "KRK I/O" => "api/io-krk.md",
                 "Platform state & checkpoints" => "api/platform.md",
+                "Network laws" => "api/network-laws.md",
             ],
             "Julia API" => [
                 "api/lattice.md",
@@ -241,29 +272,10 @@ makedocs(;
                 "api/postprocess.md",
                 "api/config.md",
             ],
-            # v0.2.0 scope: single-phase LBM (2D/3D), thermal,
-            # spatial BCs, .krk DSL. Out-of-scope pages (phasefield, VOF/PLIC,
-            # rheology, viscoelastic, Shan-Chen, species) are excluded here.
-            "Theory" => [
-                "theory/01_lbm_fundamentals.md",
-                "theory/02_d2q9_lattice.md",
-                "theory/03_bgk_collision.md",
-                "theory/04_streaming.md",
-                "theory/05_boundary_conditions.md",
-                "theory/06_from_2d_to_3d.md",
-                "theory/07_body_forces.md",
-                "theory/08_thermal_ddf.md",
-                "theory/09_axisymmetric.md",
-                "theory/10_limitations.md",
-                "theory/12_mrt.md",
-                "theory/14_rheology.md",
-                "theory/15_viscoelastic.md",
-                "theory/19_spatial_bcs.md",
-            ],
             # The one page carrying a @bibliography block. Without it every
             # citation in the docs has no destination and DocumenterCitations
             # degrades it to plain unlinked text (#46).
-            "References" => "references.md",
+            "Bibliography" => "references.md",
         ],
     ],
     remotes = nothing,
@@ -278,6 +290,31 @@ makedocs(;
 # pages link to, so Vitepress dead-link checks stay useful.
 const VITEPRESS_KEEP_HIDDEN = Set{String}([
     "benchmarks/mlups_cpu_gpu.md",
+    # Validation cases: out of the sidebar, linked from the Validation pages.
+    "benchmarks/accuracy.md",
+    "users/benchmarks/incns-simple-validation.md",
+    "examples/02_couette_2d.md",
+    "examples/03_taylor_green_2d.md",
+    "examples/07_heat_conduction.md",
+    "examples/09_hagen_poiseuille.md",
+    "users/benchmarks/ad-shape-sensitivity.md",
+    "users/benchmarks/ad-shape-sensitivity-viscoelastic.md",
+    "users/benchmarks/cartesian-cavity.md",
+    "users/benchmarks/cylinder-2d.md",
+    "users/benchmarks/electroconvection.md",
+    "users/benchmarks/gnf-adjoint-gradient.md",
+    "users/benchmarks/gnf-natural-convection.md",
+    "users/benchmarks/gnf3d-channel-convergence.md",
+    "users/benchmarks/sphere-drag-3d.md",
+    "users/benchmarks/thermal-natural-convection.md",
+    "users/benchmarks/ve-constitutive-models.md",
+    "users/benchmarks/ve3d-poiseuille-convergence.md",
+    "users/benchmarks/viscoelastic-cylinder.md",
+    # Old addresses: the .krk configuration page and the two dissolved
+    # tutorials (now one-line pages pointing to their new place).
+    "examples/10_krk_config.md",
+    "users/tutorials/cartesian-cavity.md",
+    "users/tutorials/thermal-natural-convection.md",
 ])
 
 function generated_sidebar_pages(config_path::AbstractString)
@@ -422,9 +459,9 @@ end
 
 if startswith(get(ENV, "GITHUB_REF", ""), "refs/tags/v")
     DocumenterVitepress.deploydocs(;
-        repo = "github.com/lauguimel/Kraken.jl.git",
+        repo = "github.com/lauguimel/KrakeNN.jl.git",
         target = joinpath(@__DIR__, "build"),
-        devbranch = "release/v0.5",
+        devbranch = DOCS_DEV_BRANCH,
         branch = "gh-pages",
         push_preview = true,
     )

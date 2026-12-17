@@ -14,16 +14,12 @@ EditURL = "20_grid_refinement_cavity.jl"
 **Concepts:** [Grid refinement (Filippova-Hänel)](../theory/18_grid_refinement.md) ·
 [Lid-driven cavity (base case)](04_cavity_2d.md)
 
-**Validates against:** Ghia, Ghia, Shin (1982) at Re = 1000
+**Validates against:** [Ghia, Ghia, Shin (1982)](@cite ghia1982high) at Re = 1000
 [`10.1016/0021-9991(82)90058-4`](https://doi.org/10.1016/0021-9991(82)90058-4)
 
 **Download:** [`grid_refinement_cavity.krk`](../assets/krk/grid_refinement_cavity.krk)
 
-**Hardware:** Apple M3 Max, ~5 min wall-clock at 64² base + 2:1 patch
-
-**Note:** as of v0.1.0 the .krk runner does not yet dispatch on non-thermal
-refined cases; use the Julia API directly. See the runner source for
-the `_run_refined` dispatch branch and the roadmap for v0.2.0.
+**Note:** grid refinement is under development and not validated.
 
 ---
 
@@ -45,9 +41,9 @@ Both simulations use the same physical viscosity, so the refined run
 resolves the vortex core with the same effective resolution as the uniform
 grid but at lower computational cost (fewer total nodes).
 
-### Patch-based refinement in Kraken.jl
+### Patch-based refinement in KrakeNN
 
-Kraken uses **patch-based static refinement** with Filippova--Hanel
+KrakeNN uses **patch-based static refinement** with Filippova--Hanel
 non-equilibrium rescaling at the coarse--fine interface.  A
 [`RefinementPatch`](@ref) is a self-contained D2Q9 grid that reuses all
 existing stream/collide kernels without modification.  Ghost layers are
@@ -95,7 +91,7 @@ Grid refinement validation checks:
 ## Code
 
 ```julia
-using Kraken
+using KrakeNN
 
 # --- Uniform reference run ---
 config_ref = LBMConfig(D2Q9(); Nx=64, Ny=64, ν=0.1, u_lid=0.1, max_steps=20000)

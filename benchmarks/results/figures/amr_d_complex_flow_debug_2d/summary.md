@@ -9,9 +9,9 @@ Steps: `240`
 | cylinder | 1.289e-13 | 1.230e-13 | 1.940110e-03 | 1.938218e-03 | 1.901303e+02 | 1.905541e+02 |
 
 Generated files:
-- `/Users/guillaume/Documents/Recherche/Kraken.jl/benchmarks/results/figures/amr_d_complex_flow_debug_2d/bfs_fields.png`
-- `/Users/guillaume/Documents/Recherche/Kraken.jl/benchmarks/results/figures/amr_d_complex_flow_debug_2d/bfs_profiles.png`
-- `/Users/guillaume/Documents/Recherche/Kraken.jl/benchmarks/results/figures/amr_d_complex_flow_debug_2d/square_fields.png`
-- `/Users/guillaume/Documents/Recherche/Kraken.jl/benchmarks/results/figures/amr_d_complex_flow_debug_2d/square_profiles.png`
-- `/Users/guillaume/Documents/Recherche/Kraken.jl/benchmarks/results/figures/amr_d_complex_flow_debug_2d/cylinder_fields.png`
-- `/Users/guillaume/Documents/Recherche/Kraken.jl/benchmarks/results/figures/amr_d_complex_flow_debug_2d/cylinder_profiles.png`
+- `benchmarks/results/figures/amr_d_complex_flow_debug_2d/bfs_fields.png`
+- `benchmarks/results/figures/amr_d_complex_flow_debug_2d/bfs_profiles.png`
+- `benchmarks/results/figures/amr_d_complex_flow_debug_2d/square_fields.png`
+- `benchmarks/results/figures/amr_d_complex_flow_debug_2d/square_profiles.png`
+- `benchmarks/results/figures/amr_d_complex_flow_debug_2d/cylinder_fields.png`
+- `benchmarks/results/figures/amr_d_complex_flow_debug_2d/cylinder_profiles.png`

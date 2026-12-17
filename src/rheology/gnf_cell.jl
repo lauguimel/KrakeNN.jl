@@ -21,6 +21,8 @@
 # State convention: the augmented state of one step is (f, τ), with τ lagged
 # by one step: I1 at step k uses τ from step k-1. At a fixed point τ_prev = τ_new.
 
+import ForwardDiff
+
 """
     gnf_moments_cell(fp, Fx, Fy) -> (ρ, ux, uy)
 
@@ -153,14 +155,20 @@ whose derivative in `I1` is NaN at `I1 = 0` under ForwardDiff (`√` there).
 @inline gnf_viscosity(closure::GeneralizedNewtonian, I1) =
     effective_viscosity(closure, gnf_shear_rate(I1))
 
+@inline _gnf_primal_value(x) = x
+@inline _gnf_primal_value(x::ForwardDiff.Dual) = _gnf_primal_value(ForwardDiff.value(x))
+
 # Carreau-Yasuda in I1: (λγ̇)^a = (2λ²I1)^(a/2). For I1 > 0 the production
 # expression is used on γ̇ = √(2 I1), so the value is bit-identical to
 # `effective_viscosity` (test T1). At I1 = 0 both forms give the same value
-# (factor exactly 1), and the I1 form has a finite derivative when a ≥ 2: dν/dI1 = (η0 − η∞)(n − 1)λ² for
-# a = 2 (Carreau, the obstacle-channel case). For a < 2 the model itself has an infinite
-# derivative in I1 at 0; no rewriting removes it.
+# (factor exactly 1). The I1 form has a finite derivative at rest for a ≥ 2,
+# with dν/dI1 = (η0 − η∞)(n − 1)λ² when a = 2. For a < 2 the model itself
+# has an infinite derivative in I1 at zero.
 @inline function gnf_viscosity(m::CarreauYasuda, I1)
-    I1 > zero(I1) && return effective_viscosity(m, gnf_shear_rate(I1))
+    # ForwardDiff 1.x breaks value ties using the partials. Only the value
+    # should decide whether the square-root branch applies.
+    I1_value = _gnf_primal_value(I1)
+    I1_value > zero(I1_value) && return effective_viscosity(m, gnf_shear_rate(I1))
     T = typeof(m.eta_0)
     lga = (2 * m.lambda * m.lambda * I1)^(m.a / 2)
     factor = (one(T) + lga)^((m.n - one(T)) / m.a)

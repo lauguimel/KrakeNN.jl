@@ -176,7 +176,7 @@ Restore the saved configuration and state. Optional identity keywords are checke
 against the snapshot; they cannot change the simulation. Change T afterwards with
 `update_parameter!`. Backend migration is refused in this first increment.
 The canonical `sidewall_bc` and the potential stopping tolerance `field_tol`
-(issue #23; `Inf` round-trips) are mandatory identity: missing or mismatched
+(`Inf` round-trips) are mandatory identity: missing or mismatched
 values are rejected, never defaulted. Valid schema-1 checkpoints migrate to
 schema 2 with injector_closure=:nee. Schema 2 requires an explicit valid closure;
 missing closure keys are not silently repaired in newly written checkpoints.

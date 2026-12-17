@@ -1,12 +1,12 @@
 # The .krk DSL — overview
 
-Kraken exposes two equivalent entry points to the LBM solver:
+KrakeNN exposes two equivalent entry points to the LBM solver:
 
 1. The **Julia API** (`run_cavity_2d(...)`, `run_simulation("file.krk")`, and friends) —
    documented in the [Julia API reference](../api/drivers.md). Use it when you want full
    programmatic control, scripting, or plotting inside a notebook.
 2. The **.krk configuration format** — a small declarative DSL parsed by
-   `src/io/kraken_parser.jl`. Use it when you want a self-contained,
+   `src/io/krk/parser.jl`. Use it when you want a self-contained,
    human-readable description of a run that can be version-controlled, shared,
    diffed, and swept with kwarg overrides.
 
@@ -18,7 +18,7 @@ Kraken exposes two equivalent entry points to the LBM solver:
 - **Gerris-flavored syntax.** Line-oriented, one directive per line, curly
   braces for blocks, `#` for comments. No TOML / YAML / JSON.
 - **One source of truth.** Every directive maps to a function in
-  `src/io/kraken_parser.jl`; presets expand into plain .krk lines so that
+  `src/io/krk/parser.jl`; presets expand into plain .krk lines so that
   `Preset cavity_2d` is exactly equivalent to writing the expanded block
   by hand.
 - **Fail loudly at parse time.** The parser runs sanity checks (tau, Mach),
@@ -31,7 +31,7 @@ Kraken exposes two equivalent entry points to the LBM solver:
 # 2D lid-driven cavity at Re = 100
 Simulation cavity D2Q9
 Domain     L = 1.0 x 1.0   N = 128 x 128
-Physics    nu = 0.01
+Physics    nu = 0.128
 Boundary   north velocity(ux = 0.1, uy = 0)
 Boundary   south wall
 Boundary   east  wall
@@ -42,15 +42,15 @@ Run        10000 steps
 Run it from Julia:
 
 ```julia
-using Kraken
+using KrakeNN
 setup = load_kraken("cavity.krk")
-run_krk(setup)                          # or the file path directly
+run_simulation(setup)                          # or the file path directly
 ```
 
 Override parameters without editing the file (parametric studies):
 
 ```julia
-setup = load_kraken("cavity.krk"; Re=400, N=256)
+setup = load_kraken("cavity.krk"; nu=0.064, Nx=256, Ny=256)
 ```
 
 ## When to use what
@@ -69,7 +69,7 @@ The rest of this section documents every piece of the DSL:
 - [Directives](directives.md) — all top-level keywords
 - [Boundary condition types](bc_types.md) — `wall`, `velocity`, `pressure`, …
 - [Modules](modules.md) — `thermal`, `axisymmetric`
-- [Presets](presets.md) — 5 built-in canonical cases
+- [Presets](presets.md) — built-in case templates
 - [Setup helpers](helpers.md) — `reynolds`, `rayleigh`, `prandtl`
 - [Expressions](expressions.md) — the KrakenExpr grammar
 - [Sanity checks](sanity.md) — tau and Mach bounds at parse time

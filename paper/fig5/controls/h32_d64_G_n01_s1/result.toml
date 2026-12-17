@@ -1,0 +1,118 @@
+backend = "cuda"
+
+[body_force]
+final = 5.055504730185322
+fitted = true
+rel_err = 0.011100946037064352
+start = 4.0
+true = 5.0
+
+[data]
+P_data = 8
+dropped_cells = 104
+ftarget = 1.0e-14
+ftol = 1.0e-12
+h_data = 0.015625
+julia_version = "1.12.6"
+kept_cells = 4952
+loss_floor_noise = 0.00032150655249661714
+loss_true_params = 0.00041239449721577437
+loss_true_params_noise_free = 9.070209246651153e-5
+mode = "finer grid restricted to the fit grid"
+noise_definition = "additive Gaussian, independent per u and v entry, sd = noise_rel_sd * max |data|"
+noise_rel_sd = 0.01
+noise_sigma = 0.07916393219798398
+normalisation = "sum of squares of the noisy target"
+ratio = 2
+restriction = "average of the ratio x ratio fine cells covering each fit-grid cell; a window cell is kept if fluid on the fit grid and all its fine cells are fluid"
+rng = "Random.MersenneTwister"
+seconds_data_grid = 55.952723026275635
+seed = 1
+unknowns_data = 417794
+
+[final]
+a = 9.999986168159746
+eta0 = 1.0
+eta_inf = 0.08432774932957186
+lambda = 3.310692579782706
+n = 0.6107544617389746
+
+[grid]
+Nx = 256
+Ny = 136
+P = 4
+domain = "x in [0, 8] periodic, y in [0, 4 + 2 P h]"
+fluid_cells = 25536
+h = 0.03125
+nq = 256
+observations = 9904
+unknowns = 104450
+walls = "FVProfileWall y = P h + b(x) and y = P h + 4 - b(x), quadratic ghost, M3"
+
+[loss]
+definition = "0.5 sum (u - u*)^2 / sum (u*)^2 over u and v of the fluid cells with |x - 4| <= 1.5"
+final = 0.00032267802130612105
+start = 0.25850280005980375
+
+[optimizer]
+grad_x_final = [-4.510113220802896e-7, 5.842537997074032e-7, -5.322770270181728e-6, -4.1713411421624035e-11, 2.5113372758141577e-6]
+iterations = 219
+maxiter = 800
+method = "BFGS (benchmarks/validation/gnf_calibration/bfgs.jl)"
+n_fail = 55
+n_fgrad = 220
+n_fval = 311
+stop = "objective"
+x_final = [-2.4730442945982736, 1.1971574061066748, 0.6107544617389746, 9.999986168159746, 1.6204776952002136]
+x_names = ["ln_eta_inf", "ln_lambda", "n", "a", "ln_G"]
+x_start = [-1.6094379124341003, 0.0, 0.95, 1.5, 1.3862943611198906]
+
+[physics]
+G = 5.0
+conv = "upwind"
+eps = 0.001
+newton_atol = 4.8828125e-13
+
+[rel_err]
+G = 0.011100946037064352
+a = 3.9999930840798728
+eta_inf = 3.2163874664785927
+lambda = -0.3378614840434587
+n = -0.12749362608717907
+
+[start]
+a = 1.5
+eta0 = 1.0
+eta_inf = 0.2
+lambda = 1.0
+n = 0.95
+
+[timing]
+build = 1.379984372
+evaluations = 311
+failed_evaluations = 55
+fit = 99.1216139793396
+gradient = 34.806144286999995
+gradients = 220
+newton = 66.93411498900002
+newton_iterations = 654
+solver = 9.553903199
+twin_data = 7.982494098
+wall = 175.54352498054504
+
+[true]
+a = 2.0
+eta0 = 1.0
+eta_inf = 0.02
+lambda = 4.999999999999999
+n = 0.7
+
+[viscosity_curve]
+gamma_max = 10.0
+gamma_min = 0.1
+max_rel_err = 0.16187322204757382
+median_rel_err = 0.04792902171067337
+points = 65
+spacing = "log"
+start_max_rel_err = 1.8239330807702405
+start_median_rel_err = 0.5805104276852084

@@ -2,9 +2,9 @@
   "type": "code_run",
   "source": "Fattal & Kupferman (2005) JNNFM 126(1) 23-37, digitised by Basilisk maintainers, committed to src/test/lid-oldroydb.{kinetic,ux,uy}; Basilisk own regression at lid-oldroydb.ref",
   "provenance": {
-    "basilisk_path": "/Users/guillaume/Documents/Recherche/Codes CFD/basilisk/src/test/lid-oldroydb.c",
-    "basilisk_kinetic": "/Users/guillaume/Documents/Recherche/Codes CFD/basilisk/src/test/lid-oldroydb.kinetic",
-    "basilisk_ux": "/Users/guillaume/Documents/Recherche/Codes CFD/basilisk/src/test/lid-oldroydb.ux",
+    "basilisk_path": "<path-to-basilisk>/src/test/lid-oldroydb.c",
+    "basilisk_kinetic": "<path-to-basilisk>/src/test/lid-oldroydb.kinetic",
+    "basilisk_ux": "<path-to-basilisk>/src/test/lid-oldroydb.ux",
     "doi_underlying": "10.1016/j.jnnfm.2004.12.003"
   },
   "convergence_verified": false,

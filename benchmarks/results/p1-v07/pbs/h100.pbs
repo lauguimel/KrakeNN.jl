@@ -1,0 +1,10 @@
+#!/bin/bash -l
+#PBS -N p1_v07_h100
+# Project code: give it on the qsub line (qsub -P <project> ...), never in this file.
+#PBS -l select=1:ncpus=16:ngpus=1:mem=64GB:gpu_id=H100:host=gpu1n007
+#PBS -l walltime=04:00:00
+#PBS -j oe
+#PBS -m n
+set -euo pipefail
+: "${EVIDENCE_ROWS:?Set one row, e.g. E13}"
+bash "${CAMPAIGN_ROOT:?}/staging/benchmarks/results/p1-v07/pbs/run_job.sh" CUDA

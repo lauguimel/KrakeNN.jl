@@ -13,9 +13,9 @@
 # by relaxing each moment independently, providing additional free parameters
 # to damp non-physical modes without affecting the hydrodynamic behaviour.
 #
-# **References**: Lallemand & Luo (2000) [lallemand2000theory](@cite lallemand2000theory),
-# d'Humières (2002) [dhumieres2002multiple](@cite dhumieres2002multiple),
-# Krüger et al. (2017) [kruger2017lattice](@cite kruger2017lattice) §10.
+# **References**: [Lallemand & Luo (2000)](@cite lallemand2000theory),
+# [d'Humières (2002)](@cite dhumieres2002multiple),
+# [Krüger et al. (2017)](@cite kruger2017lattice) §10.
 #
 # ## Moment space transform
 #
@@ -40,7 +40,7 @@
 # - ``q_x, q_y`` — energy flux components
 # - ``p_{xx}, p_{xy}`` — stress tensor components
 #
-# The transformation matrix ``\mathsf{M}`` from Lallemand & Luo (2000)
+# The transformation matrix ``\mathsf{M}`` from [Lallemand & Luo (2000)](@cite lallemand2000theory)
 # for D2Q9 with ordering (rest, E, N, W, S, NE, NW, SW, SE) is:
 #
 # ```math
@@ -112,9 +112,9 @@
 # \mathbf{f}^\star = \mathsf{M}^{-1} \, \mathbf{m}^\star
 # ```
 #
-# ## Implementation in Kraken
+# ## Implementation in KrakeNN
 #
-# In Kraken.jl, the MRT collision is implemented as a single GPU kernel
+# In KrakeNN, the MRT collision is implemented as a single GPU kernel
 # with the moment-space operations fully unrolled (no matrix multiplications):
 #
 # ```julia
@@ -163,7 +163,7 @@
 # - Flows with complex geometries where boundary stability matters
 # - Phase-field simulations (the pressure-based MRT collision is used by default)
 #
-# In Kraken.jl, the CIJ jet simulation (example 16) uses MRT collision
+# In KrakeNN, the CIJ jet simulation (example 16) uses MRT collision
 # for the pressure equation in the phase-field formulation.
 #
 # ## Real source excerpt

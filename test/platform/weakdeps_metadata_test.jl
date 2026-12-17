@@ -10,15 +10,18 @@ using Test
 using TOML
 
 const REGISTERED_WEAKDEP_UUIDS = Dict(
+    "CUDA"       => "052768ef-5323-5732-b1bb-66c8b64840ba",
+    "Gmsh"       => "705231aa-382f-11e9-3f0c-b7cb4346fdeb",
     "CUDSS"       => "45b445bb-4962-46a0-9369-b4df9d0f772e",
     "CairoMakie"  => "13f3f980-e62b-5c42-98c6-ff1f3baf88f0",
     "Enzyme"      => "7da242da-08ed-463a-9acd-ee780be4f1d9",
     "LinearSolve" => "7ed4a6bd-45f5-4d41-b270-4a48e9bafcae",
     "Optim"       => "429524aa-4258-5aef-a3af-852621145aeb",
+    "ProtoBuf"    => "3349acd9-ac6a-5e09-bcdb-63829b23a429",
 )
 
 @testset "Project.toml weakdeps match General registry UUIDs" begin
-    proj = TOML.parsefile(joinpath(pkgdir(Kraken), "Project.toml"))
+    proj = TOML.parsefile(joinpath(pkgdir(KrakeNN), "Project.toml"))
     weak = proj["weakdeps"]
     for (name, uuid) in weak
         @test haskey(REGISTERED_WEAKDEP_UUIDS, name)  # new weakdep: add it to the table

@@ -145,9 +145,10 @@ slowest mode of the iteration, `sin(π y / H)` between the plates with `H = Ny -
 decays by `ρ ≈ 1 - p.nu_U * π^2 / H^2` per iteration; once it dominates, the
 relative error of `E` at acceptance is about `κ * field_rel`, with
 `κ = ρ^m / (1 - ρ^m) ≈ H^2 / (m * p.nu_U * π^2)` and `m = check_every`. `Inf`
-means no field check: the rule is then `phi_rel <= phi_tol` alone, at every check,
-which is the pre-#23 rule bit for bit (same exit iteration, same populations, same
-`phi_rel`); it is reserved for non-regression comparisons against that rule.
+means no field check: the rule is then `phi_rel <= phi_tol` alone, at every check.
+This reproduces the legacy potential-only stopping rule bit for bit (same exit
+iteration, same populations, same `phi_rel`); it is reserved for non-regression
+comparisons against that rule.
 
 Returns the swapped population pair (the solution is the returned `f_in`; callers
 rebind) and `stats = (; iters, phi_rel, field_rel, converged)`:

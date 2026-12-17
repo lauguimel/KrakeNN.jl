@@ -51,7 +51,7 @@
 # 4. **Mesh convergence** --- The error should decrease as ``\mathcal{O}(\Delta x^2)``.
 #
 # For details on the species transport model see
-# [Theory --- Species Transport](@ref).
+# [Species Transport](../theory/17_species.md).
 #
 # ---
 #
@@ -71,7 +71,7 @@
 #
 # ## Code
 
-using Kraken
+using KrakeNN
 
 Nx, Ny = 4, 32
 D_coeff = 0.1
@@ -85,7 +85,7 @@ ux    = zeros(Float64, Nx, Ny)
 uy    = zeros(Float64, Nx, Ny)
 
 ## Initialize to uniform C = 0.5
-w = Kraken.weights(D2Q9())
+w = KrakeNN.weights(D2Q9())
 for j in 1:Ny, i in 1:Nx, q in 1:9
     h_in[i, j, q] = w[q] * 0.5
 end
@@ -93,7 +93,7 @@ copy!(h_out, h_in)
 
 ## Time stepping
 for step in 1:5000
-    Kraken.stream_periodic_x_wall_y_2d!(h_out, h_in, Nx, Ny)
+    KrakeNN.stream_periodic_x_wall_y_2d!(h_out, h_in, Nx, Ny)
     apply_fixed_conc_south_2d!(h_out, 1.0, Nx)
     apply_fixed_conc_north_2d!(h_out, 0.0, Nx, Ny)
     collide_species_2d!(h_out, ux, uy, ω_D)
@@ -112,7 +112,6 @@ compute_concentration_2d!(C, h_in)
 C_profile    = C[2, :]
 C_analytical = [1.0 - (j - 0.5) / Ny for j in 1:Ny]
 
-# ![Species diffusion concentration profile.  Blue line: analytical linear profile C(y) = 1 - y/H.  Orange dots: LBM species transport.  The numerical solution matches the analytical solution to high accuracy.](species_diffusion_profile.svg)
 #
 # ---
 #
@@ -142,7 +141,7 @@ for Ny_i in Ny_list
     copy!(h_o, h_i)
 
     for step in 1:8000
-        Kraken.stream_periodic_x_wall_y_2d!(h_o, h_i, 4, Ny_i)
+        KrakeNN.stream_periodic_x_wall_y_2d!(h_o, h_i, 4, Ny_i)
         apply_fixed_conc_south_2d!(h_o, 1.0, 4)
         apply_fixed_conc_north_2d!(h_o, 0.0, 4, Ny_i)
         collide_species_2d!(h_o, ux_i, uy_i, ω_D)
@@ -156,13 +155,12 @@ for Ny_i in Ny_list
     push!(errors, L2)
 end
 
-# ![Convergence of species diffusion.  Log-log plot of L2 error vs Ny.  The errors follow a slope-2 line, confirming second-order convergence.](species_diffusion_convergence.svg)
 #
 # ---
 #
 # ## References
 #
-# - [Theory --- Species Transport](@ref) (page 17)
+# - [Species Transport](../theory/17_species.md) (page 17)
 # - [Kruger *et al.* (2017)](@cite kruger2017lattice) --- The Lattice Boltzmann Method
 
 nothing #hide

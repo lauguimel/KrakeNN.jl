@@ -1,6 +1,6 @@
 # # Helper self-test
 #
-# Proof-of-concept page for the Phase 4.1A doc infrastructure helpers.
+# Check the documentation helpers during the build.
 # It exercises `source_extract`, `krk_download`, and `api_extract`
 # end-to-end during the Documenter build. Not listed in the public nav.
 
@@ -35,11 +35,11 @@ println(badge)                                                                  
 # ## API extraction
 
 exports = extract_exports(
-    joinpath(@__DIR__, "..", "..", "..", "src", "Kraken.jl"),
+    joinpath(@__DIR__, "..", "..", "..", "src", "KrakeNN.jl"),
 )
 println("Exported symbols: ", length(exports))                                  #src
 
 data = api_page_data(
-    joinpath(@__DIR__, "..", "..", "..", "src", "Kraken.jl"),
+    joinpath(@__DIR__, "..", "..", "..", "src", "KrakeNN.jl"),
 )
 println("In-scope categories: ", sort(collect(keys(data))))                     #src

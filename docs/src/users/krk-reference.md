@@ -1,6 +1,6 @@
 # KRK Reference
 
-The `.krk` file is Kraken's plain-text case format. One file fully describes a
+The `.krk` file is KrakeNN's plain-text case format. One file describes a
 simulation — geometry, physics, boundary conditions, run length and output — in a
 declarative, block-per-line syntax inspired by Gerris. You never write Julia to
 run a standard case: you write a `.krk` file and hand it to `run_simulation`.
@@ -32,7 +32,7 @@ Output vtk every 10000 [rho, ux, uy]
 Run it from Julia:
 
 ```julia
-using Kraken
+using KrakeNN
 run_simulation("mycase.krk")
 ```
 
@@ -56,9 +56,9 @@ A few conventions hold throughout:
 ## Block catalogue
 
 The parser recognises the following block keywords (see
-`src/io/kraken_parser.jl`). Each is documented below with its keywords and a
+`src/io/krk/parser.jl`). Each is documented below with its keywords and a
 minimal worked example. Two directives — `Preset` and `Sweep` — are pre-expanded
-before the main parse and are documented under [Presets](@ref) and
+before the main parse and are documented under [Presets](../krk/presets.md) and
 [Sweeps](@ref).
 
 | Block         | Multiplicity | Purpose                                            |
@@ -74,7 +74,7 @@ before the main parse and are documented under [Presets](@ref) and
 | `Boundary`    | many         | a domain-face boundary condition                   |
 | `Initial`     | ≤ 1          | initial field expressions (`ux`, `uy`, `C`, …)     |
 | `Velocity`    | ≤ 1          | frozen velocity field (advection-only module)      |
-| `Refine`      | many         | under development, not validated (grid refinement)  |
+| `Refine`      | many         | in development, not validated (grid refinement)  |
 | `Rheology`    | many         | non-Newtonian / viscoelastic constitutive model    |
 | `Setup`       | 1            | extra driver helper key/values                     |
 | `Run`         | exactly 1    | number of time steps                               |
@@ -211,7 +211,7 @@ Initial { ux = 0.05*sin(2*pi*x)*cos(2*pi*y) uy = -0.05*cos(2*pi*x)*sin(2*pi*y) }
 ### `Refine`
 
 `Refine <name> { region = [x0, y0, x1, y1] (or 6 coords in 3D), ratio = 2, parent = base, [criterion options] }`
-— a patch-based, 2:1 nested refinement region. Grid refinement (patch and conservative AMR) is under development and not validated; it is not part of the supported feature set. The keyword is
+— a patch-based, 2:1 nested refinement region. Grid refinement (patch and conservative AMR) is in development and not validated; it is not part of the supported feature set. The keyword is
 parsed, but results obtained with it must not be relied on; see
 [Limitations](../theory/10_limitations.md).
 
@@ -230,7 +230,7 @@ constitutive law. Optional `phase` is `liquid` / `gas` / `default`. Known models
 `newtonian`, `power_law`, `carreau`, `cross`, `bingham`, `herschel_bulkley`,
 `oldroyd_b`, `fene_p`, `saramito`. Each model reads its own parameters (e.g.
 `power_law` reads `K`, `n`; `oldroyd_b` reads `nu_s`, `nu_p`, `lambda`). A thermal
-coupling is inferred from `E_a` (Arrhenius) or `C1`/`C2` (WLF).
+coupling is inferred from `E_a` (Arrhenius, absolute temperatures only: `T_ref > 0`) or `C1`/`C2` (WLF, base-10 form with the published constants). The coupling acts only in thermal cases; in an isothermal run these keys are ignored and a warning names them.
 
 ```
 Rheology power_law { K = 0.1  n = 0.5 }
@@ -279,7 +279,7 @@ them.
 A `Preset <name>` line expands, before parsing, into a full set of `.krk` lines for
 a canonical case. You can then override any expanded block by re-stating it after
 the `Preset` line — the later block wins. The presets shipped in
-`kraken_parser.jl` (`_expand_preset`) are:
+`src/io/krk/diagnostics.jl` (`_expand_preset`) are:
 
 | Preset              | Case                                                |
 |---------------------|-----------------------------------------------------|

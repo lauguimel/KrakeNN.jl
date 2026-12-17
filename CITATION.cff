@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "Kraken.jl"
+title: "KrakeNN"
 message: "If you use this software, please cite it as below."
 type: software
 authors:
@@ -15,11 +15,10 @@ authors:
     family-names: Sauret
     affiliation: "Queensland University of Technology"
     orcid: "https://orcid.org/0000-0002-8322-3319"
-repository-code: "https://github.com/lauguimel/Kraken.jl"
-url: "https://lauguimel.github.io/Kraken.jl/stable/"
+repository-code: "https://github.com/lauguimel/KrakeNN.jl"
+url: "https://lauguimel.github.io/KrakeNN.jl/stable/"
 license: MIT
-version: 0.6.0
-date-released: "2026-11-04"
+version: "0.8.0"
 keywords:
   - lattice Boltzmann
   - computational fluid dynamics
@@ -27,6 +26,3 @@ keywords:
   - Julia
   - viscoelastic
   - multiphysics
-# Concept DOI: always resolves to the most recent archived release.
-# Version-specific DOI for v0.5.1 is 10.5281/zenodo.23598327
-doi: "10.5281/zenodo.22747126"

@@ -1,14 +1,14 @@
 # Boundary condition types
 
 The `Boundary` directive accepts the following BC types (see
-`known_bc_types` in `_parse_boundary`, `src/io/kraken_parser.jl`):
+`known_bc_types` in `_parse_boundary`, `src/io/krk/directives.jl`):
 
 ```julia
 known_bc_types = (:wall, :velocity, :pressure, :periodic, :outflow,
                   :neumann, :symmetry)
 ```
 
-The v0.1.0 documented set is `wall`, `velocity`, `pressure`, `periodic`,
+The documented set is `wall`, `velocity`, `pressure`, `periodic`,
 `symmetry`. The parser also accepts `outflow` / `neumann` but those are
 runner-specific and not covered here.
 
@@ -66,7 +66,7 @@ Boundary west  velocity(ux = 0.1*(1 + 0.05*sin(2*pi*t/100)), uy = 0)
 
 ## `pressure`
 
-Zou–He pressure (density) boundary. Sets `rho` — Kraken LBM uses `rho`
+Zou–He pressure (density) boundary. Sets `rho` — KrakeNN LBM uses `rho`
 directly rather than `p` because pressure in LBM is just `p = rho/3` in
 lattice units.
 
@@ -165,4 +165,4 @@ if type_m !== nothing
 end
 ```
 
-Source: `src/io/kraken_parser.jl`.
+Source: `src/io/krk/directives.jl`.

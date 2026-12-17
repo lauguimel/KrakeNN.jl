@@ -2,7 +2,7 @@
 r"""Reproduce the viscoelastic-cylinder Cd-vs-Wi comparison plot from the shipped CSVs.
 
 Self-contained: reads ``kraken_cd_vs_wi.csv`` and ``rheotool_cd_vs_wi.csv`` next to
-this script and regenerates ``comparison.png`` (Cd vs Weissenberg number): Kraken as
+this script and regenerates ``comparison.png`` (Cd vs Weissenberg number): KrakeNN as
 filled markers, RheoTool (rheoFoam) as a dashed reference line through its three points.
 
 Dark Documenter theme (``DARK = #1f2424``), matching the other rheotool_compare
@@ -28,7 +28,7 @@ from matplotlib.lines import Line2D
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 _USETEX = shutil.which("latex") is not None
-DARK = "#1f2424"  # Documenter dark theme background
+DARK = "#1b1b1f"  # Vitepress dark page background
 
 
 def load(name, *cols):
@@ -64,7 +64,7 @@ def main():
     ax.plot(rt["Wi"], rt["Cd"], "--", color=c_rheo, lw=2.2, zorder=2)
     ax.plot(rt["Wi"], rt["Cd"], ls="none", marker="s", mfc="none", mec=c_rheo,
             ms=10, mew=1.8, zorder=3)
-    # Kraken filled markers + connecting line.
+    # KrakeNN filled markers + connecting line.
     ax.plot(krk["Wi"], krk["Cd"], "-", color=c_kraken, lw=2.0, alpha=0.8, zorder=4)
     ax.plot(krk["Wi"], krk["Cd"], ls="none", marker="o", mfc=c_kraken, mec="0.95",
             ms=11, mew=1.2, zorder=5)
@@ -82,7 +82,7 @@ def main():
 
     handles = [
         Line2D([0], [0], color=c_kraken, lw=2.0, marker="o", mfc=c_kraken,
-               mec="0.95", ms=10, label="Kraken (LBM + log-FV, CUDA F64)"),
+               mec="0.95", ms=10, label="KrakeNN (LBM + log-FV, CUDA F64)"),
         Line2D([0], [0], color=c_rheo, lw=2.2, ls="--", marker="s", mfc="none",
                mec=c_rheo, ms=9, mew=1.8, label="RheoTool (rheoFoam, log-conf)"),
     ]
@@ -91,7 +91,7 @@ def main():
                     framealpha=0.85)
     leg.get_frame().set_linewidth(0.8)
 
-    fig.suptitle(r"Drag vs Weissenberg --- Kraken vs RheoTool ($<1\,\%$ on $C_d$)",
+    fig.suptitle(r"Drag vs Weissenberg --- KrakeNN vs RheoTool ($<1\,\%$ on $C_d$)",
                  fontsize=15, fontweight="bold")
     out = os.path.join(HERE, "comparison.png")
     fig.savefig(out, dpi=150)

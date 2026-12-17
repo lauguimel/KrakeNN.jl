@@ -16,7 +16,7 @@ Primary candidate (post-Liu retirement): **rheoTool Cylinder
 Oldroyd-BLog** + **Hulsen 2005** for the Wi → 0 limit.
 
 - rheoTool canonical case:
-  `/Users/guillaume/Documents/Recherche/Codes CFD/rheotool/rheoTool/of90/tutorials/rheoFoam/Cylinder/Oldroyd-BLog`
+  `<path-to-rheotool>/rheoTool/of90/tutorials/rheoFoam/Cylinder/Oldroyd-BLog`
 - Pre-computed Wi sweep in `bench/rheotool/cylinder_wi{0.05,0.1,0.2,0.3,0.5,1.0}/`
 - Newtonian baseline: `bench/rheotool/cylinder_newtonian_re1/`,
   `cylinder_newtonian_re1_shrunk15R/`

@@ -67,7 +67,7 @@ def main():
     usetex = kd.apply()
     pct = r"\%" if usetex else "%"
     pal = kd.palette(4)
-    c_fv, c_lbm = pal[0], pal[3]  # blue (Kraken FVFD), red (LBM-CDE reference)
+    c_fv, c_lbm = pal[0], pal[3]  # blue (KrakeNN FVFD), red (LBM-CDE reference)
 
     ny, err, uratio = load("ve3d_poiseuille_sweep.csv")
 
@@ -98,7 +98,7 @@ def main():
 
     h_err = [
         Line2D([0], [0], color=c_fv, lw=2.0, marker="o", mfc=c_fv, mec="0.92",
-               ms=11, label="Kraken FVFD log-conf (CUDA F64)"),
+               ms=11, label="KrakeNN FVFD log-conf (CUDA F64)"),
         Line2D([0], [0], color=c_lbm, lw=2.2, ls="--", marker="s", mfc="none",
                mec=c_lbm, ms=11, mew=2.0, label="LBM-CDE diffusive (same case)"),
     ]

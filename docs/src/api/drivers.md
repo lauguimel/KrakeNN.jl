@@ -24,14 +24,14 @@ functions via `run_simulation`.
 | `compute_drag_mea_2d` | Drag coefficient via momentum-exchange (MEA) |
 | `run_rayleigh_benard_2d` | Rayleigh-Bénard convection driver |
 | `run_natural_convection_2d` | Natural convection driver — 2D |
-| `run_natural_convection_refined_2d` | Natural convection with nested grid refinement (under development, not validated) |
+| `run_natural_convection_refined_2d` | Natural convection with nested grid refinement (in development, not validated) |
 | `fused_natconv_step!` | Fused natconv collide+stream step |
 | `fused_natconv_vt_step!` | Fused natconv step (v/T formulation) |
 | `fused_bgk_step!` | Fused single-phase BGK collide+stream step |
 | `aa_even_step!` | A-A pattern: even sub-step |
 | `aa_odd_step!` | A-A pattern: odd sub-step |
-| `persistent_fused_bgk!` | Persistent-kernel GPU BGK (experimental) |
-| `persistent_aa_bgk!` | Persistent-kernel GPU A-A BGK (experimental) |
+| `persistent_fused_bgk!` | Persistent-kernel GPU BGK (in development) |
+| `persistent_aa_bgk!` | Persistent-kernel GPU A-A BGK (in development) |
 | `run_hagen_poiseuille_2d` | Axisymmetric Hagen-Poiseuille pipe driver |
 | `benchmark_mlups` | Throughput micro-benchmark (MLUPS) |
 | `run_simulation` | Top-level dispatcher (used by the .krk DSL) |

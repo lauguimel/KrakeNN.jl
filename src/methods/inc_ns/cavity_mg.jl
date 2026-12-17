@@ -81,7 +81,7 @@
 #                         backend_ka=CPU(), atype=Array{Float64}, ...)
 #     -> NamedTuple(u, v, p, residual_history, iters, converged, ...)
 #
-# KA + stdlib only. Registered in `src/Kraken.jl` (exported driver; the
+# KA + stdlib only. Registered in `src/KrakeNN.jl` (exported driver; the
 # platform wrapper IncNS(:cavity_mg) in method.jl forwards here).
 
 using KernelAbstractions
@@ -583,8 +583,7 @@ Validation & performance receipts
   * Ghia, Ghia & Shin (1982) centreline profiles: max deviation 0.689% of
     `U_lid` at Re=100 (128², gate <=5%) and 2.31% at Re=1000 (512², improving
     with grid) — `test/analytical/incns_cavity_mg_ghia.jl` (set
-    `INCNS_MG_GHIA_SKIP_RE1000=1` to skip the long Re=1000 case) and
-    `benchmarks/results/cavity_gpu_aqua_a100.md` (issue #7).
+    `INCNS_MG_GHIA_SKIP_RE1000=1` to skip the long Re=1000 case).
   * GPU↔CPU BIT-EXACT parity (‖Δ‖∞ ~1e-16): the same source run with
     `backend_ka=CUDABackend(), atype=CuArray{Float64}` reproduces the CPU
     fields — `benchmarks/krk/inc_ns/cavity_gpu_bench.jl`.
@@ -598,9 +597,9 @@ Validation & performance receipts
   * CUDA-graph front-end: `solve_incns_cavity_mg_cuda_graph`
     (`cavity_mg_cuda.jl`, loaded only under `using CUDA`) replays each
     off-stride iteration as one graph launch through the `offstride_executor`
-    seam (issue #8).
+    seam.
 
-Registered in `src/Kraken.jl` and exported (also reachable as
+Registered in `src/KrakeNN.jl` and exported (also reachable as
 `solve(params, IncNS(:cavity_mg))`); the file remains standalone-include-able
 (its guard pulls in `src/solve/poisson_mg.jl`).
 """

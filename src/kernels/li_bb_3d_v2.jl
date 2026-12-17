@@ -251,10 +251,16 @@ reconstructed pre-collision via the modular BC system
 (`apply_bc_rebuild_3d!`).
 
 - `inlet=:uniform`: inlet velocity u = (u_in, 0, 0) constant over y, z.
-- `inlet=:parabolic`: inlet u(y, z) = u_in · 16 · y·(H-y)·z·(D-z) /
-  (H·D)² (parabolic in both y and z). `u_in` is the centerline maximum.
+- `inlet=:parabolic`: parabolic in both y and z. `u_in` is the
+  centerline maximum.
 - `inlet=:parabolic_y`: parabolic in y only (rectangular duct,
   infinite in z direction).
+
+The y and z domain walls are half-way, so a parabolic direction of `N`
+nodes is sampled as `6 ū (j - 1/2)(N + 1/2 - j) / (N² + 1/2)` with
+discrete mean `ū = (2/3) u_in` (the product of two such factors for
+`:parabolic`, mean `(4/9) u_in`); these are the `u_ref` used for Cd. The
+Zou-He rebuild covers every node of the inlet and outlet faces.
 
 Drag integrated via `compute_drag_libb_3d` over `avg_window` steps.
 Reference: free-stream sphere Re=20, Cd ≈ 2.6 (Clift et al. 1978;
@@ -284,23 +290,18 @@ function run_sphere_libb_3d(; Nx::Int=120, Ny::Int=60, Nz::Int=60,
     if inlet === :uniform
         fill!(u_profile_h, T(u_in))
     elseif inlet === :parabolic
-        # Parabolic in both y and z, peak = u_in at (Ny/2, Nz/2).
-        # Normalised so max(u) = u_in.
-        Hy = T(Ny - 1); Hz = T(Nz - 1)
+        # The y and z walls are half-way: node j sits at y = j - 1/2 and the
+        # walls at y = 0 and y = Ny (same in z), so each parabolic factor is
+        # sampled on that layout with a discrete mean of exactly 2/3 (u_ref).
+        s_y = _halfway_poiseuille_profile(Float64, Ny, 2 / 3)
+        s_z = _halfway_poiseuille_profile(Float64, Nz, 2 / 3)
         for k in 1:Nz, j in 1:Ny
-            yy = T(j - 1); zz = T(k - 1)
-            u_profile_h[j, k] = T(16) * T(u_in) *
-                                yy * (Hy - yy) * zz * (Hz - zz) /
-                                (Hy^2 * Hz^2)
+            u_profile_h[j, k] = T(Float64(u_in) * s_y[j] * s_z[k])
         end
     elseif inlet === :parabolic_y
-        Hy = T(Ny - 1)
-        for j in 1:Ny
-            yy = T(j - 1)
-            val = T(4) * T(u_in) * yy * (Hy - yy) / Hy^2
-            for k in 1:Nz
-                u_profile_h[j, k] = val
-            end
+        prof = _halfway_poiseuille_profile(T, Ny, (2 / 3) * Float64(u_in))
+        for k in 1:Nz, j in 1:Ny
+            u_profile_h[j, k] = prof[j]
         end
     else
         error("unknown inlet $(inlet); expected :uniform|:parabolic|:parabolic_y")
@@ -308,7 +309,7 @@ function run_sphere_libb_3d(; Nx::Int=120, Ny::Int=60, Nz::Int=60,
 
     f_in_h = zeros(T, Nx, Ny, Nz, 19)
     for k in 1:Nz, j in 1:Ny, i in 1:Nx, q in 1:19
-        f_in_h[i, j, k, q] = Kraken.equilibrium(D3Q19(), one(T),
+        f_in_h[i, j, k, q] = KrakeNN.equilibrium(D3Q19(), one(T),
                                                  u_profile_h[j, k],
                                                  zero(T), zero(T), q)
     end
@@ -344,8 +345,10 @@ function run_sphere_libb_3d(; Nx::Int=120, Ny::Int=60, Nz::Int=60,
         fused_trt_libb_v2_step_3d!(f_out, f_in, ρ, ux, uy, uz, is_solid,
                                     q_wall, uw_x, uw_y, uw_z,
                                     Nx, Ny, Nz, T(ν))
-        # Pre-collision Zou-He rebuild (modular BC dispatch)
-        apply_bc_rebuild_3d!(f_out, f_in, bcspec, ν, Nx, Ny, Nz)
+        # Pre-collision Zou-He rebuild (modular BC dispatch), on every node of
+        # the face: the four lateral faces are half-way walls of the step.
+        apply_bc_rebuild_3d!(f_out, f_in, bcspec, ν, Nx, Ny, Nz;
+                             halfway_walls=(:south, :north, :bottom, :top))
 
         if step > max_steps - avg_window
             drag = compute_drag_libb_3d(f_out, q_wall, Nx, Ny, Nz)
@@ -393,10 +396,38 @@ const _TRT_GNF_LIBB_GUO_FIELD_SPEC_Z_PERIODIC_3D = LBMSpec(
     stencil = :D3Q19,
 )
 
+# Register-diet variant (C6): same pull, LI-BB and solid handling; the lean
+# collision brick writes the moments itself (no WriteMoments_3D).
+const _TRT_GNF_LIBB_GUO_FIELD_LEAN_SPEC_3D = LBMSpec(
+    PullHalfwayBB_3D(), SolidInert_3D(),
+    ApplyLiBBPrePhase_3D(),
+    Moments_3D(), CollideTRTGNFGuoFieldLean_3D();
+    stencil = :D3Q19,
+)
+
+const _TRT_GNF_LIBB_GUO_FIELD_LEAN_SPEC_Z_PERIODIC_3D = LBMSpec(
+    PullHalfwayBB_3D{true}(), SolidInert_3D(),
+    ApplyLiBBPrePhase_3D(),
+    Moments_3D(), CollideTRTGNFGuoFieldLean_3D();
+    stencil = :D3Q19,
+)
+
+function _gnf3d_step_spec(periodic_z::Bool, variant::Symbol)
+    if variant === :reference
+        return periodic_z ? _TRT_GNF_LIBB_GUO_FIELD_SPEC_Z_PERIODIC_3D :
+                            _TRT_GNF_LIBB_GUO_FIELD_SPEC_3D
+    elseif variant === :lean
+        return periodic_z ? _TRT_GNF_LIBB_GUO_FIELD_LEAN_SPEC_Z_PERIODIC_3D :
+                            _TRT_GNF_LIBB_GUO_FIELD_LEAN_SPEC_3D
+    end
+    throw(ArgumentError("variant must be :reference or :lean, got $(repr(variant))"))
+end
+
 """
     fused_trt_gnf_libb_guo_field_step_3d!(f_out, f_in, rho, ux, uy, uz, is_solid,
         q_wall, uw_x, uw_y, uw_z, Fx, Fy, Fz, sp_field, sm_field,
-        Nx, Ny, Nz, rheology; Λ=3/16, periodic_z=false)
+        Nx, Ny, Nz, rheology; Λ=3/16, periodic_z=false,
+        workgroupsize=:auto, variant=:lean, maxregs=:auto)
 
 Advance D3Q19 populations with LI-BB, local GNF TRT relaxation, and Guo forcing.
 The written velocity includes `F/(2rho)`. Strain uses the Guo-corrected stress
@@ -407,21 +438,60 @@ viscosity's TRT rates before the first call. Solid-cell rates remain untouched.
 Supported models are isothermal Newtonian, PowerLaw, CarreauYasuda, and Cross;
 parameters are converted to `eltype(f_in)` on the host. `periodic_z=true` wraps
 z links while retaining the existing x/y halfway-BB fallback.
+
+Launch and code-generation options (performance only):
+- `workgroupsize = :auto` (default): `_gnf3d_step_workgroup(backend, eltype(f_in))`,
+  `(32, 4, 2)` on CUDA in Float64 (H100, register cap 128),
+  the backend's automatic choice otherwise (CUDA Float32: auto beat 32x4x2 with
+  cap 96; CPU unchanged). `nothing` = the backend's automatic choice; a
+  tuple, e.g. `(64, 4, 1)`, is passed as is. Each thread runs the same code on
+  the same cell whatever the shape, so results do not depend on it.
+- `variant = :lean` (default) uses
+  `CollideTRTGNFGuoFieldLean_3D`; `variant = :reference` uses
+  `CollideTRTGNFGuoField_3D`. Lean is the same arithmetic
+  with fewer registers live across the viscosity law; equal to the reference
+  within relative tolerance 1e-12 in Float64 (GPU round-off differs), checked by `test/analytical/gnf3d_lean_step_equality.jl`).
+- `maxregs = :auto` (default): register cap per thread on CUDA,
+  `_gnf3d_step_maxregs(eltype(f_in))` = 128 (Float64) / 96 (Float32), chosen from
+  H100/A100 measurements (Carreau-Yasuda Float64 about 1.5x faster than
+  uncapped). `nothing` or `0` = no cap; an integer = that cap. Ignored on
+  non-CUDA backends (see `lbm_launch!`).
 """
 function fused_trt_gnf_libb_guo_field_step_3d!(f_out, f_in, ρ, ux, uy, uz, is_solid,
                                              q_wall, uw_link_x, uw_link_y, uw_link_z,
                                              Fx_field, Fy_field, Fz_field,
                                              sp_field, sm_field, Nx, Ny, Nz, rheology;
-                                             Λ::Real=3/16, periodic_z::Bool=false)
+                                             Λ::Real=3/16, periodic_z::Bool=false,
+                                             workgroupsize=:auto,
+                                             variant::Symbol=:lean,
+                                             maxregs=:auto)
     backend = KernelAbstractions.get_backend(f_in)
     ET = eltype(f_in)
     model = _gnf3d_rheology(ET, rheology)
-    spec = periodic_z ? _TRT_GNF_LIBB_GUO_FIELD_SPEC_Z_PERIODIC_3D :
-                        _TRT_GNF_LIBB_GUO_FIELD_SPEC_3D
-    kernel! = build_lbm_kernel(backend, spec)
-    # Canonical arguments first; collision-only arguments follow declaration order.
-    kernel!(f_out, ρ, ux, uy, uz, f_in, is_solid,
-            q_wall, uw_link_x, uw_link_y, uw_link_z, Nx, Ny, Nz,
-            Fx_field, Fy_field, Fz_field, model, sp_field, sm_field, ET(Λ);
-            ndrange=(Nx, Ny, Nz))
+    spec = _gnf3d_step_spec(periodic_z, variant)
+    # Canonical arguments first; collision-only arguments follow declaration order
+    # (the same list for both variants, see test/analytical/gnf3d_lean_step_equality.jl).
+    lbm_launch!(backend, spec, f_out, ρ, ux, uy, uz, f_in, is_solid,
+                q_wall, uw_link_x, uw_link_y, uw_link_z, Nx, Ny, Nz,
+                Fx_field, Fy_field, Fz_field, model, sp_field, sm_field, ET(Λ);
+                ndrange=(Nx, Ny, Nz),
+                workgroupsize=(workgroupsize === :auto ?
+                               _gnf3d_step_workgroup(backend, ET) : workgroupsize),
+                maxregs=_gnf3d_resolve_maxregs(ET, maxregs))
+end
+
+# Default workgroup of the 3D GNF step: backend's automatic choice, except CUDA
+# Float64 = (32, 4, 2) (method in ext/KrakeNNCUDAExt.jl, H100 sweep job 28150951).
+_gnf3d_step_workgroup(backend, ::Type) = nothing
+
+# Register cap of the 3D GNF step on CUDA (measured on H100/A100, profile3d
+# sweep, 2026-11). Other element types: no cap.
+_gnf3d_step_maxregs(::Type{Float64}) = 128
+_gnf3d_step_maxregs(::Type{Float32}) = 96
+_gnf3d_step_maxregs(::Type) = nothing
+
+function _gnf3d_resolve_maxregs(::Type{ET}, maxregs) where {ET}
+    maxregs === :auto && return _gnf3d_step_maxregs(ET)
+    (maxregs === nothing || (maxregs isa Integer && maxregs >= 0)) && return maxregs
+    throw(ArgumentError("maxregs must be :auto, nothing or an integer >= 0, got $(repr(maxregs))"))
 end

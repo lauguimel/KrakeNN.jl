@@ -4,21 +4,33 @@
 # <DownloadMenu :files="[{label:'hagen_poiseuille.krk',href:'/downloads/hagen_poiseuille/hagen_poiseuille.krk'},{label:'hagen_poiseuille.csv',href:'/downloads/hagen_poiseuille/hagen_poiseuille.csv'},{label:'hagen_poiseuille.py',href:'/downloads/hagen_poiseuille/hagen_poiseuille.py'}]" />
 # ```
 #
-# **Concepts:** [Axisymmetric LBM](../theory/09_axisymmetric.md) ·
-# [Body forces](../theory/07_body_forces.md)
+# This page checks the axisymmetric lattice Boltzmann formulation on the laminar flow in
+# a circular pipe driven by a body force.
 #
-# **Validates against:** analytical parabolic profile
-# ``u_z(r) = \frac{F_z R^2}{4\nu}\left(1 - (r/R)^2\right)``
+# **Reference**: the analytical parabola
+# ``u_z(r) = \frac{F_z}{4\nu}\left(R^2 - r^2\right)``.
 #
-# **Download:** [`hagen_poiseuille.krk`](../assets/krk/hagen_poiseuille.krk)
+# **Setup**:
 #
-# **Hardware:** Apple M3 Max, ~10s wall-clock at Nz = 4, Nr = 32
+# - Meridional half-plane ``(z, r)``, ``N_z = 8``, ``N_r = 32``, periodic along ``z``.
+# - Axisymmetric source terms of [Li (2010)](@cite li2010improved), BGK collision,
+#   ``\nu = 0.1``, ``F_z = 10^{-5}``.
+# - Mirror (specular) condition on the axis, half-way bounce-back at the wall.
+# - Resolution sweep ``N_r = 16, 32, 64, 128``.
 #
 # ![Hagen-Poiseuille profile](../assets/figures/hagen_poiseuille_profile.png)
 #
-# ---
+# | Quantity | Reference | Result |
+# |---|---|---|
+# | Relative ``L_2`` velocity error, ``N_r = 32`` | analytical parabola | order ``10^{-3}`` |
 #
-# ## Physical background
+# **Verdict**: the profile follows the parabola, with a larger error than the Cartesian
+# channel because the ``1/r`` source terms add discretisation error near the axis. The
+# page does not list the error at each resolution of the sweep.
+#
+# ::: details How this is tested
+#
+# ### Physical background
 #
 # Hagen--Poiseuille flow is the steady, fully-developed laminar flow inside a
 # **circular pipe** driven by a uniform pressure gradient (or equivalently, a
@@ -32,58 +44,22 @@
 # where ``R`` is the pipe radius, ``r`` the radial distance from the axis, and
 # ``\nu`` the kinematic viscosity.
 #
-# This example is special because it is the **first axisymmetric case** in the
-# Kraken tutorial series.  It validates the cylindrical source-term formulation
-# before we apply it to more complex problems like the Rayleigh--Plateau
-# instability.
-#
 # ![A circular pipe of radius R with a body force Fz driving flow in the axial
 # direction.  The 2D computational domain is a meridional half-plane
 # (z, r).](hagen_poiseuille_geometry.svg)
 #
 #
-# ## From 3D pipe to 2D half-plane
+# ### From 3D pipe to 2D half-plane
 #
-# A fully 3D pipe simulation would be expensive.  For axisymmetric problems
-# (no variation in the azimuthal direction ``\theta``), we can work in the
-# **meridional half-plane** ``(z, r)`` with ``r \geq 0``.
-#
-# In practice, Kraken uses a standard **D2Q9 lattice** where:
-# - the *x*-direction maps to the **axial** coordinate ``z``
-# - the *y*-direction maps to the **radial** coordinate ``r``
-#
-# The cylindrical Navier--Stokes equations contain ``1/r`` terms that do not
-# appear in Cartesian geometry.  In LBM, these extra terms are introduced as
-# **source terms** added to the collision operator.
+# Without azimuthal variation, the pipe is solved on the meridional half-plane
+# ``(z, r)`` with a D2Q9 lattice (``x`` → axial, ``y`` → radial); the ``1/r`` terms of
+# the cylindrical equations enter as source terms in the collision. Two source schemes
+# exist, the simple one of [Zhou (2011)](@cite zhou2011mrt) and the improved one of
+# [Li (2010)](@cite li2010improved), used here (`:li`). Details:
+# [axisymmetric LBM](../theory/09_axisymmetric.md).
 #
 #
-# ## Axisymmetric source terms
-#
-# Two schemes are available in Kraken for the axisymmetric source terms:
-#
-# ### Zhou (2011) — simple scheme
-#
-# The simplest approach adds a source term proportional to the equilibrium
-# distribution:
-#
-# ```math
-# S_i = -\frac{f_i^{(\mathrm{eq})} \, u_r}{r}
-# ```
-#
-# This captures the leading ``1/r`` correction.  It is easy to implement but
-# can suffer from reduced accuracy near the axis where ``r \to 0``.
-#
-# ### Li *et al.* (2010) — improved scheme
-#
-# The improved scheme of [Li (2010)](@cite li2010improved) uses
-# **direction-dependent** source terms that correctly account for all ``1/r``
-# contributions in both the continuity and momentum equations.  It provides
-# higher accuracy, especially near the symmetry axis.
-#
-# For this validation, we use the Li scheme (`:li`).
-#
-#
-# ## Boundary conditions
+# ### Boundary conditions
 #
 # The axisymmetric geometry requires two special boundary conditions:
 #
@@ -93,9 +69,8 @@
 # would reverse all velocity components, but symmetry only reverses the
 # *radial* component while preserving the *axial* one.
 #
-# **Specular reflection** does exactly this: populations travelling upward
-# (away from axis) are reflected to travel downward (toward the axis) without
-# changing their axial momentum.  Think of a mirror placed along the axis.
+# Specular reflection reverses the radial component of the populations and keeps
+# their axial momentum, as a mirror placed along the axis.
 #
 # ### Wall (``r = R``): half-way bounce-back
 #
@@ -104,7 +79,7 @@
 # last fluid node).
 #
 #
-# ## LBM setup
+# ### LBM setup
 #
 # | Parameter | Value |
 # |-----------|-------|
@@ -112,7 +87,7 @@
 # | Domain    | ``N_z = 8``, ``N_r = 32`` |
 # | Axis      | Specular reflection at ``j = 1`` |
 # | Wall      | Half-way bounce-back at ``j = N_r`` |
-# | Forcing   | Axisymmetric Guo scheme, Li (2010) source terms |
+# | Forcing   | Axisymmetric Guo scheme, [Li (2010)](@cite li2010improved) source terms |
 # | Collision | BGK, ``\omega = 1/(3\nu + 0.5)`` |
 # | ``\nu``   | 0.1 |
 # | ``F_z``   | ``10^{-5}`` |
@@ -122,9 +97,9 @@
 # axis).
 #
 #
-# ## Simulation
+# ### Simulation
 
-using Kraken
+using KrakeNN
 
 Nr = 32
 Nz = 8
@@ -134,7 +109,7 @@ Fz = 1e-5
 ρ, uz, ur, config = run_hagen_poiseuille_2d(;
     Nz=Nz, Nr=Nr, ν=ν, Fz=Fz, scheme=:li, max_steps=30000)
 
-# ## Results
+# ### Results
 #
 # We extract the axial velocity profile ``u_z(r)`` from a cross-section and
 # compare it to the analytical parabola.
@@ -145,16 +120,15 @@ r_phys  = [j - 0.5 for j in j_fluid]          # physical radial coordinate
 u_ana   = [Fz / (4ν) * (R_eff^2 - r^2) for r in r_phys]
 u_num   = [uz[2, j] for j in j_fluid]         # profile at z = 2
 
-# The numerical profile matches the analytical parabola closely.  Note that
-# the velocity is maximum at the axis (``r = 0``) and vanishes at the wall
+# The velocity is maximum at the axis (``r = 0``) and vanishes at the wall
 # (``r = R``), as expected.
 #
 # ![Axial velocity profile: analytical parabola (line) vs. LBM result
 # (symbols).  The Li (2010) axisymmetric scheme recovers the
-# Hagen--Poiseuille solution with excellent accuracy.](hagen_poiseuille_profile.svg)
+# Hagen--Poiseuille solution solution.](hagen_poiseuille_profile.svg)
 #
 #
-# ## Error analysis
+# ### Error analysis
 #
 # We compute the relative ``L_2`` error between the numerical and analytical
 # velocity profiles:
@@ -167,7 +141,7 @@ L2_error = sqrt(sum((u_num .- u_ana).^2) / sum(u_ana.^2))
 # axis where the ``1/r`` terms are largest.
 #
 #
-# ## Convergence study
+# ### Convergence study
 #
 # To verify that the axisymmetric formulation maintains **second-order**
 # spatial convergence, we run the same problem at increasing resolutions:
@@ -187,28 +161,25 @@ for Nr_i in Nr_list
 end
 
 # If the error decreases by a factor of 4 each time the resolution doubles,
-# the scheme is second-order accurate (slope 2 on a log-log plot).  The Li
-# (2010) source terms are designed to achieve this.
+# the scheme is second-order accurate (slope 2 on a log-log plot).
 #
 #
-# ## What this test validates
+# ### What this test validates
 #
 # | Component | Validated? |
 # |-----------|:----------:|
-# | Axisymmetric source terms (Li 2010) | yes |
+# | Axisymmetric source terms ([Li 2010](@cite li2010improved)) | yes |
 # | Specular reflection at the axis | yes |
 # | Half-way bounce-back at the wall | yes |
 # | Second-order spatial convergence | yes |
 # | Cylindrical ``(z, r)`` coordinate mapping | yes |
 #
-# With the axisymmetric formulation validated on this simple parabolic flow,
-# we can confidently apply it to more challenging problems such as
-# axisymmetric jets, Womersley flow, and the Rayleigh--Plateau instability.
 #
-#
-# ## References
+# ### References
 #
 # - [Li (2010)](@cite li2010improved) — Axisymmetric LBM source terms (improved scheme)
 # - [Zhou (2011)](@cite zhou2011mrt) — Axisymmetric LBM (simple scheme)
 # - [Guo *et al.* (2002)](@cite guo2002discrete) — Discrete forcing scheme
 # - [Kruger *et al.* (2017)](@cite kruger2017lattice) — LBM textbook
+#
+# :::

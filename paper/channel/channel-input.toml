@@ -1,0 +1,6 @@
+# Fixed verification case. The driver defines the wall and forcing conditions
+# and the viscosity network. The published reference applies to these inputs.
+nx = 4
+ny = 16
+seed = 3
+weight_perturbation = 1e-5

@@ -21,7 +21,7 @@ Poiseuille variant; the Couette variant shares the (α_n, β_n, γ_n)
 eigenvalue structure and differs in the inhomogeneous part).
 
 Basilisk implementation reference at
-`/Users/guillaume/Documents/Recherche/Codes CFD/basilisk/src/test/poiseuille-oldroydb.c`
+`<path-to-basilisk>/src/test/poiseuille-oldroydb.c`
 lines 106-119 (Poiseuille — adapt for Couette by changing the
 inhomogeneous coefficient).
 

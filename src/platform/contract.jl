@@ -1,9 +1,9 @@
 """
 Platform contract — the stable interface every method/physics enters behind.
 
-Phase 0: types and capability introspection ONLY. No behaviour, no dependencies,
-fully additive. The verbs (`solve`, `sample`, `observe`, `residual`, `fit`) are
-introduced in later phases; see `docs/platform/`.
+Types and capability introspection, without solver behaviour or dependencies.
+The operations (`solve`, `sample`, `observe`, `residual`, `fit`) are defined in
+separate files; see `docs/platform/`.
 """
 
 """
@@ -26,7 +26,7 @@ abstract type AbstractMethod end
     AbstractSolution
 
 A queryable solution. Internal storage (grid, populations, conformation) is private;
-the only contract is to be queryable by field + query (via `sample`, Phase 1).
+the only contract is to be queryable by field + query (via `sample`).
 """
 abstract type AbstractSolution end
 
@@ -55,9 +55,14 @@ a gradient vs finite-difference path; an NL/agent layer checks what is feasible
 before dispatch).
 
 Values: `ForwardSolve`, `GPUExecution`, `SteadyAdjoint`, `TransientAdjoint`,
-`FiniteDiff`, `NeuralClosure`, `SteadyResidual`.
+`FiniteDiff`, `NeuralClosure`, `SteadyResidual`, `AssembledJacobian`.
+
+`AssembledJacobian`: the method assembles the exact sparse Jacobian `∂R/∂U` of
+its steady residual and keeps its factorization, so a steady adjoint is one
+transposed solve with those factors (declared by `IncNS(:fv_newton)` only;
+the LBM `SteadyAdjoint` is matrix-free).
 """
-@enum Capability ForwardSolve GPUExecution SteadyAdjoint TransientAdjoint FiniteDiff NeuralClosure SteadyResidual
+@enum Capability ForwardSolve GPUExecution SteadyAdjoint TransientAdjoint FiniteDiff NeuralClosure SteadyResidual AssembledJacobian
 
 """
     capabilities(m::AbstractMethod) -> Set{Capability}
