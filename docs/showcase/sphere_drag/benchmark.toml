@@ -1,0 +1,55 @@
+# Public-safe index of existing figure data, without a new execution claim.
+schema = 1
+id = "showcase-sphere-drag"
+what = "Existing figure data for sphere-drag."
+command = "python3 bench/geometry_stl/plot_sphere_drag.py"
+hardware = "unknown"
+precision = "unknown"
+date = "unknown"
+commit = "unknown"
+status = "unindexed"
+figure = "bench/geometry_stl/plot_sphere_drag.py"
+claim_in = ["docs/src/results/sphere-drag.md"]
+todo = ["Original execution date, hardware model, precision and software revision need a portable execution record.", "A figure-data index is not evidence that the documented release reran this case."]
+
+[rerun_cost]
+wall_time = "unknown"
+gpus = 1
+
+[[data]]
+file = "../../../bench/geometry_stl/sphere_drag_conv.csv"
+format = "csv"
+[data.columns]
+"label" = "Recorded label; see source plotting procedure for units"
+"R_LU" = "Recorded R LU; see source plotting procedure for units"
+"Nx" = "Recorded Nx; see source plotting procedure for units"
+"Nyz" = "Recorded Nyz; see source plotting procedure for units"
+"blockage_pct" = "Recorded blockage pct; see source plotting procedure for units"
+"Re" = "Recorded Re; see source plotting procedure for units"
+"nu" = "Recorded nu; see source plotting procedure for units"
+"u_in" = "Recorded u in; see source plotting procedure for units"
+"steps" = "Recorded steps; see source plotting procedure for units"
+"Cd" = "Recorded Cd; see source plotting procedure for units"
+"Fx" = "Recorded Fx; see source plotting procedure for units"
+"A_frontal" = "Recorded A frontal; see source plotting procedure for units"
+"Vsolid" = "Recorded Vsolid; see source plotting procedure for units"
+"backend" = "Recorded backend; see source plotting procedure for units"
+
+[[data]]
+file = "../../../bench/geometry_stl/sphere_drag_conv_lowblock.csv"
+format = "csv"
+[data.columns]
+"label" = "Recorded label; see source plotting procedure for units"
+"R_LU" = "Recorded R LU; see source plotting procedure for units"
+"Nx" = "Recorded Nx; see source plotting procedure for units"
+"Nyz" = "Recorded Nyz; see source plotting procedure for units"
+"blockage_pct" = "Recorded blockage pct; see source plotting procedure for units"
+"Re" = "Recorded Re; see source plotting procedure for units"
+"nu" = "Recorded nu; see source plotting procedure for units"
+"u_in" = "Recorded u in; see source plotting procedure for units"
+"steps" = "Recorded steps; see source plotting procedure for units"
+"Cd" = "Recorded Cd; see source plotting procedure for units"
+"Fx" = "Recorded Fx; see source plotting procedure for units"
+"A_frontal" = "Recorded A frontal; see source plotting procedure for units"
+"Vsolid" = "Recorded Vsolid; see source plotting procedure for units"
+"backend" = "Recorded backend; see source plotting procedure for units"

@@ -1,0 +1,39 @@
+# Public-safe provenance. Existing data are indexed, not rerun by the docs build.
+schema = 1
+id = "showcase-cylinder-radius"
+what = "Existing solver-generated observations and fit output for cylinder-radius."
+command = "KR_OUT=docs/showcase/krk_radius_fit/out julia --project=docs/showcase/krk_radius_fit docs/showcase/krk_radius_fit/krk_radius_fit.jl"
+hardware = "unknown"
+precision = "Float64"
+date = "unknown"
+commit = "unknown"
+status = "unindexed"
+figure = "docs/showcase/krk_radius_fit/plot_krk_radius_fit.py"
+software = "KrakeNN documentation; original execution version unknown"
+claim_in = ["docs/src/results/cylinder-radius.md"]
+todo = ["Original execution date, hardware model and software revision are not recorded in the portable output summary."]
+
+[rerun_cost]
+wall_time = "unknown"
+gpus = 0
+
+[[data]]
+file = "out/krk_radius_fit_iterations.csv"
+format = "csv"
+[data.columns]
+"iter" = "Recorded iter; definition and simulation units in the figure-producing script"
+"R" = "Recorded R; definition and simulation units in the figure-producing script"
+"Cd" = "Recorded Cd; definition and simulation units in the figure-producing script"
+"dCd_dR" = "Recorded dCd dR; definition and simulation units in the figure-producing script"
+"residual_rel" = "Recorded residual rel; definition and simulation units in the figure-producing script"
+
+[[data]]
+file = "out/krk_radius_fit_sweep.csv"
+format = "csv"
+[data.columns]
+"R" = "Recorded R; definition and simulation units in the figure-producing script"
+"Cd" = "Recorded Cd; definition and simulation units in the figure-producing script"
+"dCd_dR" = "Recorded dCd dR; definition and simulation units in the figure-producing script"
+"cut_links" = "Recorded cut links; definition and simulation units in the figure-producing script"
+"solid_nodes" = "Recorded solid nodes; definition and simulation units in the figure-producing script"
+"ok" = "Recorded ok; definition and simulation units in the figure-producing script"

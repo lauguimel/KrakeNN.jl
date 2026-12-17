@@ -153,6 +153,16 @@ makedocs(;
     ),
     pages = [
         "Home" => "index.md",
+        "Results" => [
+            "Overview" => "results/index.md",
+            "Viscosity in a channel" => "results/viscosity-channel.md",
+            "Slip at a wall" => "results/wall-slip.md",
+            "Carreau viscosity law" => "results/carreau-law.md",
+            "Cylinder radius" => "results/cylinder-radius.md",
+            "Flow past a cylinder" => "results/cylinder-flow.md",
+            "Stress memory in a channel" => "results/viscoelastic-flow.md",
+            "Drag on a sphere" => "results/sphere-drag.md",
+        ],
         "Guide" => [
             "Installation" => "installation.md",
             "First steps" => "getting_started.md",
