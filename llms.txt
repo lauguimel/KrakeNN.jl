@@ -70,6 +70,7 @@ Benchmark folders without a manifest; read their README.md and logs, provenance 
 - benchmarks/lbm3d_law/
 - benchmarks/profile3d/
 - benchmarks/reference/
+- benchmarks/ssa_glacier/
 - benchmarks/validation/
 - benchmarks/results/ehd/
 - benchmarks/results/figures/
