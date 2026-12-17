@@ -1,0 +1,91 @@
+#!/bin/bash -l
+#PBS -N kraken_tp
+#PBS -l select=1:ncpus=8:ngpus=1:mem=96GB:gpu_id=A100
+#PBS -l walltime=01:00:00
+#PBS -j oe
+#PBS -m n
+# Forward throughput benchmark of KrakeNN on ONE FULL GPU (README.md, COMMANDS.md).
+# The project code is given on the qsub line (-P), never in this file.
+# A100: qsub -P "$RPID" -l select=1:ncpus=8:ngpus=1:mem=96GB:gpu_id=A100:host=gpu0n009 -l walltime=01:00:00 ... throughput.pbs
+# H100: qsub -P "$RPID" -l select=1:ncpus=8:ngpus=1:mem=96GB:gpu_id=H100 -l walltime=01:00:00 ... throughput.pbs
+# Settings through -v: WORKDIR (default ~/kraken_perf), WALL_S (walltime in s, default 3600),
+# JULIA_BIN, KRAKEN_COMMIT, KRAKEN_TP_SMOKE=1 (smoke run, MIG slice allowed), KRAKEN_TP_* (throughput.jl).
+# No background job is waited on: the nvidia-smi sampler is killed by the EXIT trap.
+set -o pipefail
+WORKDIR=${WORKDIR:-$HOME/kraken_perf}
+SRC=$WORKDIR/src_perf
+BENCH=$SRC/benchmarks/throughput
+cd "$WORKDIR" || exit 2
+LOGDIR=$WORKDIR/logs
+mkdir -p "$LOGDIR" "$WORKDIR/results"
+TAG=${PBS_JOBID%%.*}
+TAG=${TAG:-manual}
+
+HOSTNAME_S=$(hostname -s)
+echo "kraken_tp job ${PBS_JOBID:-none} on $HOSTNAME_S, start $(date -Is)"
+case "$HOSTNAME_S" in
+    gpu0n001*) echo "refusing gpu0n001: cuInit fails on that node"; exit 4 ;;
+esac
+nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader || exit 1
+nvidia-smi -L
+if nvidia-smi -L | grep -q "MIG" || [[ "${CUDA_VISIBLE_DEVICES:-}" == MIG* ]]; then
+    if [ "${KRAKEN_TP_SMOKE:-0}" != 1 ]; then
+        echo "MIG slice detected outside a smoke run: these numbers would not describe a full GPU"
+        exit 5
+    fi
+    echo "MIG slice (smoke run): correctness and compilation check only"
+fi
+
+# Julia binary called directly: the juliaup launcher would look for its own
+# configuration under the private depot set below.
+if [ -z "${JULIA_BIN:-}" ]; then
+    JULIA_BIN=$(ls -d "$HOME"/.julia/juliaup/julia-1.11*/bin/julia 2>/dev/null | sort -V | tail -n 1)
+fi
+if [ -z "$JULIA_BIN" ] || [ ! -x "$JULIA_BIN" ]; then
+    echo "no Julia 1.11 binary under ~/.julia/juliaup; pass -v JULIA_BIN=/path/to/bin/julia"
+    exit 6
+fi
+export JULIA_BIN
+echo "julia binary: $JULIA_BIN"
+
+export JULIA_DEPOT_PATH=$WORKDIR/depot
+export JULIA_CUDA_USE_COMPAT=false
+export JULIA_PKG_OFFLINE=true
+export JULIA_PKG_PRECOMPILE_AUTO=0
+export JULIA_NUM_THREADS=${NCPUS:-8}
+export JULIA_NUM_PRECOMPILE_TASKS=${NCPUS:-8}
+
+# Environment set up inside the job, once; the lock stops two jobs from building it together.
+if [ ! -f env/.ready ]; then
+    if ! mkdir "$WORKDIR/setup.lock" 2>/dev/null; then
+        echo "setup.lock exists: another job is building env/ (or a failed setup left it); resubmit later"
+        exit 7
+    fi
+    JULIA_PKG_OFFLINE=false WORKDIR=$WORKDIR bash "$BENCH/setup_env.sh" 2>&1 | tee "$LOGDIR/tp_setup_$TAG.txt"
+    SETUP_STATUS=${PIPESTATUS[0]}
+    rmdir "$WORKDIR/setup.lock"
+    [ "$SETUP_STATUS" -eq 0 ] || { echo "setup failed ($SETUP_STATUS)"; exit 3; }
+    touch env/.ready
+fi
+
+# Provenance for the CSV.
+if [ -z "${KRAKEN_COMMIT:-}" ] && [ -f "$SRC/COMMIT" ]; then
+    KRAKEN_COMMIT=$(head -n 1 "$SRC/COMMIT")
+fi
+export KRAKEN_COMMIT=${KRAKEN_COMMIT:-unknown}
+export KRAKEN_TP_NVDRIVER=$(nvidia-smi --query-gpu=driver_version --format=csv,noheader | head -n 1)
+export KRAKEN_TP_SCRIPT_SHA=$(sha1sum "$BENCH/throughput.jl" | cut -c1-12)
+export KRAKEN_TP_OUT=$WORKDIR/results
+# Rows still to start once this many seconds have passed since the julia launch are skipped
+# (logged as such), so the CSV is closed before the walltime.
+export KRAKEN_TP_BUDGET_S=$(( ${WALL_S:-3600} - SECONDS - 300 ))
+echo "commit $KRAKEN_COMMIT, driver $KRAKEN_TP_NVDRIVER, script $KRAKEN_TP_SCRIPT_SHA, budget ${KRAKEN_TP_BUDGET_S} s"
+
+nvidia-smi --query-gpu=timestamp,utilization.gpu,memory.used --format=csv,noheader -l 10 > "$LOGDIR/tp_nvsmi_$TAG.csv" &
+SMI=$!
+trap 'kill "$SMI" 2>/dev/null || true' EXIT
+
+"$JULIA_BIN" --startup-file=no --project=env "$BENCH/throughput.jl" 2>&1 | tee "$LOGDIR/tp_run_$TAG.txt"
+STATUS=${PIPESTATUS[0]}
+echo "kraken_tp end $(date -Is), julia exit status $STATUS"
+exit "$STATUS"

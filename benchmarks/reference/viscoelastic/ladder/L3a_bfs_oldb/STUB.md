@@ -25,7 +25,7 @@ implementation. Candidates to evaluate:
 1. rheoTool BFS converged run + paper cross-check
 2. Alves 2008 (specific paper TBD; multiple Alves group BFS papers exist)
 3. Cross-validation against Basilisk if a BFS case is in
-   `/Users/guillaume/Documents/Recherche/Codes CFD/basilisk/src/test/`.
+   `<path-to-basilisk>/src/test/`.
 
 ## Design sketch
 

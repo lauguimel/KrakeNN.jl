@@ -1,6 +1,6 @@
 # # Electroconvection restart and controlled continuation
 #
-# This client implements the shared state contract for Issue #22. It does not
+# This client implements the shared simulation-state (checkpoint) contract. It does not
 # establish an electroconvection onset or hysteresis benchmark. The scientific
 # target is Wu et al., Physical Review E 88, 053018 (2013),
 # DOI: 10.1103/PhysRevE.88.053018, Figs. 3--6.
@@ -12,7 +12,7 @@
 # The caller may extend a run simply by calling `advance!` for more cycles.
 #
 # ```julia
-# using Kraken
+# using KrakeNN
 # s = init_state(ECState; Nx=10, Ny=16, T=190.0,
 #                phi_scheme=:direct, history_interval=3)
 # advance!(s, 7)

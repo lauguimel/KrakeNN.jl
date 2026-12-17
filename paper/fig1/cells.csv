@@ -1,0 +1,27 @@
+row,column,state,test_file,testset_line,assertion_line,release_stage,cpu_result,gpu_result
+viscosity law (formula),LBM 2D,gradient,test/ad/gnf_adjoint_test.jl,307,361,main_skip_ad,pass (stage exit 0 both Julia versions),not run: the suite has a parity test for this cell but the GPU test run did not select it
+viscosity law (formula),LBM 3D,flow only (gradient tested for a network only),test/analytical/lbm3d_law_test.jl,44,56-59,main_skip_ad,pass,"pass, forward kernel only: lean and reference step kernels equal each other on the device; no CPU/device comparison, no gradient (no GPU mark in Fig. 1a)"
+viscosity law (formula),FV 2D,gradient,test/analytical/incns_fv_adjoint.jl,141,191,main_skip_ad,pass,pass: Carreau-Yasuda law-constant gradient GPU equals CPU (tolerance 1e-8 relative); not a finite-difference check on the GPU
+viscosity law (formula),FV 3D,gradient,test/analytical/incns_fv3d_adjoint_test.jl,181,218,main_skip_ad,pass (log L5017-5021 worst rel 1.21e-9),none: no FV 3D viscosity-law test file with a device branch in the suite
+viscosity law (network),LBM 2D,gradient with network slot,test/analytical/lbm_law_test.jl,128,144,main_skip_ad,pass,"pass: network weight gradient GPU equals CPU (tolerance 1e-8 relative; operator and GMRES on the device, blocks and pullback on the host)"
+viscosity law (network),LBM 3D,gradient with network slot,test/analytical/lbm3d_law_test.jl,126,143,main_skip_ad,pass,"pass: network law gradient GPU equals CPU with GMRES and with the K-step solver (tolerance 1e-8 relative), two cases"
+viscosity law (network),FV 2D,gradient with network slot,test/analytical/incns_fv_densenet_test.jl,19,56,main_skip_ad,pass,pass: network weight gradient GPU equals CPU (tolerance 1e-10 relative)
+viscosity law (network),FV 3D,gradient with network slot,test/analytical/incns_fv3d_adjoint_test.jl,181,218,main_skip_ad,pass (log L5022-5025 worst rel 4.03e-10),none: no FV 3D network-law test file with a device branch; the GPU mark is the duct fit only
+heat,LBM 2D,gradient (CPU; Enzyme),test/ad/test_ad_sensitivity.jl,1167,1184; 1202,ad_sensitivity (run-cpu.pbs L117),pass ('AD thermal (Nusselt)' 23/23),"none: Enzyme gradient, CPU only"
+heat,LBM 3D,flow only,test/test_thermal_3d_krk.jl,,,main_skip_ad,pass,none
+heat,FV 2D,gradient,test/analytical/incns_fv_thermal_adjoint_test.jl,200,103-104,main_skip_ad,pass,pass: thermal adjoint gradient GPU equals CPU for temperature objectives (tolerance 1e-10 relative)
+heat,FV 3D,gradient,test/analytical/incns_fv3d_thermal_test.jl,236,269,main_skip_ad,pass (log 1.12.5 L5725 ff.: 10 'I3 thermal adjoint FD' lines per version),none
+viscoelastic stress,LBM 2D,gradient (CPU; Enzyme),test/ad/test_ad_ve_fd_check.jl,,321,ad_ve_fd_check (run-cpu.pbs L119),pass (21/21),"none: Enzyme gradient, CPU only"
+viscoelastic stress,LBM 3D,flow only,test/test_viscoelastic_sphere_3d.jl; _couette_3d; _poiseuille_3d; _fvfd_poiseuille_3d,,,main_skip_ad (SKIP_VE3D unset),pass,none
+viscoelastic stress,FV 2D,empty,,,,,,
+viscoelastic stress,FV 3D,gradient with network slots,test/analytical/incns_fv3d_psi2_net_test.jl; test/analytical/incns_fv3d_conformation_gate_test.jl,74; 183,128; 110,main_skip_ad,pass,pass: gradient GPU equals CPU at N=8 for five constitutive laws and the learned relaxation term (G4); residual derivative against centred differences on the GPU in incns_fv3d_conformation_adjoint_test.jl; GPU rows at N=24 not run (KRAKEN_VE_ADJOINT_FULL unset)
+wall slip,FV 2D,gradient with network slot,test/analytical/incns_fv_slip_derivatives.jl; test/analytical/incns_fv_slip_neural.jl,90; 87,61; 100,main_skip_ad,pass,pass: joint bulk and slip gradient against centred finite differences on the GPU along 3 directions (tolerance 1e-6 relative) and GPU equals CPU (tolerance 1e-8 relative); the only gradient checked against finite differences on the GPU in the run
+wall slip,"LBM 2D, LBM 3D, FV 3D",empty,,,,,,
+shape of a body,LBM 2D,gradient (CPU; Enzyme),test/ad/test_ad_sensitivity.jl,1138,1143,ad_sensitivity,pass ('AD steady shape-adjoint' 24/24),"none: Enzyme gradient, CPU only"
+shape of a body,FV 2D,gradient,test/analytical/incns_fv_immersed_shape.jl,104,108,main_skip_ad,pass,"pass, not the shape gradient: forward Newton and gradient with respect to a uniform viscosity GPU equals CPU (tolerance 1e-12); no shape gradient on the GPU (no GPU mark in Fig. 1a)"
+shape of a body,LBM 3D,flow only,test/test_cavity_3d.jl,,,main_skip_ad,pass,none
+shape of a body,FV 3D,flow only,test/analytical/incns_fv3d_test.jl,,,main_skip_ad,pass,"pass, forward only: residual, Jacobian, Jacobian-vector product and Newton solution GPU equal CPU (tolerance 1e-12), Newtonian and Giesekus (no GPU mark in Fig. 1a)"
+electrohydrodynamics,LBM 2D,flow only,test/analytical/ehd_onset_2d.jl (and ehd_*.jl),,,main_skip_ad,pass,"pass, potential solve only: electric potential with frozen charge GPU equals CPU (tolerance 1e-8); no coupled flow on the GPU (no GPU mark in Fig. 1a); opt-in device files EC-RESTART-CUDA.jl and EC-SIDEWALLS.jl not run"
+electrohydrodynamics,"LBM 3D, FV 2D, FV 3D",empty,,,,,,
+"multiphase, species",LBM 2D,experimental,test/test_multiphase.jl; test/test_species.jl,,,main_skip_ad,pass,"none; note: two transported scalars (T, c) with a gradient exist in FV 2D (incns_fv_two_scalars_gpu.jl, passed), and the FV 2D cell of this row is empty: table question, not settled"
+"multiphase, species","LBM 3D, FV 2D, FV 3D",empty,,,,,,

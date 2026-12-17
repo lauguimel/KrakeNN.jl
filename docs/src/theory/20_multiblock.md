@@ -1,6 +1,6 @@
 # Multi-block structured meshes (v0.3)
 
-Kraken's v0.3 milestone is a **multi-block structured LBM solver**: a
+KrakeNN's v0.3 milestone is a **multi-block structured LBM solver**: a
 collection of logically-rectangular blocks stitched together at
 interfaces, each block running its own curvilinear LBM step on the
 GPU. The design target is to handle CFD-grade complex geometries —
@@ -15,7 +15,7 @@ LI-BB per block for curved-body closures on multi-block meshes.
 
 ## Data model
 
-Three types live in [src/multiblock/topology.jl](https://github.com/lauguimel/Kraken.jl/blob/main/src/multiblock/topology.jl):
+Three types live in [src/multiblock/topology.jl](https://github.com/lauguimel/KrakeNN.jl/blob/main/src/multiblock/topology.jl):
 
 - **`Block`** — an `id::Symbol`, a self-contained `CurvilinearMesh`,
   and a `NamedTuple` of four edge tags `(west, east, south, north)`.
@@ -31,7 +31,7 @@ Three types live in [src/multiblock/topology.jl](https://github.com/lauguimel/Kr
   lookup.
 
 Runtime state for one block lives in
-[src/multiblock/state.jl](https://github.com/lauguimel/Kraken.jl/blob/main/src/multiblock/state.jl):
+[src/multiblock/state.jl](https://github.com/lauguimel/KrakeNN.jl/blob/main/src/multiblock/state.jl):
 
 - **`BlockState2D`** — populations `f` + macroscopic fields
   (`ρ, ux, uy`) on an **extended grid** of size `(Nξ + 2·Ng, Nη + 2·Ng)`
@@ -39,8 +39,8 @@ Runtime state for one block lives in
   D3Q19 equivalents). The physical interior occupies indices
   `(Ng + 1 .. Ng + Nξ, Ng + 1 .. Ng + Nη)`.
 - **`allocate_block_state_2d(block; n_ghost=1, backend)`** — allocates
-  the extended arrays on any Kraken-supported backend (CPU / CUDA /
-  Metal) and initialises `ρ ≡ 1`, `ux = uy ≡ 0`, `f = 0`.
+  the extended arrays on any KrakeNN-supported backend (CPU or
+  CUDA) and initialises `ρ ≡ 1`, `ux = uy ≡ 0`, `f = 0`.
 - **`interior_f(state)`** — `SubArray` view of the physical interior
   populations for user-facing initialisation, BC application, and
   diagnostic extraction.
@@ -50,7 +50,7 @@ Runtime state for one block lives in
 The design is deliberately **imperative and modular**: no macros, no
 hidden dispatch, everything is a plain struct + function a user can
 trace in a debugger. The fused-kernel DSL lives at the per-block
-inner-loop level ([src/kernels/dsl/](https://github.com/lauguimel/Kraken.jl/tree/main/src/kernels/dsl)); this
+inner-loop level ([src/kernels/dsl/](https://github.com/lauguimel/KrakeNN.jl/tree/main/src/kernels/dsl)); this
 layer is purely for assembling blocks and coordinating their
 interfaces.
 
@@ -76,7 +76,7 @@ states = [allocate_block_state_2d(b; n_ghost=1) for b in mbm.blocks]
 
 ## Sanity invariants
 
-[src/multiblock/sanity.jl](https://github.com/lauguimel/Kraken.jl/blob/main/src/multiblock/sanity.jl) implements
+[src/multiblock/sanity.jl](https://github.com/lauguimel/KrakeNN.jl/blob/main/src/multiblock/sanity.jl) implements
 nine invariant families. They fire as `MultiBlockSanityIssue` records
 with a severity (`:error` / `:warning`), a short `code` symbol, a
 locating `(block_id, edge)` pair, and a human-readable message:
@@ -116,13 +116,13 @@ the step kernel reads from the ghost rows when its pull would cross
 the interface — no halfway-BB fallback fires on a physical
 interior-boundary cell, and the step at the interface column produces
 **bit-exact** the same populations as a single-block step would. The
-test [test_multiblock_canal.jl](https://github.com/lauguimel/Kraken.jl/blob/main/test/test_multiblock_canal.jl)
+test [test_multiblock_canal.jl](https://github.com/lauguimel/KrakeNN.jl/blob/main/test/test_multiblock_canal.jl)
 verifies this: after a one-step BGK on uniform-flow init, A's
 interior-east column `f_A_out[Nξ_A + Ng, :, :]` and B's
 interior-west column `f_B_out[Ng + 1, :, :]` are identical.
 
 The exchange is `view(...) .= view(...)` broadcasts, so it works
-transparently on CPU, CUDA, and Metal backends without a dedicated
+transparently on CPU and CUDA backends without a dedicated
 KernelAbstractions kernel. Post-step, ghost-row contents in `f_out`
 are garbage (the step kernel's halfway-BB fired at the extended
 array's outer ghosts) but are irrelevant — the next iteration's
@@ -148,16 +148,18 @@ single-block results bit-exactly over any number of steps. Phase A.5c.
 
 ## Importing multi-block meshes from gmsh (Phase B.1)
 
-A multi-surface `.geo` or pre-meshed `.msh` file is loaded with
+Gmsh is optional: add it to the active environment (`] add Gmsh`) and load
+it with `using Gmsh`. A multi-surface `.geo` or pre-meshed `.msh` file is loaded with
 
 ```julia
+using Gmsh, KrakeNN
 mbm, groups = load_gmsh_multiblock_2d("ogrid.geo";
                                          FT=Float64,
                                          layout=:topological)
 ```
 
 implemented in
-[src/multiblock/mesh_gmsh_multiblock.jl](https://github.com/lauguimel/Kraken.jl/blob/main/src/multiblock/mesh_gmsh_multiblock.jl).
+[ext/KrakeNNGmshExt.jl](https://github.com/lauguimel/KrakeNN.jl/blob/main/ext/KrakeNNGmshExt.jl).
 The loader walks every 2D physical surface, builds one `Block` per
 surface using the existing per-surface layout helpers
 (`:axis_aligned` for rectangles, `:topological` for O-grids with arc
@@ -193,20 +195,20 @@ before a simulation can run.
 
 ## MVP validation
 
-- [test/test_multiblock_topology.jl](https://github.com/lauguimel/Kraken.jl/blob/main/test/test_multiblock_topology.jl)
+- [test/test_multiblock_topology.jl](https://github.com/lauguimel/KrakeNN.jl/blob/main/test/test_multiblock_topology.jl)
   (31 tests) — data-model invariants + sanity check happy/failure paths.
-- [test/test_multiblock_exchange.jl](https://github.com/lauguimel/Kraken.jl/blob/main/test/test_multiblock_exchange.jl)
+- [test/test_multiblock_exchange.jl](https://github.com/lauguimel/KrakeNN.jl/blob/main/test/test_multiblock_exchange.jl)
   (163 tests) — `BlockState2D` allocator and `interior_f` view;
   ghost-fill correctness on W-E and S-N interfaces for `Ng = 1, 2`;
   away-from-edge interior untouched; swapped `from/to`; error paths
   (length mismatch, mixed `n_ghost`, unsupported same-normal pair).
-- [test/test_multiblock_canal.jl](https://github.com/lauguimel/Kraken.jl/blob/main/test/test_multiblock_canal.jl)
+- [test/test_multiblock_canal.jl](https://github.com/lauguimel/KrakeNN.jl/blob/main/test/test_multiblock_canal.jl)
   (10 tests) — 2-block BGK canal with ghost-layer pipeline: `u = 0`
   uniform preserved over 10 steps, `u = 0.05` step-1 interface
   columns bit-exact, 1000-step smoke run stays finite, and 20-step
   bit-exact match vs single-block once the physical-wall ghost fill
   is layered in.
-- [test/test_multiblock_gmsh.jl](https://github.com/lauguimel/Kraken.jl/blob/main/test/test_multiblock_gmsh.jl)
+- [test/test_multiblock_gmsh.jl](https://github.com/lauguimel/KrakeNN.jl/blob/main/test/test_multiblock_gmsh.jl)
   (44 tests) — gmsh loader on an on-the-fly 2-block canal (`.geo`
   with shared interior curve) and on a 4-block O-grid around a
   cylinder (`:topological` layout, four 90° quadrants between an

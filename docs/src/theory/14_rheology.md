@@ -7,7 +7,7 @@ EditURL = "14_rheology.jl"
 Many fluids of practical interest — polymer solutions, blood, cement,
 food products — exhibit a viscosity that depends on the local deformation
 rate (shear-thinning or shear-thickening) or possess a yield stress.
-Kraken.jl provides a modular rheology framework that plugs into the LBM
+KrakeNN provides a modular rheology framework that plugs into the LBM
 collision operator, with all models implemented as lightweight structs
 suitable for direct GPU kernel arguments.
 
@@ -229,18 +229,18 @@ HerschelBulkley(tau_y, K, n; m_reg=1000.0)
 
 ## Thermal coupling
 
-For temperature-dependent rheology, Kraken provides two shift models
+For temperature-dependent rheology, KrakeNN provides two shift models
 that multiply all rheological parameters by a thermal shift factor
 ``a_T(T)``:
 
-**Arrhenius**:
+**Arrhenius** (`T` and `T_ref` absolute temperatures in kelvin, `E_a` is `E_a/R` in kelvin; set-up refuses `T ≤ 0`):
 ```math
 a_T = \exp\!\left[E_a\left(\frac{1}{T} - \frac{1}{T_\text{ref}}\right)\right]
 ```
 
-**Williams-Landel-Ferry (WLF)**:
+**Williams-Landel-Ferry (WLF)**, base-10 form with the published constants (`C1 = 8.86`, `C2 = 101.6` K):
 ```math
-\log a_T = -\frac{C_1\,(T - T_\text{ref})}{C_2 + T - T_\text{ref}}
+\log_{10} a_T = -\frac{C_1\,(T - T_\text{ref})}{C_2 + T - T_\text{ref}}
 ```
 
 Both are implemented as lightweight structs with zero overhead when
@@ -253,7 +253,7 @@ CarreauYasuda(eta_0, eta_inf, lambda, a, n; thermal=WLFCoupling(T_ref, C1, C2))
 
 ## Viscoelastic models
 
-For fluids with memory (polymer melts, Boger fluids), Kraken provides
+For fluids with memory (polymer melts, Boger fluids), KrakeNN provides
 viscoelastic constitutive models that evolve a **conformation tensor**
 ``\mathbf{C}`` alongside the LBM distributions.
 
@@ -309,7 +309,7 @@ OldroydB(nu_s, nu_p, lambda; formulation=LogConfFormulation())
 FENEP(nu_s, nu_p, lambda, L_max; formulation=LogConfFormulation())
 ```
 
-## Implementation in Kraken
+## Implementation in KrakeNN
 
 ### Type hierarchy
 

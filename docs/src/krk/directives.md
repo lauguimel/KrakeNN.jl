@@ -2,7 +2,7 @@
 
 A .krk file is a sequence of line-oriented directives. The parser recognizes
 the following top-level keywords (see `_parse_kraken_internal_single` in
-`src/io/kraken_parser.jl`):
+`src/io/krk/directives.jl`):
 
 ```
 Simulation, Domain, Physics, Define, Obstacle, Fluid, Boundary,
@@ -140,8 +140,8 @@ Refine <name> { region = [x0, y0, x1, y1], ratio = 2, parent = <name> }
 Declare a nested refinement patch over an axis-aligned box. `ratio` defaults
 to `2`; `parent` defaults to `""` (the base grid).
 
-!!! warning "Under development"
-    Grid refinement (patch and conservative AMR) is under development and not validated; it is not part of the supported feature set. This keyword is kept for reference only.
+!!! warning "in development"
+    Grid refinement (patch and conservative AMR) is in development and not validated; it is not part of the supported feature set. This keyword is kept for reference only.
 
 **Example**
 
@@ -157,7 +157,7 @@ Refine tip     { region = [0.4, 0.0, 0.6, 0.1], ratio = 2, parent = nearwall }
 **Syntax:** `Initial { field = expr field = expr ... }`
 
 Initial fields are parsed into a `Dict{Symbol,KrakenExpr}` with keys like
-`ux`, `uy`, `uz`, `T`, `C`, `rho`. `Velocity { ... }` uses the exact same
+`ux`, `uy`, `uz`, `T`, `C`, `rho`. `Velocity { ... }` uses the same
 syntax and is an alias specifically for prescribed velocity fields (used by
 some runners to impose a frozen background flow).
 
@@ -306,13 +306,28 @@ Sweep N  = [64, 128, 256]
 
 **Parser:** `_parse_sweep`, driver in `_parse_kraken_internal`.
 
+## Sensitivity
+
+**Syntax:** `Sensitivity { qoi = drag wrt = radius }`
+
+Requests the steady cylinder-radius sensitivity of drag through
+`run_simulation`. Load Enzyme before running the file. This route uses CPU
+Float64 and holds the solid-cell mask fixed. See
+[shape sensitivity](../examples/shape_sensitivity.md) for supported quantities,
+limits and the Julia call.
+
+**Parser:** `_parse_sensitivity` in `src/io/krk/directives.jl`.
+
 ## Backend
 
-**Syntax:** `Backend <cpu|cuda|metal>`
+**Syntax:** `Backend <cpu|cuda>`
 
 Selects the compute backend for `run_simulation`, so the `.krk` file alone
 decides how a case runs — no separate Julia driver script required. At most
 one `Backend` directive is allowed per file.
+
+CUDA is optional. For `Backend cuda`, add CUDA to the active environment
+(`] add CUDA`) and load it with `using CUDA`. Use `Backend cpu` on macOS.
 
 **Resolution order** (see `_resolve_run_backend` in `src/simulation_runner.jl`):
 
@@ -323,7 +338,7 @@ one `Backend` directive is allowed per file.
 3. Otherwise, `KernelAbstractions.CPU()` (unchanged historical default).
 
 Only the backend *name* is checked at parse time (fail fast on a typo — same
-`ArgumentError` style as an unknown lattice). Whether `cuda`/`metal` is
+`ArgumentError` style as an unknown lattice). Whether a GPU backend is
 actually usable (package loads, `functional()` returns `true`) is checked
 lazily at run time in `_backend_from_krk_symbol`: a non-functional or
 unloadable GPU backend raises a clear `ArgumentError` naming the backend and
@@ -334,7 +349,6 @@ suggesting `Backend cpu` — it is **never** silently downgraded to CPU.
 ```krk
 Backend cpu
 Backend cuda
-Backend metal
 ```
 
 **Parser:** `_parse_backend`.

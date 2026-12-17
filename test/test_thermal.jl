@@ -1,5 +1,5 @@
 using Test
-using Kraken
+using KrakeNN
 
 @testset "Thermal DDF" begin
 
@@ -17,7 +17,7 @@ using Kraken
         ux    = zeros(Float64, Nx, Ny)  # no flow
         uy    = zeros(Float64, Nx, Ny)
 
-        w = Kraken.weights(D2Q9())
+        w = KrakeNN.weights(D2Q9())
         for j in 1:Ny, i in 1:Nx, q in 1:9
             g_in[i, j, q] = w[q] * 0.5
         end
@@ -25,14 +25,14 @@ using Kraken
         is_solid = zeros(Bool, Nx, Ny)
 
         for step in 1:5000
-            Kraken.stream_periodic_x_wall_y_2d!(g_out, g_in, Nx, Ny)
-            Kraken.apply_fixed_temp_south_2d!(g_out, 1.0, Nx)
-            Kraken.apply_fixed_temp_north_2d!(g_out, 0.0, Nx, Ny)
-            Kraken.collide_thermal_2d!(g_out, ux, uy, ω_T)
+            KrakeNN.stream_periodic_x_wall_y_2d!(g_out, g_in, Nx, Ny)
+            KrakeNN.apply_fixed_temp_south_2d!(g_out, 1.0, Nx)
+            KrakeNN.apply_fixed_temp_north_2d!(g_out, 0.0, Nx, Ny)
+            KrakeNN.collide_thermal_2d!(g_out, ux, uy, ω_T)
             g_in, g_out = g_out, g_in
         end
 
-        Kraken.compute_temperature_2d!(Temp, g_in)
+        KrakeNN.compute_temperature_2d!(Temp, g_in)
         T_profile = Temp[2, :]
 
         # Analytical: linear from T_hot at wall (y=0.5) to T_cold at wall (y=Ny+0.5)
@@ -80,11 +80,11 @@ using Kraken
             D = lattice isa D2Q9 ? 2 : 3
             dims = ntuple(d -> d == wall_axis ? N_wall : N_side, D)
             Q = lattice isa D2Q9 ? 9 : 19
-            c = D == 2 ? (Kraken.velocities_x(lattice), Kraken.velocities_y(lattice)) :
-                         (Kraken.velocities_x(lattice), Kraken.velocities_y(lattice),
-                          Kraken.velocities_z(lattice))
-            opp = Kraken.opposite(lattice)
-            w = Kraken.weights(lattice)
+            c = D == 2 ? (KrakeNN.velocities_x(lattice), KrakeNN.velocities_y(lattice)) :
+                         (KrakeNN.velocities_x(lattice), KrakeNN.velocities_y(lattice),
+                          KrakeNN.velocities_z(lattice))
+            opp = KrakeNN.opposite(lattice)
+            w = KrakeNN.weights(lattice)
             g_in = zeros(Float64, dims..., Q)
             for q in 1:Q, I in CartesianIndices(dims)
                 g_in[I, q] = w[q] * 0.5
@@ -97,14 +97,14 @@ using Kraken
                 apply_a!(g_out)
                 apply_b!(g_out)
                 if D == 2
-                    Kraken.collide_thermal_2d!(g_out, u..., ω_T)
+                    KrakeNN.collide_thermal_2d!(g_out, u..., ω_T)
                 else
-                    Kraken.collide_thermal_3d!(g_out, u..., ω_T)
+                    KrakeNN.collide_thermal_3d!(g_out, u..., ω_T)
                 end
                 g_in, g_out = g_out, g_in
             end
-            D == 2 ? Kraken.compute_temperature_2d!(Temp, g_in) :
-                     Kraken.compute_temperature_3d!(Temp, g_in)
+            D == 2 ? KrakeNN.compute_temperature_2d!(Temp, g_in) :
+                     KrakeNN.compute_temperature_3d!(Temp, g_in)
             return Temp
         end
 
@@ -150,10 +150,10 @@ using Kraken
         function _expected_fixed_temp(g0, lattice, temps)
             D = ndims(g0) - 1
             dims = size(g0)[1:D]
-            c = D == 2 ? (Kraken.velocities_x(lattice), Kraken.velocities_y(lattice)) :
-                         (Kraken.velocities_x(lattice), Kraken.velocities_y(lattice),
-                          Kraken.velocities_z(lattice))
-            w = Kraken.weights(lattice)
+            c = D == 2 ? (KrakeNN.velocities_x(lattice), KrakeNN.velocities_y(lattice)) :
+                         (KrakeNN.velocities_x(lattice), KrakeNN.velocities_y(lattice),
+                          KrakeNN.velocities_z(lattice))
+            w = KrakeNN.weights(lattice)
             faces = ((:west, 1, true), (:east, 1, false), (:south, 2, true),
                      (:north, 2, false), (:bottom, 3, true), (:top, 3, false))
             g = copy(g0)
@@ -246,7 +246,7 @@ using Kraken
             # themselves, so the steady field is symmetric about the diagonal
             # and, by the maximum principle, lies between the wall temperatures.
             N = 12
-            w = Kraken.weights(D2Q9())
+            w = KrakeNN.weights(D2Q9())
             g_in = zeros(Float64, N, N, 9)
             for q in 1:9
                 g_in[:, :, q] .= w[q] * 0.5
@@ -277,7 +277,7 @@ using Kraken
             # Each swap of two axes maps the boundary conditions onto
             # themselves; the twelve edges are all shared by two Dirichlet faces.
             N = 6
-            w = Kraken.weights(D3Q19())
+            w = KrakeNN.weights(D3Q19())
             g_in = zeros(Float64, N, N, N, 19)
             for q in 1:19
                 g_in[:, :, :, q] .= w[q] * 0.5
@@ -309,31 +309,34 @@ using Kraken
     end
 
     @testset "Pure conduction in the cavity drivers (Ra = 0)" begin
-        # Hot west and cold east half-way walls, adiabatic bounce-back on the
-        # other walls. The profile is not linear to round-off here: bounce-back
-        # of the diagonal populations at an adiabatic wall does not carry the
-        # wall-parallel gradient exactly, which bends the profile near the
-        # adiabatic walls (row 1 deviates by 2e-3 at N = 16, 1e-3 at N = 32).
-        # That floor is second order in the bulk. Measured 2026-11-03, CPU
-        # Float64; the former on-node walls (H = N - 1 profile, 3-point Nu)
-        # gave Nu - 1 = 7.2e-2 (2D, N = 16) and 1.07e-1 (3D, N = 12), and a
-        # mid-row deviation of 3.1e-2 from the half-way profile.
+        # Hot west and cold east half-way walls; the other walls are adiabatic
+        # and reflect the thermal populations specularly (v0.7), which keeps
+        # the wall-parallel flux: the profile is linear on every row, the
+        # wall rows included. What is left after these step counts is the
+        # decay of the initial transient (N = 32) or round-off; the steady
+        # round-off gates are in analytical/thermal_adiabatic_walls.jl.
+        # Measured 2026-11-04, CPU Float64. History: the former bounce-back
+        # of the diagonals bent the profile near the adiabatic walls (row 1
+        # off by 2e-3 at N = 16; Nu - 1 = -1.1e-2 at N = 16 and -2.9e-2 in 3D
+        # with Nu averaged over all rows), and the on-node walls before that
+        # gave Nu - 1 = 7.2e-2 (2D, N = 16) and 1.07e-1 (3D, N = 12).
         r16 = run_natural_convection_2d(; N=16, Ra=0.0, Pr=0.71, max_steps=8000)
         r32 = run_natural_convection_2d(; N=32, Ra=0.0, Pr=0.71, max_steps=20000)
-        middev(r, N) = maximum(abs(r.Temp[i, N ÷ 2] - (1 - (i - 0.5) / N)) for i in 1:N)
-        d16, d32 = middev(r16, 16), middev(r32, 32)
-        @test abs(r16.Nu - 1) < 1e-3     # measured 3.1e-4
-        @test abs(r32.Nu - 1) < 1e-4     # measured 4.9e-6
-        @test d16 < 1e-4                 # measured 5.2e-5
-        @test d16 / d32 > 3.5            # measured 4.04: second order
+        alldev(r, N) = maximum(abs(r.Temp[i, j] - (1 - (i - 0.5) / N)) for i in 1:N, j in 1:N)
+        d16, d32 = alldev(r16, 16), alldev(r32, 32)
+        @test abs(r16.Nu - 1) < 1e-11    # measured 6.9e-13
+        @test abs(r32.Nu - 1) < 1e-8     # measured 1.05e-9 (transient)
+        @test d16 < 1e-11                # measured 2.0e-13
+        @test d32 < 3e-9                 # measured 3.3e-10 (transient)
         @info "Cavity pure conduction: Nu-1 = $(r16.Nu - 1) (N=16), $(r32.Nu - 1) (N=32); " *
-              "mid-row deviation $(d16), $(d32)"
+              "max deviation over all rows $(d16), $(d32)"
 
         r3 = run_natural_convection_3d(; N=12, Ra=0.0, Pr=0.71, max_steps=6000)
-        d3 = maximum(abs(r3.Temp[i, 6, 6] - (1 - (i - 0.5) / 12)) for i in 1:12)
-        @test abs(r3.Nu - 1) < 3e-3      # measured 1.40e-3
-        @test d3 < 4e-4                  # measured 1.78e-4
-        @info "Box pure conduction: Nu-1 = $(r3.Nu - 1), mid-line deviation $(d3) (N=12)"
+        d3 = maximum(abs(r3.Temp[i, j, k] - (1 - (i - 0.5) / 12))
+                     for i in 1:12, j in 1:12, k in 1:12)
+        @test abs(r3.Nu - 1) < 1e-12     # measured 5.4e-14
+        @test d3 < 1e-13                 # measured 3.1e-15
+        @info "Box pure conduction: Nu-1 = $(r3.Nu - 1), max deviation $(d3) (N=12)"
     end
 
     @testset "Rayleigh-Bénard onset" begin
@@ -373,13 +376,13 @@ using Kraken
         end
 
         for step in 1:500
-            Kraken.stream_periodic_x_wall_y_2d!(f_out, f_in, Nx, Ny)
+            KrakeNN.stream_periodic_x_wall_y_2d!(f_out, f_in, Nx, Ny)
             collide_boussinesq_vt_2d!(f_out, Temp, state.is_solid,
                                       ν_ref, T_ref, A_arr, 0.0)
             f_in, f_out = f_out, f_in
         end
 
-        Kraken.compute_macroscopic_2d!(state.ρ, state.ux, state.uy, f_in)
+        KrakeNN.compute_macroscopic_2d!(state.ρ, state.ux, state.uy, f_in)
         @test !any(isnan, Array(state.ρ))
         @test all(isfinite, Array(state.ux))
         @info "ν(T) Arrhenius kernel: stable after 500 steps"
@@ -396,8 +399,10 @@ using Kraken
 
         Nu_ref = 1.118  # De Vahl Davis (1983)
         rel_err = abs(result.Nu - Nu_ref) / Nu_ref
-        # Measured 2026-11-03 (CPU Float64): Nu = 1.11851, +0.045 %. The former
-        # on-node walls gave 1.14226 (+2.17 %).
+        # Measured 2026-11-04 (CPU Float64), v0.7 (Nu averaged over all rows
+        # 1:N, specular adiabatic walls): Nu = 1.11754, -0.04 %. Before v0.7
+        # (rows 2:N-1, bounce-back of the diagonals at the adiabatic walls):
+        # 1.11851 (+0.045 %); the former on-node walls gave 1.14226 (+2.17 %).
         @test rel_err < 0.005
         @info "Natural convection Ra=1e3: Nu = $(round(result.Nu, digits=4)) " *
               "(ref = $Nu_ref, error = $(round(100*rel_err, digits=2))%)"

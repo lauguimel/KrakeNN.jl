@@ -8,7 +8,7 @@ the spatial coordinate on the ordinate, the velocity on the abscissa:
     left  -- u along the vertical centerline  (x = 0.5):  y vs u
     right -- v along the horizontal centerline (y = 0.5):  x vs v
 
-Colour encodes the Reynolds number (seaborn ``crest``); Kraken is a solid line,
+Colour encodes the Reynolds number (seaborn ``crest``); KrakeNN is a solid line,
 Ghia (1982) open circles. Both legends (Reynolds + Solver) appear on each panel.
 
 LaTeX is used for all text when a system ``latex`` is available, otherwise the
@@ -31,7 +31,7 @@ from matplotlib.lines import Line2D
 HERE = os.path.dirname(os.path.abspath(__file__))
 RES = [100, 400, 1000]
 _USETEX = shutil.which("latex") is not None
-DARK = "#1f2424"  # Documenter dark theme background
+DARK = "#1b1b1f"  # Vitepress dark page background
 
 
 def load(re):
@@ -50,7 +50,7 @@ def load(re):
 
 
 def _draw(ax, series, color):
-    """Kraken solid line + Ghia open circles, velocity on the abscissa."""
+    """KrakeNN solid line + Ghia open circles, velocity on the abscissa."""
     ax.plot(series["kraken"], series["coord"], "-", color=color, lw=2.4, zorder=2)
     ax.plot(series["ghia"], series["coord"], ls="none", marker="o", mfc="none",
             mec=color, ms=8, mew=1.6, zorder=3)
@@ -82,7 +82,7 @@ def main():
     re_handles = [Line2D([0], [0], color=c, lw=3.2, label=fr"$Re = {re}$")
                   for c, re in zip(palette, RES)]
     solver_handles = [
-        Line2D([0], [0], color="0.9", lw=2.4, ls="-", label="Kraken (LBM)"),
+        Line2D([0], [0], color="0.9", lw=2.4, ls="-", label="KrakeNN (LBM)"),
         Line2D([0], [0], color="0.9", ls="none", marker="o", mfc="none",
                mec="0.9", ms=8, mew=1.6, label="Ghia (1982)"),
     ]
@@ -101,7 +101,7 @@ def main():
     _legends(axu, re_loc="lower right", solver_loc="upper left")
     _legends(axv, re_loc="upper left", solver_loc="lower right")
 
-    fig.suptitle("Lid-driven cavity --- Kraken (LBM) vs Ghia (1982)",
+    fig.suptitle("Lid-driven cavity --- KrakeNN (LBM) vs Ghia (1982)",
                  fontsize=15, fontweight="bold")
     out = os.path.join(HERE, "comparison.png")
     fig.savefig(out, dpi=150)

@@ -8,7 +8,7 @@
 # triggers the **Rayleigh--Plateau instability** at a controlled wavelength,
 # causing the jet to break up into uniform droplets.
 #
-# This is a validation case: we compare Kraken.jl's axisymmetric two-phase
+# This is a validation case: we compare KrakeNN's axisymmetric two-phase
 # LBM against reference data from **Basilisk** (Popinet, 2015), a
 # well-validated Navier--Stokes VOF solver with adaptive mesh refinement.
 #
@@ -50,11 +50,11 @@
 # | AMR | Level 15, ``\Delta x_\min \approx 0.0156\, R_0`` |
 # | Solver | Navier--Stokes VOF with wavelet adaptation |
 #
-# ## Kraken.jl approach
+# ## KrakeNN approach
 #
 # ### Two simulation models
 #
-# Kraken.jl provides **two drivers** for the CIJ jet:
+# KrakeNN provides **two drivers** for the CIJ jet:
 #
 # | Driver | Model | Max ``\rho_l/\rho_g`` | Interface tracking |
 # |:-------|:------|:---------------------:|:-------------------|
@@ -65,7 +65,7 @@
 # - ``f_q``: pressure-based MRT (modified equilibrium, ``\rho_\text{lbm} \approx 1``)
 # - ``g_q``: conservative Allen-Cahn for order parameter ``\varphi``
 #
-# See the [Phase-Field Theory](@ref) page for the mathematical formulation.
+# See the [Phase-Field LBM](../theory/11_phasefield.md) page for the mathematical formulation.
 #
 # ### LBM parameter mapping
 #
@@ -96,7 +96,7 @@
 #
 # ### VOF-based driver (moderate density ratio)
 
-using Kraken
+using KrakeNN
 
 Re = 200
 We = 600
@@ -145,7 +145,7 @@ println("Phase-field driver — breakup: ", result_pf.breakup_detected)
 # We load the Basilisk interface data for the same (Re, δ) at a matching
 # physical time.
 
-basilisk_dir = "/Users/guillaume/Documents/Recherche/Rheodrop/data/numerical/ds_num"
+basilisk_dir = "<path-to-basilisk-data>"
 t_phys = 10_000 * u_lb / R0
 
 bas_file = find_basilisk_snapshot(basilisk_dir, Re, δ, 155.0; tol=1.0)
@@ -164,7 +164,7 @@ end
 #    pinch-off point
 # 3. **Drop size and spacing**: regularity of the main drops
 #
-# With the phase-field driver at ``\rho_l/\rho_g = 1000``, Kraken.jl
+# With the phase-field driver at ``\rho_l/\rho_g = 1000``, KrakeNN
 # matches the Basilisk density ratio exactly, enabling direct quantitative
 # comparison of interface shapes and breakup dynamics.
 

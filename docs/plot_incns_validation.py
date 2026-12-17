@@ -55,7 +55,7 @@ def poiseuille():
 
     fig, ax = plt.subplots(figsize=(8.4, 6.2), constrained_layout=True)
     kd.grid(ax)
-    # Kraken: grey connector + filled vivid markers (subsampled for legibility).
+    # KrakeNN: grey connector + filled vivid markers (subsampled for legibility).
     ax.plot(y, uk, "-", color=kd.CONNECT, lw=2.0, zorder=2)
     ax.plot(y[::4], uk[::4], **kd.kraken_marker(c, marker="s", ms=9), zorder=4)
     # analytic parabola: open rings in the same hue (reference convention).
@@ -64,7 +64,7 @@ def poiseuille():
            title=kd.tex("Plane Poiseuille — SIMPLE (FVFD) vs analytic"))
     handles = [
         Line2D([0], [0], color=kd.CONNECT, lw=2.0, marker="s", ms=9, mec="0.92",
-               mfc=c, label=kd.tex("Kraken IncNS (8x64), L2 = 0.033%")),
+               mfc=c, label=kd.tex("KrakeNN IncNS (8x64), L2 = 0.033%")),
         Line2D([0], [0], ls="none", marker="o", mfc="none", mec=c, ms=11,
                mew=2.0, label=r"analytic $u = \frac{G}{2\mu}\,y\,(H-y)$"),
     ]
@@ -102,7 +102,7 @@ def cavity(tag, re_label, grid_label):
 
     handles = [
         Line2D([0], [0], color="0.9", lw=2.2,
-               label=kd.tex(f"Kraken IncNS MG ({grid_label})")),
+               label=kd.tex(f"KrakeNN IncNS MG ({grid_label})")),
         Line2D([0], [0], ls="none", marker="o", mfc="none", mec="0.9", ms=11,
                mew=2.0, label="Ghia et al. (1982)"),
     ]

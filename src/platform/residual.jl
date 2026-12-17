@@ -2,8 +2,8 @@
     LBMGeomParams
 
 Parameter bundle for the CPU-Float64 LBM Newtonian AD path. Wraps the geometry
-(q_wall, is_solid), BC scalars, and TRT rates from `ad_forward_solve`. This is the
-geometry-only rung; M-P2b extends to material parameters.
+(q_wall, is_solid), BC scalars, and TRT rates from `ad_forward_solve`.
+Material parameters use separate parameter bundles.
 """
 struct LBMGeomParams
     q_wall::Array{Float64,3}

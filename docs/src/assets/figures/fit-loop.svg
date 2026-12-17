@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 320" width="940" height="320" font-family="Inter, Helvetica, Arial, sans-serif">
+<!-- message: flow parameters are read from the flow: steady solve, misfit with data, adjoint gradient, update.
+     sources: src/methods/inc_ns/fv_newton.jl (fv_newton!), src/methods/inc_ns/fv_adjoint.jl (FVParameterMap, fv_set_params!, fv_steady_gradient),
+              src/ad/gnf_adjoint_gradient.jl, src/ad/gnf3d_adjoint_operator.jl (LBM steady adjoints) -->
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b8b8c0"/>
+    </marker>
+    <marker id="arrc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4ea1d3"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="940" height="320" rx="10" fill="#1b1b1f"/>
+
+  <!-- parameters (the quantity being learned: ACCENT) -->
+  <rect x="20" y="80" width="200" height="70" rx="8" fill="#26262c" stroke="#ff6b6b" stroke-width="2"/>
+  <text x="120" y="108" text-anchor="middle" fill="#f0f0f0" font-size="16" font-weight="600">Flow parameters θ</text>
+  <text x="120" y="130" text-anchor="middle" fill="#c8c8d0" font-size="12">law · force · wall speed · shape</text>
+
+  <!-- steady solve -->
+  <rect x="270" y="80" width="200" height="70" rx="8" fill="#26262c" stroke="#55555e" stroke-width="1.5"/>
+  <text x="370" y="108" text-anchor="middle" fill="#f0f0f0" font-size="16" font-weight="600">Steady flow solve</text>
+  <text x="370" y="130" text-anchor="middle" fill="#c8c8d0" font-size="12">on CPU or GPU</text>
+
+  <!-- predicted data -->
+  <rect x="520" y="80" width="190" height="70" rx="8" fill="#26262c" stroke="#55555e" stroke-width="1.5"/>
+  <text x="615" y="108" text-anchor="middle" fill="#f0f0f0" font-size="16" font-weight="600">Predicted data</text>
+  <text x="615" y="130" text-anchor="middle" fill="#c8c8d0" font-size="12">velocities, flow rate, force</text>
+
+  <!-- misfit -->
+  <rect x="760" y="80" width="160" height="70" rx="8" fill="#26262c" stroke="#55555e" stroke-width="1.5"/>
+  <text x="840" y="108" text-anchor="middle" fill="#f0f0f0" font-size="16" font-weight="600">Misfit J</text>
+  <text x="840" y="130" text-anchor="middle" fill="#c8c8d0" font-size="12">predicted vs data</text>
+
+  <!-- measured data (data flowing in: COOL) -->
+  <rect x="760" y="8" width="160" height="44" rx="8" fill="#26262c" stroke="#4ea1d3" stroke-width="2"/>
+  <text x="840" y="36" text-anchor="middle" fill="#f0f0f0" font-size="13">Measured flow data</text>
+
+  <!-- adjoint gradient -->
+  <rect x="400" y="230" width="260" height="70" rx="8" fill="#26262c" stroke="#55555e" stroke-width="1.5"/>
+  <text x="530" y="258" text-anchor="middle" fill="#f0f0f0" font-size="16" font-weight="600">Adjoint: gradient dJ/dθ</text>
+  <text x="530" y="280" text-anchor="middle" fill="#c8c8d0" font-size="12">one extra linear solve, all θ at once</text>
+
+  <!-- arrows -->
+  <line x1="220" y1="115" x2="266" y2="115" stroke="#b8b8c0" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="470" y1="115" x2="516" y2="115" stroke="#b8b8c0" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="710" y1="115" x2="756" y2="115" stroke="#b8b8c0" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="840" y1="52" x2="840" y2="76" stroke="#4ea1d3" stroke-width="2" marker-end="url(#arrc)"/>
+  <polyline points="840,150 840,265 664,265" fill="none" stroke="#b8b8c0" stroke-width="2" marker-end="url(#arr)"/>
+  <polyline points="400,265 120,265 120,154" fill="none" stroke="#ff6b6b" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="260" y="255" text-anchor="middle" fill="#ff6b6b" font-size="13">optimiser step</text>
+</svg>

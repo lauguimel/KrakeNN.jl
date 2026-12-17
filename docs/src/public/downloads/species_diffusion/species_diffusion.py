@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-r"""Reproduce the Kraken.jl example-19 species-diffusion profile figure.
+r"""Reproduce the KrakeNN.jl example-19 species-diffusion profile figure.
 
 Reads ``species_diffusion.csv`` (columns: y, C_analytic, C_kraken) sitting next
 to this script and plots the linear analytical profile C(y) = 1 - y/H (line)
-against the Kraken LBM species-transport solution (markers), on the dark #1b1b1f
+against the KrakeNN LBM species-transport solution (markers), on the dark #1b1b1f
 Vitepress page background.
 
     python species_diffusion.py               # -> species_diffusion_repro.png
@@ -14,7 +14,7 @@ Styling: uses the shared ``krakendark`` layer if it can be found (via
 otherwise falls back to a clean self-contained dark matplotlib style, so the
 script is portable for anyone who downloads it.
 
-Env (Kraken docs): conda run -n kraken-v0-3-figures python species_diffusion.py
+Env (KrakeNN docs): conda run -n kraken-v0-3-figures python species_diffusion.py
 """
 from __future__ import annotations
 
@@ -107,7 +107,7 @@ def main():
     ax.plot(c_ana, y, "-", color=line_c, lw=2.0,
             label=r"Analytical $C = 1 - y/H$", zorder=1)
     ax.plot(c_num, y, "o", color=mark_c, mec="0.92", mew=1.0, ms=7,
-            ls="none", label="Kraken", zorder=2)
+            ls="none", label="KrakeNN", zorder=2)
 
     ax.set_xlabel(r"$C$ (concentration)")
     ax.set_ylabel(r"$y$ (lattice units)")

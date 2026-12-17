@@ -3,14 +3,14 @@
 # Many fluids of practical interest — polymer solutions, blood, cement,
 # food products — exhibit a viscosity that depends on the local deformation
 # rate (shear-thinning or shear-thickening) or possess a yield stress.
-# Kraken.jl provides a modular rheology framework that plugs into the LBM
+# KrakeNN provides a modular rheology framework that plugs into the LBM
 # collision operator, with all models implemented as lightweight structs
 # suitable for direct GPU kernel arguments.
 #
 # **References**:
-# Krüger et al. (2017) [kruger2017lattice](@cite kruger2017lattice) §12,
-# Gabbanelli et al. (2005) [gabbanelli2005lattice](@cite gabbanelli2005lattice),
-# Boyd et al. (2007) [boyd2007analysis](@cite boyd2007analysis).
+# [Krüger et al. (2017)](@cite kruger2017lattice) §12,
+# [Gabbanelli et al. (2005)](@cite gabbanelli2005lattice),
+# [Boyd et al. (2007)](@cite boyd2007analysis).
 #
 # ## Generalized Newtonian fluids
 #
@@ -194,7 +194,7 @@
 #     \qquad (\dot{\gamma} > 0)
 # ```
 #
-# This is regularized using the **Papanastasiou (1987)** exponential
+# This is regularized using the **[Papanastasiou (1987)](@cite papanastasiou1987flows)** exponential
 # approximation, which is branchless and GPU-safe:
 # ```math
 # \eta(\dot{\gamma}) = \tau_y\,
@@ -225,18 +225,18 @@
 #
 # ## Thermal coupling
 #
-# For temperature-dependent rheology, Kraken provides two shift models
+# For temperature-dependent rheology, KrakeNN provides two shift models
 # that multiply all rheological parameters by a thermal shift factor
 # ``a_T(T)``:
 #
-# **Arrhenius**:
+# **Arrhenius** (`T` and `T_ref` absolute temperatures in kelvin, `E_a` is `E_a/R` in kelvin; set-up refuses `T ≤ 0`):
 # ```math
 # a_T = \exp\!\left[E_a\left(\frac{1}{T} - \frac{1}{T_\text{ref}}\right)\right]
 # ```
 #
-# **Williams-Landel-Ferry (WLF)**:
+# **Williams-Landel-Ferry (WLF)**, base-10 form with the published constants (`C1 = 8.86`, `C2 = 101.6` K):
 # ```math
-# \log a_T = -\frac{C_1\,(T - T_\text{ref})}{C_2 + T - T_\text{ref}}
+# \log_{10} a_T = -\frac{C_1\,(T - T_\text{ref})}{C_2 + T - T_\text{ref}}
 # ```
 #
 # Both are implemented as lightweight structs with zero overhead when
@@ -249,7 +249,7 @@
 #
 # ## Viscoelastic models
 #
-# For fluids with memory (polymer melts, Boger fluids), Kraken provides
+# For fluids with memory (polymer melts, Boger fluids), KrakeNN provides
 # viscoelastic constitutive models that evolve a **conformation tensor**
 # ``\mathbf{C}`` alongside the LBM distributions.
 #
@@ -305,7 +305,7 @@
 # FENEP(nu_s, nu_p, lambda, L_max; formulation=LogConfFormulation())
 # ```
 #
-# ## Implementation in Kraken
+# ## Implementation in KrakeNN
 #
 # ### Type hierarchy
 #
@@ -385,7 +385,7 @@
 # cavity (see [thermal DDF](08_thermal_ddf.md)), at the same place as the no-slip
 # walls, so Ra, Pr and Nu use the cavity width ``H = N``.
 # With `cavity_powerlaw`, the reference viscosity ``\nu_0`` is the nominal
-# viscosity ``K(\alpha/H^2)^{n-1}`` of Turan et al. (2011), so Ra and Pr follow
+# viscosity ``K(\alpha/H^2)^{n-1}`` of [Turan et al. (2011)](@cite turan2011laminar), so Ra and Pr follow
 # their power-law definitions.
 # For a model without thermal coupling (``a_T = 1``), the viscosity still
 # depends on ``\dot\gamma`` only, and temperature acts through the buoyancy

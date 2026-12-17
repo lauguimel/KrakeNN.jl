@@ -7,9 +7,9 @@
 # reconstruction with conservative advection.
 #
 # **References**:
-# Scardovelli & Zaleski (1999) [scardovelli1999direct](@cite scardovelli1999direct),
-# Rider & Kothe (1998) [rider1998reconstructing](@cite rider1998reconstructing),
-# Popinet (2009) [popinet2009accurate](@cite popinet2009accurate).
+# [Scardovelli & Zaleski (1999)](@cite scardovelli1999direct),
+# [Rider & Kothe (1998)](@cite rider1998reconstructing),
+# [Popinet (2009)](@cite popinet2009accurate).
 #
 # ## Volume fraction field
 #
@@ -67,7 +67,7 @@
 # reconstruction.  This reduces orientation-dependent errors, especially
 # for interfaces aligned with grid diagonals.
 #
-# In Kraken.jl:
+# In KrakeNN:
 # ```julia
 # compute_vof_normal_2d!(nx, ny, C, Nx, Ny)
 # ```
@@ -80,7 +80,7 @@
 # such that the fluid area below the line equals ``C``.
 #
 # The line parameter ``\alpha`` is found by inverting the exact
-# area-fraction relation from Scardovelli & Zaleski (2000).
+# area-fraction relation from [Scardovelli & Zaleski (2000)](@cite scardovelli2000analytical).
 # In a unit cell ``[-1/2, 1/2]^2`` with normal ``(n_x, n_y)``:
 # ```math
 # \alpha(C) = \begin{cases}
@@ -92,7 +92,7 @@
 #
 # where ``n_1 = \min(|n_x|, |n_y|)`` and ``n_2 = \max(|n_x|, |n_y|)``.
 # These are the exact Basilisk `line_alpha` / `line_area` formulas,
-# reimplemented in Kraken.jl as branchless GPU-safe inline functions.
+# reimplemented in KrakeNN as branchless GPU-safe inline functions.
 #
 # ## VOF advection
 #
@@ -112,7 +112,7 @@
 # where ``C_{\text{face}}`` is the fraction of the swept strip that is
 # filled with liquid, obtained from the PLIC geometry.
 #
-# The **Weymouth--Yue (2010)** compression correction is applied to
+# The **[Weymouth--Yue (2010)](@cite weymouth2010conservative)** compression correction is applied to
 # maintain boundedness:
 # ```math
 # C_i^{n+1} = C_i^n - (\Phi_R - \Phi_L)
@@ -122,14 +122,14 @@
 # where ``\tilde{C}_i = \mathbb{1}_{C_i > 0.5}`` is frozen before the
 # sweeps to avoid race conditions.
 #
-# In Kraken.jl:
+# In KrakeNN:
 # ```julia
 # advect_vof_plic_2d!(C_new, C, nx_n, ny_n, cc_field, ux, uy, Nx, Ny; step=1)
 # ```
 #
 # ### MUSCL-Superbee TVD advection
 #
-# As an alternative to geometric PLIC advection, Kraken provides a
+# As an alternative to geometric PLIC advection, KrakeNN provides a
 # second-order **MUSCL scheme** with the **Superbee flux limiter**:
 # ```math
 # \phi(r) = \max\!\big(0,\; \min(2r, 1),\; \min(r, 2)\big)
@@ -141,7 +141,7 @@
 # cheaper per time step, but produces slightly more diffusion than PLIC
 # over long integration times.
 #
-# In Kraken.jl:
+# In KrakeNN:
 # ```julia
 # advect_vof_2d!(C_new, C, ux, uy, Nx, Ny)
 # ```
@@ -173,7 +173,7 @@
 # curvature, in contrast to first-order methods based on fitting or
 # direct differentiation of the volume fraction field.
 #
-# In Kraken.jl:
+# In KrakeNN:
 # ```julia
 # compute_hf_curvature_2d!(κ, C, nx_n, ny_n, Nx, Ny)
 # ```
@@ -191,7 +191,7 @@
 # the force to interface cells.  This force is added to the LBM via the
 # Guo forcing scheme.
 #
-# In Kraken.jl:
+# In KrakeNN:
 # ```julia
 # compute_surface_tension_2d!(Fx, Fy, κ, C, σ, Nx, Ny)
 # ```

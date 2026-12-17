@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-r"""Dark docs figure — the 4 Kraken viscoelastic constitutive models.
+r"""Dark docs figure — the 4 KrakeNN viscoelastic constitutive models.
 
 Reads ``ve_constitutive_models.csv`` next to this script (the single-cell
-sweep produced by ``make_csv.jl`` with the REAL Kraken log-conformation
+sweep produced by ``make_csv.jl`` with the REAL KrakeNN log-conformation
 constitutive solver) and renders ``ve-constitutive-models.png`` on the live
 Vitepress dark page colour (#1b1b1f) via the ``krakendark`` layer.
 
@@ -137,7 +137,7 @@ def main():
     kd.dark_legend(axL, handles=handles, loc="upper left", title="Model")
 
     fig.suptitle(
-        kd.tex("Kraken viscoelastic constitutive models — "
+        kd.tex("KrakeNN viscoelastic constitutive models — "
                "Oldroyd-B unbounded vs FENE-P / Giesekus / PTT bounded"),
         fontsize=14.5, fontweight="bold")
 

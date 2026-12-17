@@ -1,0 +1,10 @@
+# Campaign-local style: this checkout has no viz/style/tokens.toml.
+[figure]
+width = 6.4
+height = 4.0
+panel_width = 3.6
+panel_height = 3.0
+font_size = 10
+line_width = 1.2
+font_family = "DejaVu Sans"
+colors = ["#24557a", "#bf642f", "#4a7b50", "#805a91", "#88762e"]

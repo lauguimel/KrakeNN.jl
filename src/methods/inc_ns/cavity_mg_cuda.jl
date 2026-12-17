@@ -1,7 +1,7 @@
 # CUDA-Graph executor for the backend-parametric SIMPLE cavity solver (M-A2).
 #
 # DO NOT LOAD THIS ON A CPU-ONLY MACHINE. It requires `using CUDA` to be in
-# scope BEFORE it is included (the Aqua GPU job's project, not the main
+# scope BEFORE it is included (the GPU job's project, not the main
 # Project.toml) — exactly like src/solve/linear_solve_cuda.jl. The KA-only
 # solver in cavity_mg.jl stays CUDA-free; this file only adds an opt-in
 # OFF-STRIDE iteration executor that records the whole iteration as a CUDA
@@ -62,7 +62,7 @@
 #     wrapper itself via `Base.invokelatest` if the bench script calls it from
 #     the same top-level expression that did the includes.
 #
-# Usage from the Aqua bench driver:
+# Usage from a GPU benchmark driver:
 #   using CUDA
 #   include("src/methods/inc_ns/cavity_mg.jl")        # KA solver (CUDA-free)
 #   include("src/methods/inc_ns/cavity_mg_cuda.jl")   # this file

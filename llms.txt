@@ -1,0 +1,94 @@
+# KrakeNN.jl
+
+> KrakeNN.jl is a GPU fluid-mechanics framework in Julia (steady finite-volume Newton solver and lattice Boltzmann solvers, 2D and 3D) that returns the gradient of a steady flow with respect to its parameters, such as a constitutive law or the weights of a network standing in for it, so they can be learned from flow data. This file indexes the library written for a language model working with the code: task sheets, benchmark manifests (measured values with their data files, column units, rerun command, hardware, precision, date and commit), and maps of each source module. Paths are relative to the repository root (https://github.com/lauguimel/KrakeNN.jl). KrakeNN is in development.
+
+Working rules for contributors: [AGENTS.md](AGENTS.md). Manifest format: [docs/llm/manifest-schema.md](docs/llm/manifest-schema.md). Checker: `python3 -I scripts/check_benchmark_manifests.py`.
+
+## Task sheets
+
+- [Rerun a benchmark](docs/llm/use/rerun-a-benchmark.md): from a manifest to a fresh data file on the same GPU model.
+- [Find the number behind a claim](docs/llm/use/find-the-number-behind-a-claim.md): from a quoted value to its file, row, hardware and commit.
+- [Add a manifest to a benchmark](docs/llm/use/add-a-manifest.md): index one more benchmark folder.
+
+## Benchmarks
+
+- [fv-c4-adjoint](benchmarks/fv_c4/benchmark.toml): steady FV discrete-adjoint gradient cost vs one Newton solve, lid-driven cavity 512² and 1024², A100, Float64, 2026-11-06; commit not recorded.
+- [fv-law-learned-viscosity](benchmarks/fv_law/benchmark.toml): learned viscosity in the steady FV Newton solver, GPU validation at 512² and parameter-contraction cost, H100, Float64, 2026-11-08.
+- [lbm-gpu-certification](benchmarks/results/repro/gpu-cert/benchmark.toml): BGK D2Q9 throughput (MLUPS) vs memory-bandwidth roofline, A100-40GB, Float64, 2026-06-01; commit not recorded.
+
+## Code maps
+
+One map per source module: public surface with file:line, what it reads and writes, backend constraints, failure modes, touch order. Format: [docs/spec/llm-implication-map-v1.md](docs/spec/llm-implication-map-v1.md).
+
+- [ad](docs/agent/ad-implication.md): src/ad/, ext/KrakeNNADExt.jl
+- [ad-ve](docs/agent/ad-ve-implication.md): src/ad/ad_ve_*.jl
+- [backend](docs/agent/backend-implication.md): cross-cutting backend handling in src/
+- [bc](docs/agent/bc-implication.md): src/bc/
+- [calibration](docs/agent/calibration-implication.md): src/platform/calibration.jl
+- [geometry](docs/agent/geometry-implication.md): src/geometry/
+- [incns-cavity-mg](docs/agent/incns-cavity-mg-implication.md): src/methods/inc_ns/cavity_mg*.jl
+- [incns-fv-adjoint](docs/agent/incns-fv-adjoint-implication.md): src/methods/inc_ns/fv_adjoint.jl
+- [incns-fv-gnf](docs/agent/incns-fv-gnf-implication.md): src/methods/inc_ns/fv_gnf.jl
+- [incns-fv-newton](docs/agent/incns-fv-newton-implication.md): src/methods/inc_ns/fv_newton.jl
+- [incns-fv-steady-residual](docs/agent/incns-fv-steady-residual-implication.md): src/methods/inc_ns/fv_steady_residual.jl
+- [incns-manifold](docs/agent/incns-manifold-implication.md): src/methods/inc_ns/manifold_flow.jl
+- [incns-platform](docs/agent/incns-platform-implication.md): src/methods/inc_ns/method.jl
+- [incns-projection](docs/agent/incns-projection-implication.md): src/methods/inc_ns/projection.jl
+- [incns-simple](docs/agent/incns-simple-implication.md): src/methods/inc_ns/simple.jl
+- [io-krk](docs/agent/io-krk-implication.md): src/io/krk/ (.krk configuration files)
+- [lbm](docs/agent/lbm-implication.md): src/lattice/
+- [physics-ehd](docs/agent/physics-ehd-implication.md): src/kernels/ehd_2d.jl
+- [physics-newtonian](docs/agent/physics-newtonian-implication.md): src/kernels/
+- [physics-thermal](docs/agent/physics-thermal-implication.md): src/kernels/thermal_2d.jl
+- [physics-viscoelastic](docs/agent/physics-viscoelastic-implication.md): src/rheology/
+- [platform](docs/agent/platform-implication.md): src/platform/
+- [residual-vjp](docs/agent/residual-vjp-implication.md): src/platform/residual.jl
+- [scalar-transport](docs/agent/scalar-transport-implication.md): src/methods/scalar_transport/thermal_transport.jl
+- [solve-linear](docs/agent/solve-linear-implication.md): src/solve/linear_solve*.jl, ext/KrakeNNLinearSolveExt.jl, ext/KrakeNNCUDSSExt.jl
+- [solve-poisson](docs/agent/solve-poisson-implication.md): src/solve/poisson.jl
+- [solve-poisson-embedded](docs/agent/solve-poisson-embedded-implication.md): src/solve/poisson_embedded.jl
+- [solve-poisson-embedded-fvfd](docs/agent/solve-poisson-embedded-fvfd-implication.md): src/solve/poisson_embedded_fvfd.jl
+- [solve-poisson-mg](docs/agent/solve-poisson-mg-implication.md): src/solve/poisson_mg.jl
+- [state](docs/agent/state-implication.md): src/platform/state.jl
+- [units](docs/agent/units-implication.md): src/units/
+
+## Not yet indexed
+
+Benchmark folders without a manifest; read their README.md and logs, provenance not checked.
+
+- benchmarks/cudss_c0/
+- benchmarks/ehd/
+- benchmarks/external/
+- benchmarks/fv3d/
+- benchmarks/fv_c1/
+- benchmarks/fv_c2/
+- benchmarks/fv_c3/
+- benchmarks/fv_c5/
+- benchmarks/fv_thermal/
+- benchmarks/krk/
+- benchmarks/lbm3d_duct/
+- benchmarks/lbm3d_law/
+- benchmarks/profile3d/
+- benchmarks/reference/
+- benchmarks/validation/
+- benchmarks/results/ehd/
+- benchmarks/results/figures/
+- benchmarks/results/logs/
+- benchmarks/results/rheotool_compare/
+- benchmarks/results/repro/cylinder/
+- benchmarks/results/repro/refinement/
+- benchmarks/results/repro/sphere/
+- benchmarks/results/repro/thermal/
+- benchmarks/results/repro/ve/
+- benchmarks/results/repro/ve-constitutive-models/
+- benchmarks/results/repro/ve3d/
+- bench/certification/
+- bench/geometry_stl/
+- bench/rheotool/
+- bench/viscoelastic_logfv/
+- test/reference/
+
+## Optional
+
+- [Human documentation sources](docs/src/): the site pages; benchmark pages in docs/src/users/benchmarks/.
+- [Hardware table](benchmarks/hardware.toml): machines referenced by `hardware_id` in the manifests.

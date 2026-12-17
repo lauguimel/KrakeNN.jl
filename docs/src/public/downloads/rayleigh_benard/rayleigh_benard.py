@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-r"""Reproduce the Kraken.jl example-08 Rayleigh-Benard temperature field figure.
+r"""Reproduce the KrakeNN.jl example-08 Rayleigh-Benard temperature field figure.
 
 Reads ``rayleigh_benard.csv`` (tidy columns: x, y, T) sitting next to this
 script, pivots it back to a 2-D lattice and draws the temperature heatmap (the
@@ -14,7 +14,7 @@ Styling: uses the shared ``krakendark`` layer if it can be found (via
 otherwise falls back to a clean self-contained dark matplotlib style, so the
 script is portable for anyone who downloads it.
 
-Env (Kraken docs): conda run -n kraken-v0-3-figures python rayleigh_benard.py
+Env (KrakeNN docs): conda run -n kraken-v0-3-figures python rayleigh_benard.py
 """
 from __future__ import annotations
 
