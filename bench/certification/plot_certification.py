@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate the E1 GPU efficiency certification bar chart.
 
-Kraken best sustained F64 D2Q9 BGK throughput (3461 MLUPS, A100, N=2048)
+KrakeNN best sustained F64 D2Q9 BGK throughput (3461 MLUPS, A100, N=2048)
 plotted against memory-bandwidth rooflines and the Palabos single-GPU F64
 reference (D3Q19, a different lattice). The rooflines use the D2Q9 traffic,
 2 * 9 * sizeof(Float64) = 144 bytes per update. A dashed line marks the
@@ -38,7 +38,7 @@ ceiling = lambda tb_s: tb_s * 1e12 / BYTES_PER_UPDATE / 1e6
 A100_40, A100_80, H100 = ceiling(1.555), ceiling(2.039), ceiling(3.35)
 
 labels = [
-    "Kraken\n(A100 F64)",
+    "KrakeNN\n(A100 F64)",
     "Palabos D3Q19\n(A100 F64)",
     "A100-40GB\nroofline",
     "A100-80GB\nroofline",
@@ -54,7 +54,7 @@ fig, ax = plt.subplots(figsize=(7.0, 4.4))
 
 bars = ax.bar(labels, values, color=colors, edgecolor="black", linewidth=0.6, zorder=3)
 
-# Highlight the Kraken bar.
+# Highlight the KrakeNN bar.
 bars[0].set_color("#2b6cb0")
 bars[0].set_edgecolor("black")
 

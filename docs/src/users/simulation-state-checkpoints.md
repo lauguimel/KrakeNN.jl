@@ -316,7 +316,7 @@ right message.
   treats a "close enough" restart that is missing a piece of state as a
   failure, not a pass.
 - Bit-for-bit equality of a restart has been established on CPU. It has not
-  been measured on GPU (CUDA/Metal), where kernel scheduling could in
+  been measured on GPU (CUDA), where kernel scheduling could in
   principle reorder floating-point sums.
 - An export holds one full host-side copy of the state in memory; there is no
   streaming writer yet, which matters for very large 3D states.

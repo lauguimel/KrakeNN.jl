@@ -189,6 +189,8 @@ ForwardDiff.:(≺)(::Type{_FVSlipTag}, ::Type{_FVSurfaceTangentTag}) = false
     return :($(Base.typename(L).wrapper)($(args...)))
 end
 
+@inline _fv_slip_primal_viscosity(v) = v
+
 # g(s) = s - f(τ_w(κ (a - s))) and dg/ds at a primal s, by one Float64 dual.
 @inline function _fv_slip_local(law, visc, nuf, κ, a, s, i, j)
     sd = ForwardDiff.Dual{_FVSlipTag}(s, one(s))
@@ -207,21 +209,22 @@ duals would need, are not exact; no caller uses them.
 
 Keeping the iteration primal avoids duals nested inside duals: ForwardDiff's
 operations on them (e.g. unary minus) do not infer to concrete types, which
-the GPU compiler rejects (InvalidIRError). With a primal viscosity model the
-whole solve stays concrete. A viscosity model bound to dual arrays still
-nests duals in the primal iteration; that works on the CPU only.
+the GPU compiler rejects (InvalidIRError). The primal viscosity view strips
+parameter and bound-field duals on read without copying their backend arrays;
+the original viscosity is retained for the final implicit correction.
 """
 @inline function _fv_slip_solve(b::_FVSlipBound, a0, κ0, nuf0, i, j)
     law = b.walls.law; visc = b.visc
     z = zero(a0) + zero(κ0) + zero(nuf0) + _fv_slip_law_zero(law) + _fv_visc_zero(visc)
     a = a0 + z; κ = κ0 + z; nuf = nuf0 + z
     lawp = _fv_slip_primal_law(law)
+    viscp = _fv_slip_primal_viscosity(visc)
     ap = _fv_ib_primal(a); κp = _fv_ib_primal(κ); nufp = _fv_ib_primal(nuf)
     tol = 8 * eps(typeof(float(ap))) * max(abs(ap), floatmin(typeof(float(ap))))
     lo = ap < 0 ? ap : zero(ap)
     hi = ap < 0 ? zero(ap) : ap
     sp = zero(ap)
-    gp, dp = _fv_slip_local(lawp, visc, nufp, κp, ap, sp, i, j)
+    gp, dp = _fv_slip_local(lawp, viscp, nufp, κp, ap, sp, i, j)
     for _ in 1:b.walls.maxit
         gp > 0 ? (hi = sp) : (lo = sp)
         step = gp / dp
@@ -233,7 +236,7 @@ nests duals in the primal iteration; that works on the CPU only.
         else
             sp = (lo + hi) / 2
         end
-        gp, dp = _fv_slip_local(lawp, visc, nufp, κp, ap, sp, i, j)
+        gp, dp = _fv_slip_local(lawp, viscp, nufp, κp, ap, sp, i, j)
         done && break
     end
     g = sp - fv_slip_velocity(law, _fv_slip_wall_tau(visc, nuf, κ * (a - sp), i, j))

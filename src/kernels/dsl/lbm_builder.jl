@@ -133,7 +133,7 @@ callable returned by `build_lbm_kernel`).
 - `maxregs`: cap on the registers per thread given to the device compiler.
   `nothing` or `0` = no cap (plain KernelAbstractions launch). A positive cap is
   honoured on CUDA only, by `ext/KrakeNNCUDAExt.jl` (loaded with `using CUDA`);
-  every other backend (CPU, Metal) ignores it and launches as without a cap. The
+  CPU ignores it and launches without a cap. The
   cap changes register allocation, not the arithmetic the kernel asks for.
 """
 function lbm_launch!(backend, spec::LBMSpec, args...; ndrange, workgroupsize=nothing,

@@ -11,7 +11,9 @@ Modules = [KrakeNN]
 Pages = [
     "kernels/boundary_2d.jl",
     "kernels/boundary_3d.jl",
-    "kernels/boundary_rebuild.jl",
+    "bc/specs.jl",
+    "bc/rebuild_2d.jl",
+    "bc/rebuild_3d.jl",
     "kernels/boundary_spatial_2d.jl",
     "kernels/li_bb_2d.jl",
     "kernels/li_bb_2d_v2.jl",

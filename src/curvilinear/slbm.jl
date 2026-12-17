@@ -112,7 +112,7 @@ end
     transfer_slbm_geometry(geom::SLBMGeometry, backend) -> SLBMGeometry
 
 Move the precomputed departure arrays to the device backend
-(`KernelAbstractions.CPU()`, `CUDABackend()`, `MetalBackend()`).
+(`KernelAbstractions.CPU()`, `CUDABackend()`, or another KernelAbstractions backend).
 """
 function transfer_slbm_geometry(geom::SLBMGeometry{T}, backend) where {T}
     i_dep_dev = KernelAbstractions.allocate(backend, T, size(geom.i_dep))

@@ -1,5 +1,6 @@
 using Test
 using KrakeNN
+using Gmsh
 using KrakeNN: INTERFACE_TAG, edge_coords
 
 # =====================================================================

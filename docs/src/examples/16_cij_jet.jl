@@ -65,7 +65,7 @@
 # - ``f_q``: pressure-based MRT (modified equilibrium, ``\rho_\text{lbm} \approx 1``)
 # - ``g_q``: conservative Allen-Cahn for order parameter ``\varphi``
 #
-# See the [Phase-Field Theory](@ref) page for the mathematical formulation.
+# See the [Phase-Field LBM](../theory/11_phasefield.md) page for the mathematical formulation.
 #
 # ### LBM parameter mapping
 #
@@ -145,7 +145,7 @@ println("Phase-field driver — breakup: ", result_pf.breakup_detected)
 # We load the Basilisk interface data for the same (Re, δ) at a matching
 # physical time.
 
-basilisk_dir = "/Users/guillaume/Documents/Recherche/Rheodrop/data/numerical/ds_num"
+basilisk_dir = "<path-to-basilisk-data>"
 t_phys = 10_000 * u_lb / R0
 
 bas_file = find_basilisk_snapshot(basilisk_dir, Re, δ, 155.0; tol=1.0)

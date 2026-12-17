@@ -15,8 +15,8 @@ A detailed table comparing KrakeNN MLUPs against published results from
 Palabos, OpenLB, waLBerla, TCLB, and Sailfish is maintained in
 [`benchmarks/external/comparisons.md`](https://github.com/lauguimel/KrakeNN.jl/blob/main/benchmarks/external/comparisons.md).
 
-!!! warning "Work in progress"
-    The external comparisons file is being assembled as part of Phase 5.4.
+!!! warning "in development"
+    The external comparison table has not been generated.
     Once available, a summary table will be inlined here.
 
 ## Key takeaways
@@ -30,9 +30,7 @@ Palabos, OpenLB, waLBerla, TCLB, and Sailfish is maintained in
    [GPU certification](../users/benchmarks/gpu-certification.md)). Comparisons with
    other codes are therefore left out until a sourced run on the same hardware exists.
 
-2. **Code size.** KrakeNN achieves these numbers in roughly 5 000 lines of
-   Julia (solver core), compared to 50 000+ lines typical of C++ LBM
-   frameworks. Julia's multiple dispatch and KernelAbstractions.jl remove
+2. **Code size.** The solver core is written in Julia. Julia's multiple dispatch and KernelAbstractions.jl remove
    the need for template metaprogramming or code generation.
 
 3. **Accuracy.** On the canonical test cases (Poiseuille, Taylor-Green,

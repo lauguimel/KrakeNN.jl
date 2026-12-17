@@ -188,7 +188,7 @@ interface backend-neutral.  The greppable API contract is:
 
 ```julia
 # NEW FILE:
-# /Users/guillaume/Documents/Recherche/Kraken.jl-viscoelastic/src/kernels/bsd_kinetic.jl
+# src/kernels/bsd_kinetic.jl
 
 @kernel function compute_pi_neq_2d_kernel!(
     Pi_xx, Pi_xy, Pi_yy,

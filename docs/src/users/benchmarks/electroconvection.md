@@ -1,10 +1,44 @@
 # Electroconvection (EHD, Unipolar Charge Injection)
 
-Coulomb-driven flow of a dielectric liquid between two flat plates, triggered
-by unipolar charge injection from the bottom electrode, validated against the
-Luo, Wu, Yi & Tan (2016) linear-instability reference.
+This page checks the coupled flow, charge and electric-potential solver on a dielectric
+liquid between two plates with charge injected from the bottom electrode: the
+hydrostatic base state and the threshold where convection rolls start.
 
-## The physics
+**Reference**: Luo, Wu, Yi & Tan (2016), *Lattice Boltzmann model for Coulomb-driven
+flows in dielectric liquids*, Physical Review E **93**, 023309; reference threshold
+`T_c = 163.5`.
+
+**Setup**:
+
+- Three coupled fields: flow forced by the Coulomb force `qE`, charge drift and
+  diffusion, electric potential from a Poisson equation.
+- D2Q9 lattice (2D, 9 velocities) for flow and charge; direct GPU solve for the potential.
+- `197 x 321` grid, `C = 10`, `M = 10`, `alpha = 1e-4`, 600 000 cycles per `T`.
+- Growth rate `sigma` = slope of `log(max|u|)` over the last 40 % of the run.
+
+![Growth rate sigma vs T](electroconvection-growth-rate.png)
+
+Growth rate `sigma` against `T` (symlog scale), with the reference threshold (dashed) and
+the KrakeNN sign-change bracket (dotted).
+
+| T | late-window growth rate `sigma` (1/step) | trend |
+|---:|---:|:--|
+| 150   | −8.79e-6 | decaying |
+| 160   | −3.39e-6 | decaying |
+| 163.5 | −1.54e-6 | decaying |
+| 165   | −7.53e-7 | decaying |
+| 166   | −2.35e-7 | decaying |
+| 167   | +2.79e-7 | growing |
+| 170   | +1.80e-6 | growing |
+| 190   | +1.26e-5 | growing (finite amplitude) |
+
+**Verdict**: `sigma` changes sign between `T = 166` and `T = 167`, so `T_c ≈ 166.5`,
+1.8 % above the reference; only one resolution has been run, so this is not a converged
+value. The hydrostatic base state matches the closed form within 0.8 % (relative L2).
+
+::: details How this is tested
+
+### The physics
 
 A weakly-conducting dielectric liquid sits between two horizontal plates. The
 bottom plate injects a steady flux of unipolar charge into the liquid; the top
@@ -30,7 +64,7 @@ electric potential (pseudo-time Poisson relaxation), or — in the validated
 configuration used here — a direct GPU solve for the potential in place of the
 third population.
 
-### Nondimensional groups
+#### Nondimensional groups
 
 Following Luo, Wu, Yi & Tan (2016), the problem is governed by four
 dimensionless numbers:
@@ -49,18 +83,14 @@ dimensionless numbers:
 The onset problem is: for fixed `C`, `M`, `alpha`, find the `T_c` at which the
 linear growth rate of a small charge-density perturbation changes sign.
 
-**Reference.** Luo, K., Wu, J., Yi, H.-L. & Tan, H.-P. (2016), *Lattice
-Boltzmann simulation of electro-convection in a dielectric liquid layer with
-unipolar charge injection*, Physical Review E **93**, 023309.
+**Reference.** Luo, K., Wu, J., Yi, H.-L. & Tan, H.-P. (2016), *Lattice Boltzmann model for Coulomb-driven flows in dielectric liquids*, Physical Review E **93**, 023309.
 
-## Validation, stated honestly
+### The three checks
 
-Three separate checks were run, at increasing physical complexity. Two are
-solid; the third (linear onset) lands within 2% of the reference but the
-residual is not yet closed by a mesh-convergence study, and this page says so
-plainly rather than presenting a clean match.
+Three checks, at increasing physical complexity. The linear onset lands within 2 % of
+the reference; no mesh-convergence study has been run for it yet.
 
-### 1. Hydrostatic base state (no flow)
+#### 1. Hydrostatic base state (no flow)
 
 With the flow held at rest, the charge-density and electric-field profiles
 between the plates were compared to the closed-form hydrostatic solution
@@ -71,10 +101,9 @@ between the plates were compared to the closed-form hydrostatic solution
 | Charge density `q(y)` | **0.64 %** |
 | Electric field `E(y)` | **0.76 %** |
 
-Both are comfortably inside the acceptance gate for this base state and confirm
-the Poisson/charge-collision kernels reproduce the closed-form profile.
+Both are inside the acceptance gate for this base state.
 
-### 2. Linear instability threshold `T_c`
+#### 2. Linear instability threshold `T_c`
 
 The coupled solver was run at `197 x 321`, MRT collision, regularized charge
 collision, direct GPU Poisson solve, `xy` force projection, for 600 000 cycles
@@ -82,16 +111,7 @@ per `T`, seeded with a small sinusoidal charge perturbation. The **late-window
 growth rate** — the least-squares slope of `log(max|u|)` over the trailing 40%
 of the run — was measured at eight values of `T`:
 
-| T | late-window growth rate `sigma` (1/step) | trend |
-|---:|---:|:--|
-| 150   | −8.79e-6 | decaying |
-| 160   | −3.39e-6 | decaying |
-| 163.5 | −1.54e-6 | decaying |
-| 165   | −7.53e-7 | decaying |
-| 166   | −2.35e-7 | decaying |
-| 167   | +2.79e-7 | growing |
-| 170   | +1.80e-6 | growing |
-| 190   | +1.26e-5 | growing (finite amplitude) |
+The table of growth rates is at the top of the page.
 
 `sigma` changes sign between `T = 166` and `T = 167`, giving a bracketed
 threshold **`T_c ~ 166.5`** against the reference value **`T_c = 163.5`**
@@ -104,14 +124,14 @@ resolution sweep has yet been run for this onset problem. **A mesh-convergence
 study for `T_c` is pending** — the +1.8 % number should be read as "consistent
 with a resolution-limited BGK/MRT-class solver," not as a converged result.
 
-### 3. Finite-amplitude convection
+#### 3. Finite-amplitude convection
 
 At `T = 190`, well above threshold, the perturbation grows into finite-amplitude
 convection rolls (`sigma = +1.26e-5`, nearly an order of magnitude above the
 near-threshold growth rates) — the qualitative nonlinear regime the linear
 analysis predicts.
 
-### What is NOT yet validated
+#### What is NOT yet validated
 
 - **Subcritical hysteresis** — whether the transition shows the subcritical
   (hysteretic) branch reported for some unipolar-injection regimes in the
@@ -123,7 +143,7 @@ analysis predicts.
 - **Mesh convergence of `T_c`** — see above; only one resolution (`197 x 321`)
   has been run.
 
-## Figure
+### About the figure
 
 Late-window growth rate `sigma` vs `T`, symlog scale, with the reference
 threshold (`T_c = 163.5`, dashed) and the KrakeNN sign-change bracket
@@ -132,22 +152,22 @@ least-squares slope of `log(max|u|)`, **not** the cumulative
 `log(|u|/|u|_0)/t` diagnostic also present in the raw sweep CSVs (that column
 is positive even for decaying runs and must not be read as a growth rate).
 
-![Growth rate sigma vs T](electroconvection-growth-rate.png)
 
-## Performance
+
+### Performance
 
 At `197 x 321` on a single H100, with the direct GPU Poisson solve (cuDSS):
 
 | Poisson solve | ms / step |
 |---|---:|
-| Direct (cuDSS, factorize-once) | **1.39 ms** |
+| Direct (cuDSS, factorize-once) | 1.39 ms |
 | Faithful pseudo-time DDF (`phi_scheme=:lbm`) | 16.5 ms |
 
-The direct solve is roughly **12x** faster per step at this resolution, which
+The direct solve is faster per step at this resolution (1.39 ms against 16.5 ms), which
 is why the `T_c` sweep above used it: a 600 000-cycle run per `T` takes about
-**14 minutes** on the direct path.
+14 minutes on the direct path.
 
-## How to run it
+### How to run it
 
 The Julia driver, called directly with the validated configuration (MRT
 collision, regularized charge, direct Poisson, `xy` force projection):
@@ -200,15 +220,14 @@ Run 100000 steps
 (`benchmarks/krk/ehd/hydrostatic_fast.krk`.) Run either with the standard
 `.krk` runner entry point (`run_simulation("benchmarks/krk/ehd/<file>.krk")`).
 
-## Reproduction data
+### Reproduction data
 
 Retained sweep results (amplitude histories + one-line digests) live under
 `benchmarks/results/ehd/` — see `benchmarks/results/ehd/README.md` for the
 per-run configuration and file inventory. The figure above is generated by
 `benchmarks/results/ehd/plot_tc_sweep.py`.
 
-## References
+### References
 
-Luo, K., Wu, J., Yi, H.-L. & Tan, H.-P. (2016), *Lattice Boltzmann simulation
-of electro-convection in a dielectric liquid layer with unipolar charge
-injection*, Physical Review E **93**, 023309.
+Luo, K., Wu, J., Yi, H.-L. & Tan, H.-P. (2016), *Lattice Boltzmann model for Coulomb-driven flows in dielectric liquids*, Physical Review E **93**, 023309.
+:::

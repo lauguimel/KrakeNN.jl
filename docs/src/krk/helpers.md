@@ -3,7 +3,7 @@
 The `Setup` directive lets you specify a run by its dimensionless numbers
 (Reynolds, Rayleigh, Prandtl) and let the parser back-compute the
 corresponding lattice `nu`, `alpha`, `gbeta_DT`. This is implemented in
-`_apply_setup_helpers!` (`src/io/kraken_parser.jl`, ~line 1096).
+`_apply_setup_helpers!` (`src/io/krk/setup_lbm.jl`).
 
 Known keys (see `_parse_setup`):
 

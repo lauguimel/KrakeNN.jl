@@ -2,7 +2,7 @@
 
 Date: 2026-07-22
 Branch: `dev/platform`
-Worktree: `/Users/guillaume/Documents/Recherche/kraken/Kraken.jl-platform`
+Worktree: `.`
 
 ## Branch role
 

@@ -1,0 +1,44 @@
+julia = "1.12.5"
+
+[case]
+Nx = 4
+Ny = 64
+body_force = 1.0
+h = 0.015625
+n_obs = 16
+noise_rel = 0.01
+noise_sigma = 0.014423285590284678
+nu = 0.1
+seed = 1
+slip_sides = ["S"]
+u_max = 1.4423285590284678
+u_slip_true = 0.4065393518520213
+
+[fit]
+ell = 0.07969469371688206
+ell_rel_err = -0.0038163285389741786
+ell_start = 0.005
+iterations = 11
+misfit_final = 1.9618022700056805
+misfit_start = 189.40406918330217
+n_eval = 59
+n_fail = 0
+n_grad = 13
+optimizer = "BFGS (gc_bfgs) on ln b"
+stop = "gradient"
+
+[grad_check]
+directions = 1
+rel_diff = [1.2696506361606222e-9]
+step = 0.0001
+
+[timings]
+fit = 0.2964210510253906
+gradient = 1.4283724049999995
+newton = 0.285707344
+truth = 3.347271085
+wall_total = 7.176869869232178
+
+[truth]
+b = 0.7999999999999999
+ell = 0.08

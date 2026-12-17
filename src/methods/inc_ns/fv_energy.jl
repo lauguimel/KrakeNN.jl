@@ -9,6 +9,12 @@ positive and `sigma` nonnegative. `sigma_nom >= sigma` is the fixed final
 heating coefficient used for stopping scales throughout a heating
 continuation, including its zero-heating step.
 
+`energy=(e1, e2, ...)` activates one transport equation per `FVEnergy`, in
+that order; the tuple must be nonempty. Each scalar has its own coefficients,
+wall values, source, scheme and reference offset. For example, concentration
+uses `FVEnergy(alpha=D, sigma=0, ...)`. A one-tuple is identical to bare `energy=e1`.
+Viscosity via `FVStateTemperature` continues to read scalar 1 only.
+
 Thermal boundary conditions follow the flow side codes of `fv_steady_problem`
 (`bottom`/`top`/`left`/`right` = S/N/W/E):
 
@@ -364,8 +370,8 @@ function _fv_validate_energy_components(energy, g, tag)
 end
 
 """Two upwind face reconstructions; absent upstream fluid cells use first order."""
-@inline function _fv_energy_face_temperature(U, tag, g, i, j, d, ii, jj, scheme)
-    slot = _fv_scalar_slot(g.layout, 1)
+@inline function _fv_energy_face_temperature(U, tag, g, i, j, d, ii, jj, scheme,
+                                             slot = _fv_scalar_slot(g.layout, 1))
     TP = _fv_val(U, g, i, j, slot)
     TN = _fv_val(U, g, ii, jj, slot)
     scheme == 0x00 && return TP, TN
@@ -427,8 +433,8 @@ Dirichlet diffusion uses the velocity ghost closure,
 `Val(true)` returns the sum of term magnitudes (round-off floor).
 """
 @inline function _fv_energy_immersed_face(U, bvel, g, i, j, d, qcut, wvel, closure,
-                                          face_pair, energy, source, mode::Val)
-    slot = _fv_scalar_slot(g.layout, 1)
+                                          face_pair, energy, source, mode::Val,
+                                          slot = _fv_scalar_slot(g.layout, 1))
     thP = _fv_val(U, g, i, j, slot)
     isx = d <= 2
     sx = (d == 1 || d == 3) ? 1 : -1
@@ -450,9 +456,8 @@ Dirichlet diffusion uses the velocity ghost closure,
 end
 
 @inline function _fv_energy_cell(U, tag, nu, bvel, g, i, j, visc, energy, source, mode::Val,
-                                 qcut, wvel, closure, face_pair)
+                                 qcut, wvel, closure, face_pair, slot = _fv_scalar_slot(g.layout, 1))
     visc = _fv_bind_viscosity(visc, U, g)
-    slot = _fv_scalar_slot(g.layout, 1)
     TP = _fv_val(U, g, i, j, slot)  # theta = T - T_ref: the state stores theta
     Tref = energy.Tref
     @inbounds nuP = nu[i, j]
@@ -487,7 +492,7 @@ end
             F = _fv_interior_mass_flux(g.h, g.conv, uP, vP, pP, uN, vN, pN,
                                        gP, gN, nuf, isx, sx)
             F = _fv_energy_face_flux(source, F, g, d, i, j, ii, jj)
-            positive, negative = _fv_energy_face_temperature(U, tag, g, i, j, d, ii, jj, energy.scheme)
+            positive, negative = _fv_energy_face_temperature(U, tag, g, i, j, d, ii, jj, energy.scheme, slot)
             R = _fv_eacc(mode, R, _fv_posp(F) * positive, _fv_negp(F) * negative)
             R = _fv_eacc(mode, R, _fv_ediff(mode, energy.alpha, thP, thN))
         elseif kind == _FV_F_OUTLET
@@ -506,7 +511,7 @@ end
         elseif _fv_immersed_face(g, qcut, i, j, d)
             # Immersed wall face: ghost-closure Dirichlet (or adiabatic) + wall mass flux.
             R = R + _fv_energy_immersed_face(U, bvel, g, i, j, d, qcut, wvel, closure,
-                                             face_pair, energy, source, mode)
+                                             face_pair, energy, source, mode, slot)
         elseif energy.solid_dirichlet
             # Voxel-solid face (no-slip, no convection) held at the solid temperature.
             R = _fv_eacc(mode, R, _fv_ediff(mode, 2 * energy.alpha, thP, energy.solid - Tref))
@@ -518,20 +523,23 @@ end
 end
 
 @inline _fv_scalar_residual(energy::_FVEnergySpec, source, U, tag, nu, bvel, g, i, j, visc, scalar) =
-    _fv_energy_cell(U, tag, nu, bvel, g, i, j, visc, energy, source)
+    _fv_energy_cell(U, tag, nu, bvel, g, i, j, visc, energy, source, Val(false),
+                    nothing, nothing, nothing, nothing, _fv_scalar_slot(g.layout, scalar))
 @inline _fv_scalar_residual(energy::_FVEnergySpec, source, U, tag, nu, bvel, g, i, j, visc, scalar,
                             qcut, wvel, closure, face_pair) =
     _fv_energy_cell(U, tag, nu, bvel, g, i, j, visc, energy, source, Val(false),
-                    qcut, wvel, closure, face_pair)
+                    qcut, wvel, closure, face_pair, _fv_scalar_slot(g.layout, scalar))
 
 """
     fv_state(prob, u, v, p, temperature) -> Vector
 
 Pack flow and temperature cell fields into an energy-active problem.
-Temperature accepts a matrix, a cell-centre function, or a constant.
+Temperature accepts a matrix, a cell-centre function, or a constant. For tuple
+energy, pass `(field1, field2, ...)`; each field uses its own reference offset.
 """
 function fv_state(prob::FVSteadyProblem2D, u, v, p, temperature)
     prob.energy === nothing && throw(ArgumentError("temperature requires an active energy model"))
+    temperature isa Tuple && return _fv_state_scalar_tuple(prob, u, v, p, temperature)
     U = fv_state(prob, u, v, p)
     g = prob.grid
     temperature isa AbstractMatrix && size(temperature) != (g.Nx, g.Ny) &&
@@ -570,9 +578,15 @@ const FV_ENERGY_FLOOR_C = 64.0
                                           g, visc, energy, @Const(source), C,
                                           @Const(qcut), @Const(wvel), closure, @Const(face_pair))
     i, j = @index(Global, NTuple)
+    _fv_energy_floor_cell!(Fl, U, tag, nu, bvel, g, i, j, visc, energy, source, C,
+                           qcut, wvel, closure, face_pair)
+end
+@inline function _fv_energy_floor_cell!(Fl, U, tag, nu, bvel, g, i, j, visc,
+                                        energy::_FVEnergySpec, source, C, qcut, wvel, closure, face_pair)
     s = _fv_energy_cell(U, tag, nu, bvel, g, i, j, visc, energy, source, Val(true),
                         qcut, wvel, closure, face_pair)
     @inbounds Fl[fv_index(g, i, j, 0) + _fv_scalar_slot(g.layout, 1)] = C * eps(typeof(s)) * s
+    return nothing
 end
 
 """
@@ -603,11 +617,13 @@ end
     t = @index(Global)
     excess = -Inf; fmax = 0.0; ratio = 0.0
     @inbounds for cell in ((t - 1) * per + 1):min(t * per, ncell)
-        k = _fv_cell_index(layout, cell, 4)
-        r = abs(R[k]); f = Fl[k]
-        excess = max(excess, r - f)
-        fmax = max(fmax, f)
-        ratio = max(ratio, f > 0 ? r / f : (r > 0 ? Inf : 0.0))
+        for scalar in 1:_fv_nscalars(layout)
+            k = _fv_cell_index(layout, cell, _fv_scalar_slot(layout, scalar))
+            r = abs(R[k]); f = Fl[k]
+            excess = max(excess, r - f)
+            fmax = max(fmax, f)
+            ratio = max(ratio, f > 0 ? r / f : (r > 0 ? Inf : 0.0))
+        end
     end
     @inbounds begin
         Pt[1, t] = excess; Pt[2, t] = fmax; Pt[3, t] = ratio

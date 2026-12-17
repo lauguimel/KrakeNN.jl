@@ -17,6 +17,15 @@ _fv_adapt_law_input(to, f::AbstractArray) = to(f)
 _fv_adapt_law_input(to, f::FVStateTemperature) = f
 _fv_law_input_eltype(::Type{FVStateTemperature}) = Bool
 _fv_law_input_eltype(::Type{F}) where {F<:AbstractArray} = eltype(F)
+_fv_law_input_supported(f) = f isa Union{AbstractMatrix,AbstractArray{<:Any,3},FVStateTemperature}
+_fv_state_scalar_index(f) = 0
+_fv_state_scalar_index(::FVStateTemperature) = 1
+_fv_validate_state_law_input(f, g) = nothing
+function _fv_validate_state_law_input(::FVStateTemperature, g)
+    _fv_nscalars(g.layout) >= 1 ||
+        throw(ArgumentError("FVStateTemperature requires an active energy model"))
+    return nothing
+end
 
 """
     FVLawViscosity(law::AbstractScalarLaw, theta, fields=(); eps=1e-3)
@@ -26,8 +35,8 @@ are `(gamma, fields...)`, where `gamma = sqrt(2*(S:S + eps*eps/2))` uses the
 same invariant and floating-point operation order as [`FVGNFViscosity`](@ref).
 The law must be isbits; `theta` is a flat parameter vector and `fields` is a
 fixed tuple of prescribed cell matrices on the same backend or typed
-[`FVStateTemperature`](@ref) selectors. Prescribed matrices remain fixed;
-temperature selectors read the current state, including its dual derivatives.
+[`FVStateTemperature`](@ref) or [`FVStateScalar`](@ref) selectors. Prescribed
+matrices remain fixed; selectors read the current state, including its dual derivatives.
 Pass this model to `fv_steady_problem(...; viscosity=model)`.
 
 Interior and periodic faces take each field's arithmetic mean at P and N.
@@ -62,8 +71,8 @@ function FVLawViscosity(law::AbstractScalarLaw, theta::AbstractVector,
     length(fields) == law_ninputs(law)-1 ||
         throw(ArgumentError("law requires $(law_ninputs(law)-1) extra inputs, got $(length(fields))"))
     # Cell matrices in 2D, Nx × Ny × Nz arrays in 3D (shape checked per problem).
-    all(f -> f isa Union{AbstractMatrix,AbstractArray{<:Any,3},FVStateTemperature}, fields) ||
-        throw(ArgumentError("law inputs must be cell matrices or FVStateTemperature selectors"))
+    all(_fv_law_input_supported, fields) ||
+        throw(ArgumentError("law inputs must be cell matrices or state-scalar selectors"))
     all(f -> _fv_law_input_backend(f, theta), fields) ||
         throw(ArgumentError("theta and prescribed fields must use the same backend"))
     matrices = filter(f -> f isa AbstractArray, fields)
@@ -84,8 +93,7 @@ function _fv_validate_viscosity(v::FVLawViscosity, g, nu)
     isfinite(v.eps) && v.eps >= 0 &&
         (v.eps > 0 || _fv_law_regular_at_rest(v.law, v.theta)) ||
         throw(ArgumentError("scalar law must be regular at rest: use eps > 0"))
-    any(f -> f isa FVStateTemperature, v.fields) && _fv_nfields(g) < 4 &&
-        throw(ArgumentError("FVStateTemperature requires an active energy model"))
+    foreach(f -> _fv_validate_state_law_input(f, g), v.fields)
     size(nu) == (g.Nx, g.Ny) && all(f -> _fv_law_input_shape(f, size(nu)), v.fields) ||
         throw(DimensionMismatch("prescribed fields must match the $(g.Nx) × $(g.Ny) grid"))
     backend = typeof(KernelAbstractions.get_backend(nu))
@@ -295,14 +303,22 @@ end
         sensitivity[c, d] = -(lambda[b + _fv_velocity_slot(g.layout, 1)] * pu[d] + lambda[b + _fv_velocity_slot(g.layout, 2)] * pv[d] +
                               lambda[b + _fv_pressure_slot(g.layout)] * pc[d])
     end
-    if energy !== nothing
-        rt = _fv_energy_cell(U, tag, nu, bvel, g, i, j, v, energy, energy_source, Val(false),
-                             qcut, wvel, closure, face_pair)
-        pt = ForwardDiff.partials(rt)
-        @inbounds for d in 1:N
-            sensitivity[c, d] -= lambda[b + _fv_scalar_slot(g.layout, 1)] * pt[d]
-        end
+    _fv_law_scalar_capture!(sensitivity, lambda, c, b, U, tag, nu, bvel, g, i, j, v,
+                            energy, energy_source, qcut, wvel, closure, face_pair, Val(N))
+end
+
+@inline _fv_law_scalar_capture!(sensitivity, lambda, c, b, U, tag, nu, bvel, g, i, j, v,
+                                ::Nothing, source, qcut, wvel, closure, face_pair, ::Val) = nothing
+@inline function _fv_law_scalar_capture!(sensitivity, lambda, c, b, U, tag, nu, bvel, g, i, j, v,
+                                        energy::_FVEnergySpec, source, qcut, wvel, closure, face_pair,
+                                        ::Val{N}) where {N}
+    rt = _fv_energy_cell(U, tag, nu, bvel, g, i, j, v, energy, source, Val(false),
+                         qcut, wvel, closure, face_pair)
+    pt = ForwardDiff.partials(rt)
+    @inbounds for d in 1:N
+        sensitivity[c, d] -= lambda[b + _fv_scalar_slot(g.layout, 1)] * pt[d]
     end
+    return nothing
 end
 
 function _fv_law_capture!(backend, w, U, λ, prob::FVSteadyProblem2D, v)

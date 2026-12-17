@@ -1,6 +1,6 @@
-# Grid refinement (under development)
+# Grid refinement (in development)
 
-Grid refinement (patch and conservative AMR) is under development and not validated; it is not part of the supported feature set. This page is not listed in the navigation and is kept for reference only.
+Grid refinement (patch and conservative AMR) is in development and not validated; it is not part of the supported feature set. This page is not listed in the navigation and is kept for reference only.
 
 KrakeNN supports patch-based nested refinement (2:1 ratio) with
 Filippova-Hänel distribution rescaling across levels. A

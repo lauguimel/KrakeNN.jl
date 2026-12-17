@@ -81,7 +81,8 @@ _mg_ka_backend(::CPUBackendTag) = KernelAbstractions.CPU()
 # CUDA path: resolved at call time inside a `using CUDA` job. Kept as a generic
 # fallback so this file compiles CUDA-free.
 function _mg_ka_backend(::CUDABackendTag)
-    error("CUDABackendTag requires `using CUDA` (provides CUDABackend()). " *
+    error("CUDABackendTag requires adding CUDA to the active environment (`] add CUDA`) " *
+          "and `using CUDA` (provides CUDABackend()). " *
           "Pass the live CUDA backend via `backend_ka=CUDABackend()` instead.")
 end
 
@@ -687,13 +688,11 @@ Validation & performance receipts
   * MMS second order, V-cycle count flat vs N (the multigrid hallmark), parity
     vs the assembled CHOLMOD solver, and the singular Neumann variant:
     `test/analytical/poisson_mg_mms.jl`.
-  * GPU (issue #8, Aqua A100): V-cycle counts stay flat at 10–13 from 16k to
+  * On an A100 GPU, V-cycle counts stay flat at 10–13 from 16k to
     16M DOF (O(N) per cycle, O(1) cycles) and MG-GPU reaches ~43x MG-CPU at
     16M DOF, saturating the device (peak 99% util) where cuDSS idles —
-    `benchmarks/krk/inc_ns/poisson_mg_gpu_bench.jl`,
-    `benchmarks/results/poisson_mg_gpu_aqua_a100.md`. For moderate-N 2D steady
-    problems the factorize-once cuDSS path still wins per-solve (different
-    regimes; see the results note).
+    `benchmarks/krk/inc_ns/poisson_mg_gpu_bench.jl`. For moderate-N 2D steady
+    problems the factorize-once cuDSS path still wins per-solve.
   * GPU↔CPU parity at machine epsilon (‖Δ‖∞ ~1e-14, same source via the KA
     backend swap).
 

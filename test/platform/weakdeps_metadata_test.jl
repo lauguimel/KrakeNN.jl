@@ -10,6 +10,8 @@ using Test
 using TOML
 
 const REGISTERED_WEAKDEP_UUIDS = Dict(
+    "CUDA"       => "052768ef-5323-5732-b1bb-66c8b64840ba",
+    "Gmsh"       => "705231aa-382f-11e9-3f0c-b7cb4346fdeb",
     "CUDSS"       => "45b445bb-4962-46a0-9369-b4df9d0f772e",
     "CairoMakie"  => "13f3f980-e62b-5c42-98c6-ff1f3baf88f0",
     "Enzyme"      => "7da242da-08ed-463a-9acd-ee780be4f1d9",

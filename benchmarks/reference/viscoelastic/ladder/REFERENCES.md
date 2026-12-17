@@ -103,7 +103,7 @@ Newtonian sanity baseline.
 ### rheoTool Cylinder Oldroyd-BLog (canonical case)
 **[CODE-RUN]**
 
-Path: `/Users/guillaume/Documents/Recherche/Codes CFD/rheotool/rheoTool/of90/tutorials/rheoFoam/Cylinder/Oldroyd-BLog`.
+Path: `<path-to-rheotool>/rheoTool/of90/tutorials/rheoFoam/Cylinder/Oldroyd-BLog`.
 Pre-computed Wi sweep stored at `bench/rheotool/cylinder_wi{0.05, 0.1, 0.2, 0.3, 0.5, 1.0}/`.
 
 Used at: L4 (`L4_cylinder/`, STUB; see also `bench/viscoelastic_audit/` for
@@ -127,7 +127,7 @@ time-ramped lid is the canonical benchmark.
 ### Basilisk `lid-oldroydb.{c,ref,ux,uy,kinetic}`
 **[CODE-RUN]**
 
-Path: `/Users/guillaume/Documents/Recherche/Codes CFD/basilisk/src/test/`.
+Path: `<path-to-basilisk>/src/test/`.
 - `lid-oldroydb.kinetic` (52 pts): Fattal-Kupferman 2005 digitised kinetic
   energy time series
 - `lid-oldroydb.ux` (49 pts): Fattal-Kupferman 2005 digitised u_x(x=0.5, y)
@@ -154,7 +154,7 @@ Canonical pass criterion for the contraction benchmark.
 
 Path: `bench/rheotool/contraction41_oldroydb_log/` (pre-computed in Kraken
 repo). Source rT tutorial at
-`/Users/guillaume/Documents/Recherche/Codes CFD/rheotool/rheoTool/of90/tutorials/rheoFoam/Contraction41/Oldroyd-BLog`.
+`<path-to-rheotool>/rheoTool/of90/tutorials/rheoFoam/Contraction41/Oldroyd-BLog`.
 
 Used at: L3b (`L3b_4to1_contraction/`, STUB).
 
@@ -164,7 +164,7 @@ Used at: L3b (`L3b_4to1_contraction/`, STUB).
 
 **[CODE-RUN]** (setup committed; output NOT precomputed in this repo)
 
-Path: `/Users/guillaume/Documents/Recherche/Codes CFD/rheotool/rheoTool/of90/tutorials/rheoFoam/Channel/Oldroyd-BLog`.
+Path: `<path-to-rheotool>/rheoTool/of90/tutorials/rheoFoam/Channel/Oldroyd-BLog`.
 
 Parameters from `constant/constitutiveProperties` + `system/blockMeshDict`:
 - Domain: L × 2H × 1 = 40 × 2 × 1, mesh 50×30 per half (Ny = 60 total)
@@ -175,7 +175,7 @@ Parameters from `constant/constitutiveProperties` + `system/blockMeshDict`:
 - Re = ρ U H / (η_s + η_p) = 1, Wi = λ U / H = 1, β = 0.01
 
 **Pre-computed output is NOT present** in
-`/Users/guillaume/Documents/Recherche/Codes CFD/rheotool/.../Channel/Oldroyd-BLog/`
+`<path-to-rheotool>/.../Channel/Oldroyd-BLog/`
 (only `0/` initial condition, `system/`, `constant/`; no time directories).
 To produce a reference τ-profile dump, run `Allrun` in that case directory
 and sample at `x = 30, y ∈ [-1, 1]` (sampleDict line set).

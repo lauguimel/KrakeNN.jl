@@ -6,7 +6,12 @@ The KRK I/O API documents expression parsing, `.krk` setup loading and sanity ch
 Modules = [KrakeNN]
 Pages = [
     "io/expression.jl",
-    "io/kraken_parser.jl",
+    "io/krk/parser.jl",
+    "io/krk/directives.jl",
+    "io/krk/diagnostics.jl",
+    "io/krk/rheology.jl",
+    "io/krk/setup_lbm.jl",
+    "io/krk/units_bridge.jl",
     "simulation_runner.jl",
 ]
 Order = [:constant, :type, :function]

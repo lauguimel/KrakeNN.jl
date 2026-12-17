@@ -64,7 +64,7 @@
 # ## Geometry
 #
 # A smooth circular droplet (``\tanh`` profile, width ``\approx 2`` cells) of
-# radius ``R = N/4`` sits at the centre of a fully-periodic
+# radius ``R = N/4`` sits at the centre of a periodic in every direction
 # ``N \times N`` box.  The density ratio is ``\rho_l / \rho_g = 1000``.
 #
 # ![Initial droplet.  The colour field shows volume fraction C (blue = liquid, white = gas).  The red contour marks the C = 0.5 iso-line at radius R = 32.](droplet_geometry.svg)
@@ -88,7 +88,7 @@
 # Run 5000 steps
 # ```
 #
-# Every run below uses a uniform grid. Grid refinement (patch and conservative AMR) is under development and not validated; it is not part of the supported feature set.
+# Every run below uses a uniform grid. Grid refinement (patch and conservative AMR) is in development and not validated; it is not part of the supported feature set.
 #
 # ---
 #

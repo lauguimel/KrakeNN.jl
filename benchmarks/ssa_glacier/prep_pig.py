@@ -1,7 +1,7 @@
 """Crop BedMachine Antarctica v4 + MEaSUREs v2 velocity around Pine Island Glacier,
 bin both onto one regular grid (default 2 km) and write raw Float64 files for Julia.
 
-Usage: conda run -n downscalewind python -I prep_pig.py [--dx 2000] [--box=x0,x1,y0,y1 (km, EPSG:3031)]
+Usage: python -I prep_pig.py [--dx 2000] [--box=x0,x1,y0,y1 (km, EPSG:3031)]
 Output (benchmarks/ssa_glacier/data/, gitignored): <field>.bin little-endian Float64,
 Nx*Ny values, x fastest, y increasing (Julia column-major Nx x Ny), + pig_header.txt.
 Fields: H (m), s surface (m), bed (m), mask (0 ocean, 1 land, 2 grounded, 3 floating),
@@ -11,7 +11,7 @@ import argparse, os
 import numpy as np
 import xarray as xr
 
-D = '/Users/guillaume/Documents/Recherche/kraken/data/antarctica/'
+D = os.path.join(os.environ.get('PIG_SOURCE_DIR', '.'), '')  # folder with the BedMachine and MEaSUREs NetCDF files
 BM = D + 'NSIDC-0756_BedMachineAntarctica_19700101-20191001_V04.1.nc'
 VEL = D + 'antarctica_ice_velocity_450m_v2.nc'
 

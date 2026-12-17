@@ -12,6 +12,25 @@ module KrakeNN
 const _png_saver = Ref{Any}(nothing)
 const _gif_saver = Ref{Any}(nothing)
 
+function __init__()
+    # CPU feature detection and JLOptions are internal APIs: a warning must
+    # never prevent the package from loading if either changes.
+    try
+        if VERSION >= v"1.12" && Sys.ARCH === :x86_64
+            target = Base.JLOptions().cpu_target
+            if target == C_NULL || unsafe_string(target) == "native"
+                cpuid = Base.BinaryPlatforms.CPUID
+                if cpuid.test_cpu_feature(cpuid.JL_X86_avx512f)
+                    @warn "KrakeNN: Julia >= 1.12 on AVX-512 CPUs with the native CPU target can silently return wrong adjoint gradients. Restart Julia with `-C x86-64-v3` as a workaround."
+                end
+            end
+        end
+    catch
+        # Best-effort diagnostic only; keep package initialization safe.
+    end
+    return nothing
+end
+
 # --- Platform contract (method-agnostic) ---
 # Phase 0: types + capabilities. Phase 0b: LBMSolution + solve + sample (thin,
 # behaviour-preserving wrappers around run_simulation; function bodies resolve
@@ -33,7 +52,7 @@ export LBMGeomParams, LBMThermalParams, LBMVEParams, LBMScalarParams, LBMFieldPa
 export ParameterSpace, loss, fit, CalibResult
 export AbstractScalarLaw, ClassicalLaw, TinyMLP, LearnedViscosity, DenseNet, load_onnx_law
 export law_nparams, law_ninputs, law_value, law_pullback!, law_init
-export FVLawViscosity, FVLawParameters, FVStateTemperature, E5ThermalLaw
+export FVLawViscosity, FVLawParameters, FVStateTemperature, FVStateScalar, E5ThermalLaw
 export AbstractSimulationState, StateSnapshot, CheckpointError
 export init_state, advance!, solution, restore_state
 export update_parameter!, updatable_parameters, export_state, check_compatible
@@ -143,10 +162,12 @@ include("methods/scalar_transport/thermal_transport.jl")
 include("methods/inc_ns/method.jl")   # platform-contract wrapper (IncNS <: AbstractMethod)
 include("methods/inc_ns/fv_steady_residual.jl")   # C1: steady FV residual (KA kernel, generic eltype)
 include("methods/inc_ns/fv_energy.jl")            # Opt-in one-way temperature transport
+include("methods/inc_ns/fv_scalars.jl")           # Independent transported scalar blocks
 include("methods/inc_ns/fv_immersed.jl")   # C5: analytic cut geometry and ghost-wall closures
 include("methods/inc_ns/fv_immersed_surface.jl") # C5: local physical-cut reconstruction
 include("methods/inc_ns/fv_immersed_mass.jl") # C5: augmented body/region mass constraints
 include("methods/inc_ns/fv_immersed_walls.jl") # generic profile/circle immersed walls
+include("methods/inc_ns/fv_immersed_polygon.jl") # closed convex polygon (fluid inside) section lowering
 include("methods/inc_ns/fv_slip.jl")   # wall slip laws (Navier, generic f(τ_w; θ))
 include("methods/inc_ns/fv_newton.jl")   # C2: coloured dual Jacobian + Newton on the seam
 include("methods/inc_ns/fv_flowrate.jl") # Optional mean-flow constraint and force unknown
@@ -166,10 +187,19 @@ export FVGrid2D, FVSteadyProblem2D, FVEnergy, fv_energy_solver, fv_energy_solve!
        FV_CELL_FLUID, FV_CELL_SOLID, FV_CELL_PINNED
 # 3D steady colocated FV residual (plan FV 3D, increment I1)
 export FVSteadyProblem, FVGrid3D, FVSteadyProblem3D, fv_ncells, FVEnergy3D
+export FVConformation3D, AbstractRelaxationLaw, PolynomialRelaxation, relaxation_nparams,
+       NeuralRelaxation, relaxation_init, relaxation_theta_array,
+       LinearPTTRelaxation, ExponentialPTTRelaxation, FENEPRelaxation,
+       relaxation_stress, relaxation_stress_linear, relaxation_check,
+       relaxation_coefficients, fv_relaxation, fv_upper_convected, fv_conformation_source,
+       fv_conformation_fields, fv_set_conformation, fv_set_conformation!,
+       FVRelaxationParameters, fv_conformation_domain, fv_check_conformation_domain
 export FVImmersedClosure, FVImmersedBoundary2D, FVImmersedMass, fv_immersed_boundary,
        fv_immersed_circle, fv_immersed_annulus,
        FVImmersedWall, FVProfileWall, FVCircleWall, fv_immersed_walls, fv_immersed_wall_heat
-export FVSlipLaw, FVNavierSlip, FVSlipWalls, fv_slip_velocity, fv_slip_parameters, fv_slip_law,
+export FVConvexPolygonWall, FVPolygonSection2D, fv_immersed_polygon, fv_polygon_report
+export FVImmersedSection3D, fv_immersed_section_3d, fv_immersed_mean_velocity, fv_force_secant
+export FVSlipLaw, FVNavierSlip, FVNeuralSlip, FVSlipWalls, fv_slip_velocity, fv_slip_parameters, fv_slip_law,
        fv_with_slip_parameters
 # Coloured dual Jacobian + Newton on the steady FV residual (C2)
 export fv_jacobian_pattern, fv_jacobian_coloring, FVJacobianTag, FVJacobianAssembler,
@@ -283,13 +313,24 @@ include("rheology/gnf_law_3d.jl")  # the same scalar laws in the 3D D3Q19 GNF st
 include("ad/gnf3d_adjoint.jl")     # steady adjoint of the 3D GNF step: forward map, blocks
 include("ad/gnf3d_adjoint_operator.jl")  # its JVP/VJP kernels, shared solvers, law gradient
 include("methods/inc_ns/fv_thermal_law.jl") # Typed temperature inputs for steady FV viscosity
+include("methods/inc_ns/fv_slip_neural.jl") # Neural slip and primal wall-viscosity views
+include("methods/inc_ns/fv_scalar_law.jl") # State-scalar selectors and multi-scalar law pullbacks
 include("methods/inc_ns/fv_thermal_adjoint.jl") # Thermal objectives and law-parameter sensitivities
 include("methods/inc_ns/fv_thermal_continuation.jl") # Heating continuation and fold diagnostics
 include("methods/inc_ns/fv_steady_residual_3d.jl") # 3D steady FV residual (KA kernel, generic eltype)
 include("methods/inc_ns/fv_newton_3d.jl") # 3D Jacobian pattern; Newton/assembly shared with 2D
+include("methods/inc_ns/fv_immersed_section_3d.jl") # extruded polygon duct wall (3D immersed branch)
 include("methods/inc_ns/fv_adjoint_3d.jl") # 3D steady adjoint: maps, law capture, wall force
 include("methods/inc_ns/fv_energy_3d.jl") # 3D energy equation (I3): slot 5, Newton, adjoint
+include("methods/inc_ns/fv_conformation_law.jl") # relaxation laws + pointwise conformation algebra (CONF-1)
+include("methods/inc_ns/fv_conformation_neural.jl") # learned relaxation law, array parameters (F4)
+include("methods/inc_ns/fv_conformation_3d.jl") # 3D steady conformation unknowns + polymer stress (CONF-1)
+include("methods/inc_ns/fv_conformation_adjoint_3d.jl") # relaxation-parameter map + domain checks (F1)
 include("methods/inc_ns/fv_piv_objective.jl") # composite plane-PIV objective (device gather/scatter)
+include("methods/inc_ns/fv_second_normal_3d.jl") # 3D Reiner-Rivlin stress: Psi2 term in the traction
+export FVReinerRivlinViscosity, FVReinerRivlinParameters
+export GiesekusViscosityLaw, GiesekusPsi2Law, TabulatedGiesekusPsi2Law
+export NeuralPsi2Law, neural_psi2_g
 export FVPIVObjective, fv_objective_gradient!
 include("methods/ssa/ssa.jl") # 2D shallow-shelf/stream approximation: Newton + learned sliding law + adjoint
 export SSAProblem2D, SSAWeertman, SSALearnedDrag, SSANewtonSolver, SSA_RHOG, ssa_problem,

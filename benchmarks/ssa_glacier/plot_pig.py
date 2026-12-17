@@ -1,6 +1,6 @@
 """Quick-look figure: observed speed, modelled speed (best Weertman C), difference.
 Reads benchmarks/ssa_glacier/out/*.bin written by pig_forward.jl; writes out/pig_quicklook.png.
-Run: conda run -n downscalewind python -I benchmarks/ssa_glacier/plot_pig.py"""
+Run: python -I benchmarks/ssa_glacier/plot_pig.py"""
 import os
 import numpy as np
 import matplotlib

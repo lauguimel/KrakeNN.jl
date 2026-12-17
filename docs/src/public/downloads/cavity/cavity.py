@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-r"""Reproduce the Kraken.jl example-04 lid-driven-cavity centreline figure.
+r"""Reproduce the KrakeNN.jl example-04 lid-driven-cavity centreline figure.
 
 Reads ``cavity.csv`` (columns: y_norm, ux_kraken, y_ghia, ux_ghia) sitting next
-to this script and plots the Kraken vertical-centreline profile (line) against
+to this script and plots the KrakeNN vertical-centreline profile (line) against
 the Ghia, Ghia & Shin (1982) reference points (markers), on the dark #1b1b1f
 Vitepress page background. The Ghia columns are only populated on their first 17
 rows; empty cells are skipped.
@@ -15,7 +15,7 @@ Styling: uses the shared ``krakendark`` layer if it can be found (via
 otherwise falls back to a clean self-contained dark matplotlib style, so the
 script is portable for anyone who downloads it.
 
-Env (Kraken docs): conda run -n kraken-v0-3-figures python cavity.py
+Env (KrakeNN docs): conda run -n kraken-v0-3-figures python cavity.py
 """
 from __future__ import annotations
 
@@ -110,7 +110,7 @@ def main():
     else:
         ax.grid(True, color="0.45", alpha=0.4, lw=0.6)
 
-    ax.plot(ux_k, y_k, "-", color=line_c, lw=2.0, label="Kraken (N=128)", zorder=1)
+    ax.plot(ux_k, y_k, "-", color=line_c, lw=2.0, label="KrakeNN (N=128)", zorder=1)
     ax.plot(ux_g, y_g, "o", color=mark_c, mec="0.92", mew=1.0, ms=7,
             ls="none", label="Ghia et al. (1982)", zorder=2)
 

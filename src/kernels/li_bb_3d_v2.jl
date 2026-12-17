@@ -441,19 +441,19 @@ z links while retaining the existing x/y halfway-BB fallback.
 
 Launch and code-generation options (performance only):
 - `workgroupsize = :auto` (default): `_gnf3d_step_workgroup(backend, eltype(f_in))`,
-  `(32, 4, 2)` on CUDA in Float64 (H100 sweep, job 28150951, best with the cap 128),
+  `(32, 4, 2)` on CUDA in Float64 (H100, register cap 128),
   the backend's automatic choice otherwise (CUDA Float32: auto beat 32x4x2 with
-  cap 96; CPU, Metal unchanged). `nothing` = the backend's automatic choice; a
+  cap 96; CPU unchanged). `nothing` = the backend's automatic choice; a
   tuple, e.g. `(64, 4, 1)`, is passed as is. Each thread runs the same code on
   the same cell whatever the shape, so results do not depend on it.
-- `variant = :lean` (default, decision 2026-11-13) uses
+- `variant = :lean` (default) uses
   `CollideTRTGNFGuoFieldLean_3D`; `variant = :reference` uses
   `CollideTRTGNFGuoField_3D`. Lean is the same arithmetic
   with fewer registers live across the viscosity law; equal to the reference
   within relative tolerance 1e-12 in Float64 (GPU round-off differs), checked by `test/analytical/gnf3d_lean_step_equality.jl`).
 - `maxregs = :auto` (default): register cap per thread on CUDA,
   `_gnf3d_step_maxregs(eltype(f_in))` = 128 (Float64) / 96 (Float32), chosen from
-  the Aqua sweep (H100/A100, Carreau-Yasuda Float64 about 1.5x faster than
+  H100/A100 measurements (Carreau-Yasuda Float64 about 1.5x faster than
   uncapped). `nothing` or `0` = no cap; an integer = that cap. Ignored on
   non-CUDA backends (see `lbm_launch!`).
 """
@@ -484,7 +484,7 @@ end
 # Float64 = (32, 4, 2) (method in ext/KrakeNNCUDAExt.jl, H100 sweep job 28150951).
 _gnf3d_step_workgroup(backend, ::Type) = nothing
 
-# Register cap of the 3D GNF step on CUDA (measured on Aqua H100/A100, profile3d
+# Register cap of the 3D GNF step on CUDA (measured on H100/A100, profile3d
 # sweep, 2026-11). Other element types: no cap.
 _gnf3d_step_maxregs(::Type{Float64}) = 128
 _gnf3d_step_maxregs(::Type{Float32}) = 96

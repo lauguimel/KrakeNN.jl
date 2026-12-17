@@ -43,23 +43,22 @@ Best sustained throughput was 3461 MLUPS at `N = 2048` (3084 MLUPS at `N = 1024`
 populations in and 9 out, `2 × 9 × sizeof(Float64) = 144 bytes/update`, so the hard
 upper bound is `MLUPS_ceiling = peak_BW / 144 / 1e6`. No F64 D2Q9 kernel can exceed it.
 
-**Environment.** Aqua (QUT) node `gpu0n009`, NVIDIA A100-40GB (HBM2e, 1.555 TB/s peak),
+**Environment.** NVIDIA A100-40GB (HBM2e, 1.555 TB/s peak),
 CUDA Float64. The 40 GB roofline is the applicable ceiling; the 80 GB row is shown for
 reference only (a larger ceiling, hence a smaller ratio).
 
 ## Caveats
 
-- **GPU variant confirmed post-hoc via PBS node resources, not the run log.** The driver
-  did not record the device; the A100-40GB identity was read from `pbsnodes gpu0n009`. A
-  future tweak is to print `CUDA.versioninfo()` / `CUDA.device()` into the run log so the
-  exact GPU and roofline are locked by the run itself.
+- **GPU model identified after the run.** The driver did not record the device.
+  The A100-40GB model was established from the allocation record. Future runs
+  should log `CUDA.versioninfo()` / `CUDA.device()` to record the GPU model.
 - **Single-GPU, bandwidth-bound figure.** This certifies single-GPU throughput against
   the memory roofline; it is not a multi-GPU or weak/strong-scaling result.
 
 ## Reproduce
 
 ```bash
-# Aqua (CUDA F64) — runs the certification sweep and writes the CSV:
+# NVIDIA GPU (CUDA Float64): run the certification sweep and write the CSV.
 julia --project=. bench/certification/cavity_bgk_cuda/run_certification.jl
 
 # regenerate the figure:

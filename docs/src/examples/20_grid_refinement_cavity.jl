@@ -1,7 +1,7 @@
 # # Grid Refinement --- Lid-Driven Cavity
 #
-# !!! warning "Under development"
-#     Grid refinement (patch and conservative AMR) is under development and not validated; it is not part of the supported feature set. This page is unlisted and kept for reference only; see [Limitations](../theory/10_limitations.md).
+# !!! warning "in development"
+#     Grid refinement (patch and conservative AMR) is in development and not validated; it is not part of the supported feature set. This page is unlisted and kept for reference only; see [Limitations](../theory/10_limitations.md).
 #
 # ```@raw html
 # <DownloadMenu :files="[{label:'grid_refinement_cavity.krk',href:'/downloads/grid_refinement_cavity/grid_refinement_cavity.krk'},{label:'grid_refinement_cavity.csv',href:'/downloads/grid_refinement_cavity/grid_refinement_cavity.csv'},{label:'grid_refinement_cavity.py',href:'/downloads/grid_refinement_cavity/grid_refinement_cavity.py'}]" />
@@ -10,16 +10,12 @@
 # **Concepts:** [Grid refinement (Filippova-Hänel)](../theory/18_grid_refinement.md) ·
 # [Lid-driven cavity (base case)](04_cavity_2d.md)
 #
-# **Validates against:** Ghia, Ghia, Shin (1982) at Re = 1000
+# **Validates against:** [Ghia, Ghia, Shin (1982)](@cite ghia1982high) at Re = 1000
 # [`10.1016/0021-9991(82)90058-4`](https://doi.org/10.1016/0021-9991(82)90058-4)
 #
 # **Download:** [`grid_refinement_cavity.krk`](../assets/krk/grid_refinement_cavity.krk)
 #
-# **Hardware:** Apple M3 Max, ~5 min wall-clock at 64² base + 2:1 patch
-#
-# **Note:** as of v0.1.0 the .krk runner does not yet dispatch on non-thermal
-# refined cases; use the Julia API directly. See the runner source for
-# the `_run_refined` dispatch branch and the roadmap for v0.2.0.
+# **Note:** grid refinement is in development and not validated.
 #
 # ---
 #

@@ -1,0 +1,32 @@
+kind,quantity,column,state,api_or_definition,test_file,line_used,assertion_line,runtests_line_or_stage
+input,shape (body),LBM 2D,gradient (Enzyme),cylinder radius,test/ad/test_ad_sensitivity.jl,1138,1143,stage ad_sensitivity
+input,shape (body),FV 2D,gradient,immersed polygon (Ri; cx),test/analytical/incns_fv_immersed_shape.jl,104,108,231
+input,shape (body),"LBM 3D, FV 3D",none,,,,,
+input,law constants,LBM 2D,gradient,Carreau-Yasuda constants,test/ad/gnf_adjoint_test.jl,307,361,427
+input,law constants,LBM 3D,forward only,ClassicalLaw(CarreauYasuda),test/analytical/lbm3d_law_test.jl,44,56-59,436
+input,law constants,FV 2D,gradient,"CarreauYasuda, PowerLaw",test/analytical/incns_fv_adjoint.jl,141,191,214
+input,law constants,FV 3D,gradient,Carreau (a = 2),test/analytical/incns_fv3d_adjoint_test.jl,188,218,181
+input,driving force,LBM 2D,gradient (Enzyme),Poiseuille body force,test/ad/test_ad_sensitivity.jl,1117,1123,stage ad_sensitivity
+input,driving force,LBM 3D,none found,,,,,
+input,driving force,FV 2D,gradient,body force G of the constriction,test/analytical/fv_constriction_cy_test.jl,179,180,264
+input,driving force,FV 3D,gradient,FVUniformSource(1) (x source),test/analytical/incns_fv3d_adjoint_test.jl,147,161,181
+input,wall speed,FV 2D,gradient,"FVSideVelocity(p, :N); inlet speed FVSideVelocity(p, :W)",test/analytical/incns_fv_adjoint.jl,150; 505,191; 508,214
+input,wall speed,FV 3D,gradient,"FVSideVelocity(base, :T)",test/analytical/incns_fv3d_adjoint_test.jl,146,161,181
+input,wall speed,"LBM 2D, LBM 3D",none found,,,,,
+input,wall slip,FV 2D,gradient (formula and network),FVNavierSlip b; neural slip,test/analytical/incns_fv_slip_derivatives.jl; incns_fv_slip_neural.jl,90; 87,61; 100,254-255
+input,network weights,all four,gradient,DenseNet / TinyMLP / LearnedViscosity,see cells.csv rows 'viscosity law (network)',,,
+input,heat inputs,LBM 2D,gradient (Enzyme),buoyancy beta_g; heated-wall position L,test/ad/test_ad_sensitivity.jl,1178; 1197,1184; 1202,stage ad_sensitivity
+mismatch,velocity,FV 2D,yes,LineProfile(:u) state observation,test/analytical/incns_fv_adjoint.jl,154,191,214
+mismatch,velocity,FV 3D,yes,"FVPIVObjective (planes, windows, mask)",test/analytical/incns_fv3d_adjoint_test.jl,136,161,181
+mismatch,velocity,"LBM 2D, LBM 3D",yes (mean streamwise velocity),J = mean ux over the fluid,test/analytical/lbm_law_test.jl; lbm3d_law_test.jl,131; 130,144; 143,428; 436
+mismatch,pressure drop,FV 2D,yes,"fv_pressure_drop(p, 4, 24)",test/analytical/incns_fv_adjoint.jl,496,502; 508,214
+mismatch,pressure drop,"LBM 2D, LBM 3D, FV 3D",none found,,,,,
+mismatch,wall force,FV 2D,yes,"FVWallForce (region :W, :solid)",test/analytical/incns_fv_adjoint.jl,152-153; 496,191; 502,214
+mismatch,wall force,FV 3D,yes,FVWallForce(1; region = :solid / :T with pressure),test/analytical/incns_fv3d_adjoint_test.jl,140-141; 203,161; 218,181
+mismatch,wall force,LBM 2D,yes (drag),drag of the cylinder,test/ad/test_ad_sensitivity.jl,1138; 1147,1143; 1152,stage ad_sensitivity
+mismatch,flow rate,FV 2D,yes,"fv_flow_rate(pc, 1)",test/analytical/incns_fv_slip_derivatives.jl,100,61,254
+mismatch,flow rate,FV 3D,yes,"fv_flow_rate(base, 5); fv_flow_force_objective",test/analytical/incns_fv3d_adjoint_test.jl,139; 199,161; 218,181
+mismatch,temperature,LBM 2D,yes (Nusselt number),Nusselt of the heated cavity,test/ad/test_ad_sensitivity.jl,1197; 1206,1202; 1211,stage ad_sensitivity
+mismatch,temperature,FV 2D,yes (temperature field; mean temperature rise),fv_mean_temperature: 0.5*(mean_fluid(T - T_wall) - target)^2 (src/methods/inc_ns/fv_thermal_adjoint.jl L13-29); fv_temperature_l2: 0.5*sum_fluid(weights*(T - target)^2) (L51-67),test/analytical/incns_fv_thermal_adjoint_test.jl,206-207,103-104,153
+mismatch,temperature,FV 3D,yes (same two objectives),"src/methods/inc_ns/fv_energy_3d.jl L742-753 (mean), L769-782 (L2)",test/analytical/incns_fv3d_thermal_test.jl,248-249,269,199
+mismatch,temperature,LBM 3D,none,,,,,

@@ -5,7 +5,7 @@ This means a preset can be overridden line-by-line by placing directives
 *after* the `Preset` line: later `Physics` / `Domain` / `Boundary` entries
 shadow the preset's defaults.
 
-Source: `_expand_preset` + `_preset_lines` in `src/io/kraken_parser.jl`.
+Source: `_expand_preset` + `_preset_lines` in `src/io/krk/diagnostics.jl`.
 
 ```julia
 for line in lines

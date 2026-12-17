@@ -1,6 +1,6 @@
 # # Helper self-test
 #
-# Proof-of-concept page for the Phase 4.1A doc infrastructure helpers.
+# Check the documentation helpers during the build.
 # It exercises `source_extract`, `krk_download`, and `api_extract`
 # end-to-end during the Documenter build. Not listed in the public nav.
 

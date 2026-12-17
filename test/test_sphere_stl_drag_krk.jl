@@ -17,6 +17,7 @@ using KernelAbstractions
 # too expensive, so CPU is a parse+voxelize code-path smoke only.
 # ==========================================================================
 
+# Metal is optional: add it yourself (`] add Metal`) to use `Backend metal`.
 const _DRAG_METAL = try
     @eval using Metal
     Metal.MetalBackend()
