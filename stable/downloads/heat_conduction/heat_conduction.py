@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-r"""Reproduce the Kraken.jl example-07 heat-conduction temperature-profile figure.
+r"""Reproduce the KrakeNN.jl example-07 heat-conduction temperature-profile figure.
 
 Reads ``heat_conduction.csv`` (columns: y_over_H, T_analytic, T_kraken) sitting
 next to this script and plots the analytical linear conduction profile (line)
-against the Kraken thermal-LBM solution (markers), on the dark #1b1b1f Vitepress
+against the KrakeNN thermal-LBM solution (markers), on the dark #1b1b1f Vitepress
 page background.
 
     python heat_conduction.py               # -> heat_conduction_repro.png
@@ -14,7 +14,7 @@ Styling: uses the shared ``krakendark`` layer if it can be found (via
 otherwise falls back to a clean self-contained dark matplotlib style, so the
 script is portable for anyone who downloads it.
 
-Env (Kraken docs): conda run -n kraken-v0-3-figures python heat_conduction.py
+Env (KrakeNN docs): conda run -n kraken-v0-3-figures python heat_conduction.py
 """
 from __future__ import annotations
 
@@ -109,7 +109,7 @@ def main():
 
     ax.plot(t_ana, y, "-", color=line_c, lw=2.0, label="Analytical (linear)", zorder=1)
     ax.plot(t_num, y, "o", color=mark_c, mec="0.92", mew=1.0, ms=7,
-            ls="none", label="Kraken", zorder=2)
+            ls="none", label="KrakeNN", zorder=2)
 
     ax.set_xlabel(r"Temperature")
     ax.set_ylabel(r"$y / H$")
