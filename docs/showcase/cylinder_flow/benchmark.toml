@@ -1,0 +1,25 @@
+# Public-safe index of existing figure data, without a new execution claim.
+schema = 1
+id = "showcase-cylinder-flow"
+what = "Existing figure data for cylinder-flow."
+command = "python3 docs/src/public/downloads/cylinder/cylinder.py"
+hardware = "unknown"
+precision = "unknown"
+date = "unknown"
+commit = "unknown"
+status = "unindexed"
+figure = "docs/src/public/downloads/cylinder/cylinder.py"
+claim_in = ["docs/src/results/cylinder-flow.md"]
+todo = ["Original execution date, hardware model, precision and software revision need a portable execution record.", "A figure-data index is not evidence that the documented release reran this case."]
+
+[rerun_cost]
+wall_time = "unknown"
+gpus = 0
+
+[[data]]
+file = "../../src/public/downloads/cylinder/cylinder.csv"
+format = "csv"
+[data.columns]
+"x" = "Recorded x; see source plotting procedure for units"
+"y" = "Recorded y; see source plotting procedure for units"
+"umag" = "Recorded umag; see source plotting procedure for units"

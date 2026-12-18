@@ -53,7 +53,7 @@ KrakeNN is not yet registered. Install from GitHub:
 
 ```julia
 using Pkg
-Pkg.add(url="https://github.com/lauguimel/KrakeNN.jl", rev="v0.8.0")
+Pkg.add(url="https://github.com/lauguimel/KrakeNN.jl", rev="v0.8.1")
 ```
 
 Julia 1.11 or later is required. On Julia 1.12 or later with an AVX-512 CPU, start
@@ -162,7 +162,7 @@ If you use KrakeNN in academic work, please cite:
   title   = {KrakeNN: a GPU-portable Lattice Boltzmann framework in Julia},
   year    = {2026},
   url     = {https://github.com/lauguimel/KrakeNN.jl},
-  version = {0.8.0},
+  version = {0.8.1},
 }
 ```
 

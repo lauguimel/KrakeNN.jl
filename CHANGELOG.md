@@ -5,6 +5,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [0.8.1] — 2026-12-18
+
+Documentation-only release; the code is identical to 0.8.0.
+
+### Added
+- Documentation: a Results section with an overview and seven result pages
+  (viscosity law fitted in a channel, wall slip, Carreau law, cylinder radius
+  from its drag, flow past a cylinder, viscoelastic channel flow, drag on a
+  sphere). Each page opens with its figure and links to the example, its
+  validation and the API reference; the source of each figure is recorded in
+  `docs/showcase/*/benchmark.toml`.
+
 ## [0.8.0] — 2026-12-16
 
 ### Added
