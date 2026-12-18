@@ -1,0 +1,65 @@
+# Public-safe provenance. Existing data are indexed, not rerun by the docs build.
+schema = 1
+id = "showcase-carreau-law"
+what = "Existing solver-generated observations and fit output for carreau-law."
+command = "LC_OUT=docs/showcase/lbm_carreau_fit/out julia --project=docs/showcase/lbm_carreau_fit docs/showcase/lbm_carreau_fit/lbm_carreau_fit.jl"
+hardware = "unknown"
+precision = "Float64"
+date = "unknown"
+commit = "unknown"
+status = "unindexed"
+figure = "docs/showcase/lbm_carreau_fit/plot_lbm_carreau_fit.py"
+software = "KrakeNN documentation; original execution version unknown"
+claim_in = ["docs/src/results/carreau-law.md"]
+todo = ["Original execution date, hardware model and software revision are not recorded in the portable output summary."]
+
+[rerun_cost]
+wall_time = "unknown"
+gpus = 0
+
+[[data]]
+file = "out/lbm_carreau_fit_field.csv"
+format = "csv"
+[data.columns]
+"x" = "Recorded x; definition and simulation units in the figure-producing script"
+"y" = "Recorded y; definition and simulation units in the figure-producing script"
+"solid" = "Recorded solid; definition and simulation units in the figure-producing script"
+"speed_true" = "Recorded speed true; definition and simulation units in the figure-producing script"
+"speed_fit" = "Recorded speed fit; definition and simulation units in the figure-producing script"
+
+[[data]]
+file = "out/lbm_carreau_fit_iterations.csv"
+format = "csv"
+[data.columns]
+"iter" = "Recorded iter; definition and simulation units in the figure-producing script"
+"J" = "Recorded J; definition and simulation units in the figure-producing script"
+"misfit_per_obs" = "Recorded misfit per obs; definition and simulation units in the figure-producing script"
+"grad_inf" = "Recorded grad inf; definition and simulation units in the figure-producing script"
+"step_inf" = "Recorded step inf; definition and simulation units in the figure-producing script"
+"alpha" = "Recorded alpha; definition and simulation units in the figure-producing script"
+"backtracks" = "Recorded backtracks; definition and simulation units in the figure-producing script"
+"eta_inf_star" = "Recorded eta inf star; definition and simulation units in the figure-producing script"
+"k_star" = "Recorded k star; definition and simulation units in the figure-producing script"
+"n" = "Recorded n; definition and simulation units in the figure-producing script"
+
+[[data]]
+file = "out/lbm_carreau_fit_law.csv"
+format = "csv"
+[data.columns]
+"gamma_star" = "Recorded gamma star; definition and simulation units in the figure-producing script"
+"nu_true" = "Recorded nu true; definition and simulation units in the figure-producing script"
+"nu_start" = "Recorded nu start; definition and simulation units in the figure-producing script"
+"nu_fit" = "Recorded nu fit; definition and simulation units in the figure-producing script"
+"in_flow" = "Recorded in flow; definition and simulation units in the figure-producing script"
+
+[[data]]
+file = "out/lbm_carreau_fit_profile.csv"
+format = "csv"
+[data.columns]
+"force" = "Recorded force; definition and simulation units in the figure-producing script"
+"x" = "Recorded x; definition and simulation units in the figure-producing script"
+"y" = "Recorded y; definition and simulation units in the figure-producing script"
+"ux_true" = "Recorded ux true; definition and simulation units in the figure-producing script"
+"ux_data" = "Recorded ux data; definition and simulation units in the figure-producing script"
+"ux_start" = "Recorded ux start; definition and simulation units in the figure-producing script"
+"ux_fit" = "Recorded ux fit; definition and simulation units in the figure-producing script"

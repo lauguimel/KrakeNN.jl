@@ -1,0 +1,56 @@
+# Public-safe provenance. Existing data are indexed, not rerun by the docs build.
+schema = 1
+id = "showcase-wall-slip"
+what = "Existing solver-generated observations and fit output for wall-slip."
+command = "SL_OUT=docs/showcase/fv_slip_fit/out julia --project=docs/showcase/fv_slip_fit docs/showcase/fv_slip_fit/fv_slip_fit.jl"
+hardware = "unknown"
+precision = "Float64"
+date = "unknown"
+commit = "unknown"
+status = "unindexed"
+figure = "docs/showcase/fv_slip_fit/plot_fv_slip_fit.py"
+software = "KrakeNN documentation; original execution version unknown"
+claim_in = ["docs/src/results/wall-slip.md"]
+todo = ["Original execution date, hardware model and software revision are not recorded in the portable output summary."]
+
+[rerun_cost]
+wall_time = "unknown"
+gpus = 0
+
+[[data]]
+file = "out/fv_slip_fit_data.csv"
+format = "csv"
+[data.columns]
+"y" = "Recorded y; definition and simulation units in the figure-producing script"
+"u_data" = "Recorded u data; definition and simulation units in the figure-producing script"
+"sigma" = "Recorded sigma; definition and simulation units in the figure-producing script"
+
+[[data]]
+file = "out/fv_slip_fit_iterations.csv"
+format = "csv"
+[data.columns]
+"iter" = "Recorded iter; definition and simulation units in the figure-producing script"
+"J" = "Recorded J; definition and simulation units in the figure-producing script"
+"misfit_per_obs" = "Recorded misfit per obs; definition and simulation units in the figure-producing script"
+"grad_inf" = "Recorded grad inf; definition and simulation units in the figure-producing script"
+"step_inf" = "Recorded step inf; definition and simulation units in the figure-producing script"
+"alpha" = "Recorded alpha; definition and simulation units in the figure-producing script"
+"backtracks" = "Recorded backtracks; definition and simulation units in the figure-producing script"
+"ell" = "Recorded ell; definition and simulation units in the figure-producing script"
+
+[[data]]
+file = "out/fv_slip_fit_profile.csv"
+format = "csv"
+[data.columns]
+"y" = "Recorded y; definition and simulation units in the figure-producing script"
+"u_exact" = "Recorded u exact; definition and simulation units in the figure-producing script"
+"u_true" = "Recorded u true; definition and simulation units in the figure-producing script"
+"u_start" = "Recorded u start; definition and simulation units in the figure-producing script"
+"u_fit" = "Recorded u fit; definition and simulation units in the figure-producing script"
+
+[[data]]
+file = "out/fv_slip_fit_scan.csv"
+format = "csv"
+[data.columns]
+"ell" = "Recorded ell; definition and simulation units in the figure-producing script"
+"misfit_per_obs" = "Recorded misfit per obs; definition and simulation units in the figure-producing script"

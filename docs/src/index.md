@@ -242,7 +242,7 @@ so GitHub's **"Cite this repository"** button (top-right of the
   author  = {Maitrejean, Guillaume and Zhao, Jiachen and Sauret, Emilie},
   title   = {{KrakeNN}},
   year    = {2026},
-  version = {0.8.0},
+  version = {0.8.1},
   doi     = {10.5281/zenodo.22747126},
   url     = {https://github.com/lauguimel/KrakeNN.jl}
 }
