@@ -22,6 +22,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
   Benchmark scripts for Pine Island Glacier in `benchmarks/ssa_glacier/`
   (input data downloaded separately, not in the repository).
 
+### Fixed
+- Documentation: the thermal conduction section of the accuracy page described
+  anti-bounce-back walls as unimplemented and kept the old ``1/(2N)`` error
+  table. The Dirichlet kernels are half-way anti-bounce-back; the ``L_\infty``
+  and ``\mathrm{Nu}`` tables are those of `benchmarks/convergence_thermal.jl`
+  (CPU Float64).
+
 ## [0.8.0] — 2026-12-16
 
 ### Added

@@ -18,16 +18,18 @@ conduction) and the natural-convection cavity of [de Vahl Davis (1983)](@cite de
 |---|---|---|---|
 | Poiseuille channel | relative L2 error, velocity | 2.00 | 2 |
 | Taylor–Green vortex | relative L2 error, velocity | 2.00 | 2 |
-| Heat conduction | maximum temperature error | 1, equals ``1/(2N)`` | 1 (wall placement) |
-| Heated cavity, Ra = 10³ | Nusselt number at N = 64 | 2.17 % off | spot check only |
+| Heat conduction | maximum temperature error | round-off (half-way ABB) | exact on half-way nodes |
+| Heated cavity, Ra = 10³ | Nusselt number at N = 64 | 0.04 % off | spot check only |
 
 ![Poiseuille convergence, log-log](../assets/figures/convergence_poiseuille.png)
 
 ![Taylor–Green convergence, log-log](../assets/figures/convergence_taylor_green.png)
 
-**Verdict**: the flow solver converges at second order. The thermal wall condition is
-first order: its error is exactly the half-cell wall offset. The converged
-natural-convection result is on [Thermal natural convection](../users/benchmarks/thermal-natural-convection.md).
+**Verdict**: the flow solver converges at second order. The thermal Dirichlet walls
+are half-way anti-bounce-back: against the linear profile through those nodes the
+conduction error is at round-off (the ``10^{-9}`` values on the finer grids of the
+script are a leftover of its step budget). The converged natural-convection result
+is on [Thermal natural convection](../users/benchmarks/thermal-natural-convection.md).
 
 The cases themselves: [Poiseuille channel](../examples/01_poiseuille_2d.md),
 [Taylor–Green vortex](../examples/03_taylor_green_2d.md),
@@ -100,21 +102,28 @@ u_x(x,y,t) = -u_0\,\cos(kx)\,\sin(ky)\,e^{-2\nu k^2 t}
 Measured convergence order: 2.00.
 Reproduce: `julia --project benchmarks/convergence_taylor_green.jl`.
 
-**3. Heat conduction (half-way bounce-back limit).** Steady 1D conduction between two
+**3. Heat conduction (half-way anti-bounce-back).** Steady 1D conduction between two
 isothermal walls with the double-distribution-function thermal model (a second set of
-populations carries the temperature). The half-way bounce-back wall is offset by half a
-lattice spacing, which gives ``L_\infty = 1/(2N)``: first order, the expected behaviour of
-this wall condition. Higher-order thermal walls (e.g. anti-bounce-back) are not
-implemented.
+populations carries the temperature). The Dirichlet walls are half-way anti-bounce-back:
+the wall sits half a lattice spacing outside the boundary node (``y = 1/2`` and
+``y = N_y + 1/2``), the same place as the half-way no-slip walls of the flow, so
+``g_q = -g_{\bar q}^* + 2 w_q T_w`` after streaming. Against the linear profile
+through those nodes, ``T_j = T_{\mathrm{hot}} - (j - 1/2)/N_y``, the error is at
+round-off on the coarse grids. The ``\sim 10^{-9}`` values at ``N_y \ge 32`` are the
+leftover of the script's fixed step count ``\max(5000, 5 N_y^2)``, half a diffusion
+time ``N_y^2/\alpha`` on those grids; running ``N_y = 32`` to two diffusion times
+drops ``L_\infty`` from ``8.1333 \times 10^{-10}`` to ``9.7922 \times 10^{-14}``.
+The local order column is therefore not meaningful.
 
-| ``N`` | ``L_\infty`` (measured) | ``1/(2N)`` (theory) |
-|------:|------------------------:|--------------------:|
-|    16 |               3.13e-2   |           3.13e-2   |
-|    32 |               1.56e-2   |           1.56e-2   |
-|    64 |               7.81e-3   |           7.81e-3   |
-|   128 |               3.91e-3   |           3.91e-3   |
+| ``N_y`` | ``L_\infty`` (measured) | Order (local) |
+|--------:|------------------------:|--------------:|
+|       8 |              4.3299e-15 |       —       |
+|      16 |              2.8533e-14 |     −2.72     |
+|      32 |              8.1333e-10 |    −14.80     |
+|      64 |              8.4201e-10 |     −0.05     |
+|     128 |              8.4975e-10 |     −0.01     |
 
-The measured error matches the bound to machine precision.
+CPU Float64, ``\alpha = 0.1``, ``N_x = 4``, periodic in ``x``.
 Reproduce: `julia --project benchmarks/convergence_thermal.jl`.
 
 **4. Natural convection in a heated cavity.** Nusselt number of the differentially
@@ -123,11 +132,13 @@ heated square cavity at ``\text{Ra} = 10^3`` against
 
 | ``N`` | ``\text{Nu}_{\text{KrakeNN}}`` | ``\text{Nu}_{\text{ref}}`` | Relative error |
 |------:|------------------------------:|---------------------------:|---------------:|
-|    64 |                         1.093 |                      1.117 |         2.17 % |
+|    64 |                        1.1175 |                      1.118 |         0.04 % |
 
-A coarse spot check at N = 64, consistent with published LBM results at this
-resolution; the resolved case is on
+CPU Float64, ``N = 64``, ``\mathrm{Pr} = 0.71``, ``\nu = 0.05``, 30 000 steps; the
+Nusselt number is the hot-wall mean. The script compares with de Vahl Davis's
+cavity-average 1.118; the hot-wall ``\mathrm{Nu}_0`` is 1.117. A coarse spot check
+at N = 64; the resolved case is on
 [Thermal natural convection](../users/benchmarks/thermal-natural-convection.md).
-Reproduce: `julia --project benchmarks/convergence_cavity.jl`.
+Reproduce: `julia --project benchmarks/convergence_thermal.jl`.
 
 :::
